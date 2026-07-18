@@ -34,6 +34,13 @@ from PIL import Image
 from tenacity import retry, stop_after_attempt, wait_exponential
 
 from agents.assets.character_library import CharacterLibrary
+from agents.style.house_style import (
+    HOUSE_STYLE_PROMPT,
+    CHARACTER_SUFFIX,
+    PROP_SUFFIX,
+    BACKGROUND_SUFFIX,
+    NEGATIVE_PROMPT,
+)
 from core.logging import get_logger
 from core.utils import get_openai_client
 from director.state import Asset, AssetStatus, AssetType, ProjectState
@@ -95,17 +102,25 @@ def _sanitize_prompt(prompt: str) -> str:
     wait=wait_exponential(multiplier=2, min=5, max=30),
 )
 def _generate_with_pollinations(prompt: str) -> bytes:
-    """Call Pollinations.ai API to generate image bytes completely for free."""
+    """Call Pollinations.ai (Stable Diffusion / Flux) for free image generation."""
     import urllib.request
     import urllib.parse
-    url = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(prompt)}"
+    # Encode positive prompt
+    encoded_prompt = urllib.parse.quote(prompt)
+    # Append negative prompt as query param (Pollinations supports &negative=)
+    encoded_neg = urllib.parse.quote(NEGATIVE_PROMPT)
+    url = (
+        f"https://image.pollinations.ai/prompt/{encoded_prompt}"
+        f"?width=1344&height=768&model=flux&nologo=true&negative={encoded_neg}"
+    )
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                          "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
         }
     )
-    with urllib.request.urlopen(req, timeout=45) as response:
+    with urllib.request.urlopen(req, timeout=60) as response:
         return response.read()
 
 
@@ -189,36 +204,29 @@ def _create_placeholder_png(asset_name: str, color: str = "#888888") -> bytes:
 
 def _build_prompt(asset: Asset, style_bible) -> str:
     """
-    Build the final DALL-E prompt for an asset.
-    Characters: full body, isolated on solid green (for rembg).
-    Backgrounds: landscape, no characters.
+    Build the final image generation prompt for an asset.
+
+    Structure:
+      [HOUSE_STYLE_PROMPT]  <-- always first (permanent studio visual identity)
+      [topic-specific art_style from StyleBible]  <-- per-project flavour
+      [asset subject description]
+      [type-specific suffix: character/prop/background rules]
+
+    This guarantees every asset looks like it belongs to the same production.
     """
-    art_style = style_bible.art_style
-    base_prompt = asset.illustration_prompt or asset.description
+    # Per-project flavour from LLM-generated StyleBible (e.g. "warm Mesoamerican palette")
+    topic_flavour = (style_bible.art_style or "").strip().rstrip(".")
+    base_prompt   = (asset.illustration_prompt or asset.description or asset.name).strip()
 
     if asset.asset_type in [AssetType.CHARACTER, AssetType.ANIMAL]:
-        return (
-            f"{art_style}. "
-            f"{base_prompt}. "
-            f"Full body portrait, centered, isolated figure on flat solid lime green background (#00FF00). "
-            f"No shadows on background. Clean edges. Highly detailed. "
-            f"Professional animation asset."
-        )
+        return f"{HOUSE_STYLE_PROMPT} {topic_flavour}. {base_prompt}. {CHARACTER_SUFFIX}"
+
     elif asset.asset_type == AssetType.BACKGROUND:
-        return (
-            f"{art_style}. "
-            f"{base_prompt}. "
-            f"Wide landscape establishing shot. No human figures. "
-            f"Cinematic composition. Highly detailed environment."
-        )
+        return f"{HOUSE_STYLE_PROMPT} {topic_flavour}. {base_prompt}. {BACKGROUND_SUFFIX}"
+
     else:
-        # Prop, weapon, icon, etc.
-        return (
-            f"{art_style}. "
-            f"{base_prompt}. "
-            f"Isolated object on flat solid lime green background (#00FF00). "
-            f"No shadows on background. Clean edges. Detailed."
-        )
+        # Prop, icon, weapon, etc.
+        return f"{HOUSE_STYLE_PROMPT} {topic_flavour}. {base_prompt}. {PROP_SUFFIX}"
 
 
 # 
