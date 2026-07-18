@@ -1,0 +1,19 @@
+{
+  "line_thickness": "2px medium weight, clean outlines with slight taper at tips",
+  "palette": {
+    "primary": "#1A0A2E",
+    "secondary": "#2D1458",
+    "accent": "#FF6B35",
+    "highlight": "#FFD700",
+    "background": "#0A1628",
+    "text": "#F5F0E8",
+    "shadow": "#0D0520"
+  },
+  "typography": "Bold Cinzel or Trajan Pro for titles; Crimson Text serif for body narration labels; clean sans for UI overlays",
+  "shadow_rules": "Warm drop shadows at 45 degrees, 25% opacity; inner glows for sacred or divine subjects",
+  "character_proportions": "Stylized heroic proportions: slightly larger heads (1/7 body ratio), expressive eyes, elongated limbs for elegance",
+  "camera_rules": "Slow dramatic zooms preferred; rule-of-thirds composition; foreground elements for parallax depth; avoid abrupt cuts",
+  "transition_rules": "Cross-fade 0.5s default; wipe left for chapter transitions; iris wipe for flashbacks; dip to black for major time jumps",
+  "motion_language": "Smooth cubic easing, never linear or abrupt. Breathe life with subtle idle animations: hair sway, fabric ripple, fire flicker.",
+  "art_style": "Richly detailed 2D line art with semi-flat color fills and subtle warm gradients, inspired by classical Indian miniature painting traditions, epic and regal atmosphere, deep jewel tones"
+}

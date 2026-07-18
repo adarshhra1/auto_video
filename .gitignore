@@ -1,0 +1,39 @@
+# Python virtual environment
+venv/
+.venv/
+env/
+
+# Python caching & bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment secrets
+.env
+
+# Project working outputs & generated assets
+projects/
+character_library/
+
+# Build and distribution files
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# IDE configurations
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Node modules (for future Remotion setups)
+node_modules/
+.next/
+out/

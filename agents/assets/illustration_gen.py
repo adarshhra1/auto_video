@@ -1,0 +1,338 @@
+"""
+AI Documentary Studio — Illustration Generator (Phase 2)
+
+Replaces illustration_stub.py with real DALL-E 3 image generation.
+
+Pipeline per asset:
+  1. Check character library for existing illustration → reuse if found
+  2. Build enriched prompt: style_bible.art_style + asset.illustration_prompt + "solid lime green background"
+  3. Call DALL-E 3 → download PNG to assets/raw/{asset_id}.png
+  4. Run rembg → strip background → assets/transparent/{asset_id}.png
+  5. Update asset in manifest as generated=True
+  6. Register character/deity assets in cross-project library
+
+Features:
+  - tenacity retry (3 attempts per asset)
+  - Resume: skip already-generated assets
+  - dry_run mode: list what would be generated without API calls
+  - Rate limiting: 1 image every 12 seconds (respects DALL-E Tier 1 limits)
+  - Content policy fallback: solid colour placeholder on 400 errors
+"""
+
+from __future__ import annotations
+
+import io
+import os
+import time
+from pathlib import Path
+from typing import Optional
+
+import httpx
+from openai import OpenAI
+from PIL import Image
+from tenacity import retry, stop_after_attempt, wait_exponential
+
+from agents.assets.character_library import CharacterLibrary
+from core.logging import get_logger
+from director.state import Asset, AssetStatus, AssetType, ProjectState
+from director.persistence import save_json
+
+
+# 
+# Rate limit
+# 
+
+_RATE_LIMIT_SECONDS = float(os.getenv("DALLE_RATE_LIMIT_SECONDS", "12"))  # 5 img/min = 12s between calls
+_last_call_time: float = 0.0
+
+
+def _rate_limit_wait() -> None:
+    global _last_call_time
+    elapsed = time.monotonic() - _last_call_time
+    wait = _RATE_LIMIT_SECONDS - elapsed
+    if wait > 0:
+        time.sleep(wait)
+    _last_call_time = time.monotonic()
+
+
+# 
+# DALL-E 3 generation
+# 
+
+@retry(
+    reraise=True,
+    stop=stop_after_attempt(3),
+    wait=wait_exponential(multiplier=2, min=5, max=30),
+)
+def _generate_with_dalle(
+    client: OpenAI,
+    prompt: str,
+    size: str = "1024x1024",
+    quality: str = "standard",
+) -> bytes:
+    """
+    Call DALL-E 3, download the image, return raw bytes.
+    Raises on permanent errors (content policy = BadRequestError).
+    """
+    _rate_limit_wait()
+    response = client.images.generate(
+        model=os.getenv("IMAGE_MODEL", "dall-e-3"),
+        prompt=prompt[:4000],  # DALL-E 3 max prompt length
+        size=size,
+        quality=quality,
+        n=1,
+        response_format="url",
+    )
+    url = response.data[0].url
+    with httpx.Client(timeout=60) as http:
+        img_response = http.get(url)
+        img_response.raise_for_status()
+        return img_response.content
+
+
+def _remove_background(image_bytes: bytes) -> bytes:
+    """Strip background using rembg, return transparent PNG bytes."""
+    try:
+        from rembg import remove
+        output = remove(image_bytes)
+        return output
+    except Exception as e:
+        # rembg failed — return original image as fallback
+        return image_bytes
+
+
+def _create_placeholder_png(asset_name: str, color: str = "#888888") -> bytes:
+    """Create a solid-colour placeholder PNG when generation fails."""
+    img = Image.new("RGBA", (512, 512), color)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+# 
+# Prompt builder
+# 
+
+def _build_prompt(asset: Asset, style_bible) -> str:
+    """
+    Build the final DALL-E prompt for an asset.
+    Characters: full body, isolated on solid green (for rembg).
+    Backgrounds: landscape, no characters.
+    """
+    art_style = style_bible.art_style
+    base_prompt = asset.illustration_prompt or asset.description
+
+    if asset.asset_type in [AssetType.CHARACTER, AssetType.ANIMAL]:
+        return (
+            f"{art_style}. "
+            f"{base_prompt}. "
+            f"Full body portrait, centered, isolated figure on flat solid lime green background (#00FF00). "
+            f"No shadows on background. Clean edges. Highly detailed. "
+            f"Professional animation asset."
+        )
+    elif asset.asset_type == AssetType.BACKGROUND:
+        return (
+            f"{art_style}. "
+            f"{base_prompt}. "
+            f"Wide landscape establishing shot. No human figures. "
+            f"Cinematic composition. Highly detailed environment."
+        )
+    else:
+        # Prop, weapon, icon, etc.
+        return (
+            f"{art_style}. "
+            f"{base_prompt}. "
+            f"Isolated object on flat solid lime green background (#00FF00). "
+            f"No shadows on background. Clean edges. Detailed."
+        )
+
+
+# 
+# Per-asset generation
+# 
+
+def _generate_asset(
+    asset: Asset,
+    raw_dir: Path,
+    transparent_dir: Path,
+    client: OpenAI,
+    style_bible,
+    log,
+    dry_run: bool = False,
+) -> Asset:
+    """Generate one asset. Returns updated Asset object."""
+
+    # Skip already done
+    if asset.generated and asset.transparent_file_path and Path(asset.transparent_file_path).exists():
+        log.info("asset_skipped_already_done", asset_id=asset.asset_id, name=asset.name)
+        asset.status = AssetStatus.DONE
+        return asset
+
+    if dry_run:
+        log.info("asset_dry_run", asset_id=asset.asset_id, name=asset.name)
+        asset.status = AssetStatus.PENDING
+        return asset
+
+    raw_path = raw_dir / f"{asset.asset_id}.png"
+    transparent_path = transparent_dir / f"{asset.asset_id}.png"
+    prompt = _build_prompt(asset, style_bible)
+
+    log.info("asset_generating", asset_id=asset.asset_id, name=asset.name, type=asset.asset_type)
+    log.start_timer(f"asset_{asset.asset_id}")
+    asset.status = AssetStatus.GENERATING
+    asset.generation_attempts += 1
+
+    try:
+        # Generate
+        image_bytes = _generate_with_dalle(client, prompt)
+
+        # Save raw
+        raw_path.write_bytes(image_bytes)
+        asset.raw_file_path = str(raw_path)
+
+        # Remove background (skip for backgrounds — they should be opaque)
+        if asset.asset_type != AssetType.BACKGROUND:
+            log.info("asset_rembg", asset_id=asset.asset_id)
+            transparent_bytes = _remove_background(image_bytes)
+        else:
+            transparent_bytes = image_bytes
+
+        # Save transparent
+        transparent_path.write_bytes(transparent_bytes)
+        asset.transparent_file_path = str(transparent_path)
+        asset.file_path = str(transparent_path)  # legacy alias
+
+        asset.generated = True
+        asset.status = AssetStatus.DONE
+        asset.generation_error = None
+
+        duration_ms = log.elapsed_ms(f"asset_{asset.asset_id}")
+        log.info(
+            "asset_done",
+            asset_id=asset.asset_id,
+            name=asset.name,
+            duration_ms=duration_ms,
+        )
+
+    except Exception as e:
+        error_msg = str(e)
+        log.error("asset_failed", asset_id=asset.asset_id, name=asset.name, error=error_msg)
+        asset.status = AssetStatus.FAILED
+        asset.generation_error = error_msg
+        asset.generated = False
+
+        # Save a placeholder so the pipeline can continue
+        placeholder = _create_placeholder_png(asset.name)
+        transparent_path.write_bytes(placeholder)
+        asset.transparent_file_path = str(transparent_path)
+        asset.file_path = str(transparent_path)
+
+    return asset
+
+
+# 
+# Main entry point
+# 
+
+def run_illustration_generator(
+    state: ProjectState,
+    dry_run: bool = False,
+) -> ProjectState:
+    """
+    Generate all assets in the asset manifest using DALL-E 3.
+
+    This is synchronous — it blocks until all assets are processed.
+    Progress is written to state.illustration_progress and state.json after each asset.
+    """
+    log = get_logger("illustration", state.project_dir)
+    log.info("illustration_started", topic=state.topic, dry_run=dry_run)
+    log.start_timer("illustration")
+
+    assert state.asset_manifest is not None, "Asset manifest must be complete before illustration"
+
+    project_dir = Path(state.project_dir)
+    raw_dir = project_dir / "assets" / "raw"
+    transparent_dir = project_dir / "assets" / "transparent"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    transparent_dir.mkdir(parents=True, exist_ok=True)
+
+    client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+    library = CharacterLibrary(project_dir.parent.parent)  # root/character_library
+
+    assets = state.asset_manifest.assets
+    total = len(assets)
+    log.info("illustration_plan", total_assets=total)
+
+    for i, asset in enumerate(assets):
+        log.info("illustration_progress", current=i + 1, total=total, name=asset.name)
+        state.illustration_progress[asset.asset_id] = AssetStatus.GENERATING
+
+        # Check character library first
+        if asset.asset_type in [AssetType.CHARACTER, AssetType.ANIMAL]:
+            library_path = library.lookup(asset.name)
+            if library_path and library_path.exists():
+                log.info("asset_from_library", name=asset.name, path=str(library_path))
+                # Copy from library
+                transparent_path = transparent_dir / f"{asset.asset_id}.png"
+                import shutil
+                shutil.copy2(library_path, transparent_path)
+                asset.transparent_file_path = str(transparent_path)
+                asset.file_path = str(transparent_path)
+                asset.raw_file_path = str(library_path)
+                asset.generated = True
+                asset.from_library = True
+                asset.status = AssetStatus.FROM_LIBRARY
+                state.illustration_progress[asset.asset_id] = AssetStatus.FROM_LIBRARY
+                from director.persistence import save_state
+                save_state(state)
+                continue
+
+        # Generate the asset
+        updated_asset = _generate_asset(
+            asset=asset,
+            raw_dir=raw_dir,
+            transparent_dir=transparent_dir,
+            client=client,
+            style_bible=state.style_bible,
+            log=log,
+            dry_run=dry_run,
+        )
+        assets[i] = updated_asset
+        state.illustration_progress[asset.asset_id] = updated_asset.status
+
+        # Register newly generated characters in library
+        if (
+            not dry_run
+            and updated_asset.generated
+            and not updated_asset.from_library
+            and updated_asset.asset_type in [AssetType.CHARACTER, AssetType.ANIMAL]
+            and updated_asset.transparent_file_path
+        ):
+            library.register(
+                name=updated_asset.name,
+                file_path=Path(updated_asset.transparent_file_path),
+                topics=[state.topic],
+            )
+
+        # Save progress to state after each asset
+        from director.persistence import save_state
+        save_state(state)
+
+    # Update manifest counters
+    manifest = state.asset_manifest
+    manifest.generated_count = sum(1 for a in assets if a.generated and not a.from_library)
+    manifest.failed_count = sum(1 for a in assets if a.status == AssetStatus.FAILED)
+    manifest.library_reuse_count = sum(1 for a in assets if a.from_library)
+
+    save_json(manifest.model_dump(), project_dir / "assets" / "asset_manifest.json")
+
+    elapsed_ms = log.elapsed_ms("illustration")
+    log.info(
+        "illustration_complete",
+        generated=manifest.generated_count,
+        failed=manifest.failed_count,
+        from_library=manifest.library_reuse_count,
+        dry_run=dry_run,
+        duration_ms=elapsed_ms,
+    )
+    return state

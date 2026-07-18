@@ -1,0 +1,350 @@
+{
+  "name": "AI Documentary Studio",
+  "nodes": [
+    {
+      "id": "webhook-trigger",
+      "name": "Documentary Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 400],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "documentary-studio",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "set-topic",
+      "name": "Extract Topic",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [460, 400],
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "topic-field",
+              "name": "topic",
+              "value": "={{ $json.body.topic || $json.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "started-at",
+              "name": "started_at",
+              "value": "={{ new Date().toISOString() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "stage-research",
+      "name": "Stage: Research",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 400],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/stage/research",
+        "authentication": "none",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\"topic\": $json.topic}) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "check-research",
+      "name": "Research OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [900, 400],
+      "parameters": {
+        "conditions": {
+          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict"},
+          "conditions": [
+            {
+              "id": "check-status",
+              "leftValue": "={{ $json.body.status }}",
+              "rightValue": "done",
+              "operator": {"type": "string", "operation": "equals"}
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "stage-script",
+      "name": "Stage: Script",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/stage/script",
+        "authentication": "none",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\"topic\": $('Extract Topic').item.json.topic}) }}",
+        "options": {
+          "timeout": 180000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "stage-storyboard",
+      "name": "Stage: Storyboard",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1340, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/stage/storyboard",
+        "authentication": "none",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\"topic\": $('Extract Topic').item.json.topic}) }}",
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "stage-style",
+      "name": "Stage: Style Bible",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1560, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/stage/style",
+        "authentication": "none",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\"topic\": $('Extract Topic').item.json.topic}) }}",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "stage-assets",
+      "name": "Stage: Asset Planning",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1780, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/stage/assets",
+        "authentication": "none",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\"topic\": $('Extract Topic').item.json.topic}) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "stage-illustration",
+      "name": "Stage: Illustrations",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2000, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/stage/illustration",
+        "authentication": "none",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\"topic\": $('Extract Topic').item.json.topic, \"dry_run\": false}) }}",
+        "options": {
+          "timeout": 600000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "stage-metadata",
+      "name": "Stage: Metadata",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2220, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/stage/metadata",
+        "authentication": "none",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\"topic\": $('Extract Topic').item.json.topic}) }}",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "success-response",
+      "name": "Success Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [2440, 300],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ \"status\": \"complete\", \"topic\": $('Extract Topic').item.json.topic, \"title\": $json.body.output.title, \"message\": \"Documentary pipeline completed successfully\" }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "error-research",
+      "name": "Research Failed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1120, 560],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ \"status\": \"failed\", \"stage\": \"research\", \"error\": $json.body.error || \"Research stage failed\", \"topic\": $('Extract Topic').item.json.topic }) }}",
+        "options": {
+          "responseCode": 500
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Documentary Webhook": {
+      "main": [
+        [
+          {"node": "Extract Topic", "type": "main", "index": 0}
+        ]
+      ]
+    },
+    "Extract Topic": {
+      "main": [
+        [
+          {"node": "Stage: Research", "type": "main", "index": 0}
+        ]
+      ]
+    },
+    "Stage: Research": {
+      "main": [
+        [
+          {"node": "Research OK?", "type": "main", "index": 0}
+        ]
+      ]
+    },
+    "Research OK?": {
+      "main": [
+        [
+          {"node": "Stage: Script", "type": "main", "index": 0}
+        ],
+        [
+          {"node": "Research Failed", "type": "main", "index": 0}
+        ]
+      ]
+    },
+    "Stage: Script": {
+      "main": [
+        [
+          {"node": "Stage: Storyboard", "type": "main", "index": 0}
+        ]
+      ]
+    },
+    "Stage: Storyboard": {
+      "main": [
+        [
+          {"node": "Stage: Style Bible", "type": "main", "index": 0}
+        ]
+      ]
+    },
+    "Stage: Style Bible": {
+      "main": [
+        [
+          {"node": "Stage: Asset Planning", "type": "main", "index": 0}
+        ]
+      ]
+    },
+    "Stage: Asset Planning": {
+      "main": [
+        [
+          {"node": "Stage: Illustrations", "type": "main", "index": 0}
+        ]
+      ]
+    },
+    "Stage: Illustrations": {
+      "main": [
+        [
+          {"node": "Stage: Metadata", "type": "main", "index": 0}
+        ]
+      ]
+    },
+    "Stage: Metadata": {
+      "main": [
+        [
+          {"node": "Success Response", "type": "main", "index": 0}
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "versionId": "1.0.0",
+  "meta": {
+    "instanceId": "documentary-studio-v2"
+  }
+}
