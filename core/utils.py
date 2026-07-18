@@ -22,6 +22,10 @@ def parse_json(raw: str) -> list | dict:
       - Plain JSON
       - ```json ... ``` fenced blocks
       - ``` ... ``` fenced blocks (no language tag)
+      - Smart/curly quotes replacements
+      - Trailing commas in arrays/objects
+      - Control characters removal
+      - Truncated JSON repair (closes brackets/braces automatically)
       - Leading/trailing whitespace
     """
     raw = raw.strip()
@@ -35,14 +39,81 @@ def parse_json(raw: str) -> list | dict:
     raw = re.sub(r"^```\w*\n?", "", raw)
     raw = re.sub(r"```$", "", raw).strip()
 
+    # Replace smart/curly quotes with standard ASCII ones
+    raw = raw.translate(str.maketrans({
+        "“": '"', "”": '"', "‘": "'", "’": "'",
+        "\u201c": '"', "\u201d": '"', "\u2018": "'", "\u2019": "'"
+    }))
+
+    # Clean trailing commas in objects and arrays
+    raw = re.sub(r',\s*([\]}])', r'\1', raw)
+
+    # Clean control characters (except tabs and newlines)
+    def _clean_control_chars(m):
+        char = m.group(0)
+        return char if char in "\t\n\r" else ""
+    raw = re.sub(r'[\x00-\x1F\x7F-\x9F]', _clean_control_chars, raw)
+
     try:
         return json.loads(raw)
     except json.JSONDecodeError as e:
-        # Try to extract the first JSON object or array
+        # Try to extract the first complete JSON object or array
         json_match = re.search(r"(\{[\s\S]*\}|\[[\s\S]*\])", raw)
         if json_match:
-            return json.loads(json_match.group(1))
+            try:
+                return json.loads(json_match.group(1))
+            except json.JSONDecodeError:
+                pass
+
+        # Attempt to repair truncated JSON (if output was cut off)
+        repaired = repair_truncated_json(raw)
+        if repaired:
+            try:
+                return json.loads(repaired)
+            except json.JSONDecodeError:
+                pass
+
         raise ValueError(f"Could not parse JSON from LLM output: {e}\n\nRaw:\n{raw[:500]}")
+
+
+def repair_truncated_json(raw: str) -> str | None:
+    """Balance brackets and braces to repair truncated JSON strings."""
+    stack = []
+    in_string = False
+    escape = False
+
+    for char in raw:
+        if char == '"' and not escape:
+            in_string = not in_string
+        elif char == '\\' and in_string:
+            escape = not escape
+            continue
+        elif not in_string:
+            if char in "{[":
+                stack.append(char)
+            elif char in "}]":
+                if stack:
+                    top = stack[-1]
+                    if (char == '}' and top == '{') or (char == ']' and top == '['):
+                        stack.pop()
+        escape = False
+
+    if not stack:
+        return None
+
+    repaired = raw
+    if in_string:
+        repaired += '"'
+
+    # Close brackets/braces in reverse order
+    for char in reversed(stack):
+        if char == '{':
+            repaired += '}'
+        elif char == '[':
+            repaired += ']'
+
+    return repaired
+
 
 
 def seconds_to_timestamp(seconds: int) -> str:

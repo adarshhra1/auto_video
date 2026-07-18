@@ -16,9 +16,11 @@ from __future__ import annotations
 
 import json
 import logging
+import sys
 import time
 from pathlib import Path
 from typing import Any, Optional
+
 
 
 class PipelineLogger:
@@ -32,9 +34,14 @@ class PipelineLogger:
         self.log_path = log_path
         self._start_times: dict[str, float] = {}
 
-        # Ensure log directory exists
+        # Ensure log directory exists safely
         if log_path:
-            log_path.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                log_path.parent.mkdir(parents=True, exist_ok=True)
+            except Exception as e:
+                # Fallback: print to stderr, disable log_path to prevent subsequent failures
+                print(f"Warning: Failed to create log directory: {e}", file=sys.stderr)
+                self.log_path = None
 
     def _write(self, level: str, event: str, **fields: Any) -> None:
         record = {
@@ -46,10 +53,15 @@ class PipelineLogger:
         }
         line = json.dumps(record, default=str)
 
-        # Write to file
+        # Write to file safely
         if self.log_path:
-            with open(self.log_path, "a", encoding="utf-8") as f:
-                f.write(line + "\n")
+            try:
+                with open(self.log_path, "a", encoding="utf-8") as f:
+                    f.write(line + "\n")
+            except Exception as e:
+                # Fallback: print directly to stderr and continue
+                print(f"Warning: Failed to write to pipeline log file: {e}", file=sys.stderr)
+
 
         # Console output with colour
         _print_log(level, self.component, event, fields)

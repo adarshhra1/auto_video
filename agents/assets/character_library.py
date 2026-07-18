@@ -21,20 +21,20 @@ Usage:
 
 from __future__ import annotations
 
-import json
 import shutil
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
 from core.logging import get_logger
+from director.persistence import load_json, save_json
+
 
 
 class CharacterLibrary:
     """
     Persistent cross-project asset library.
-    Thread-safe for single-process use (file-level locking not implemented
-    since the illustration generator runs sequentially).
+    Uses atomic and retry-capable persistence utilities.
     """
 
     def __init__(self, root: Path):
@@ -54,18 +54,12 @@ class CharacterLibrary:
         self.characters_dir.mkdir(parents=True, exist_ok=True)
 
     def _load_index(self) -> dict:
-        if self.index_path.exists():
-            try:
-                return json.loads(self.index_path.read_text(encoding="utf-8"))
-            except json.JSONDecodeError:
-                return {}
-        return {}
+        data = load_json(self.index_path)
+        return data if isinstance(data, dict) else {}
 
     def _save_index(self, index: dict) -> None:
-        self.index_path.write_text(
-            json.dumps(index, indent=2, ensure_ascii=False),
-            encoding="utf-8",
-        )
+        save_json(index, self.index_path)
+
 
     def _normalize_name(self, name: str) -> str:
         """Normalize name to a filesystem-safe key."""

@@ -88,7 +88,7 @@ def _storyboard_batch(
         try:
             results.append(StoryboardScene(**item))
         except Exception:
-            # Fallback for malformed scene
+            # Fallback for individual malformed item in a successful parsed response
             orig = scenes_batch[i]
             results.append(StoryboardScene(
                 scene=orig.scene_id,
@@ -104,6 +104,53 @@ def _storyboard_batch(
                 illustration_prompt=f"{style_bible.art_style}. {orig.visual_notes}",
             ))
     return results
+
+
+def _storyboard_batch_robust(
+    llm: ChatOpenAI,
+    scenes_batch: list,
+    style_bible,
+    log,
+) -> list[StoryboardScene]:
+    """
+    Generate storyboard scenes for a batch of scenes.
+    Recursively splits the batch in half if it fails, only using fallback defaults
+    for individual scenes if a single-item batch fails.
+    """
+    if not scenes_batch:
+        return []
+
+    try:
+        return _storyboard_batch(llm, scenes_batch, style_bible)
+    except Exception as e:
+        batch_size = len(scenes_batch)
+        log.warning(
+            "storyboard_batch_failed_subdividing",
+            batch_size=batch_size,
+            error=str(e),
+        )
+        if batch_size > 1:
+            mid = batch_size // 2
+            left = _storyboard_batch_robust(llm, scenes_batch[:mid], style_bible, log)
+            right = _storyboard_batch_robust(llm, scenes_batch[mid:], style_bible, log)
+            return left + right
+        else:
+            # Fallback for a single scene that failed
+            orig = scenes_batch[0]
+            log.error("storyboard_scene_fallback", scene_id=orig.scene_id)
+            return [StoryboardScene(
+                scene=orig.scene_id,
+                chapter=orig.chapter,
+                duration=orig.duration_seconds,
+                camera="static wide",
+                emotion=orig.suggested_emotion,
+                assets=orig.characters_visible,
+                background=orig.location or "Ancient setting",
+                voice=orig.narration,
+                music="peaceful ambient",
+                sfx_cues=[],
+                illustration_prompt=f"{style_bible.art_style}. {orig.visual_notes}",
+            )]
 
 
 def run_storyboard_generator(state: ProjectState) -> ProjectState:
@@ -137,27 +184,10 @@ def run_storyboard_generator(state: ProjectState) -> ProjectState:
         batch_num = i // batch_size + 1
         log.info("storyboard_batch_start", batch=batch_num, scenes=len(batch))
         log.start_timer(f"batch_{batch_num}")
-        try:
-            result = _storyboard_batch(llm, batch, state.style_bible)
-            all_storyboard.extend(result)
-            log.info("storyboard_batch_done", batch=batch_num, duration_ms=log.elapsed_ms(f"batch_{batch_num}"))
-        except Exception as e:
-            log.error("storyboard_batch_failed", batch=batch_num, error=str(e))
-            # Create fallback scenes for this batch
-            for scene in batch:
-                all_storyboard.append(StoryboardScene(
-                    scene=scene.scene_id,
-                    chapter=scene.chapter,
-                    duration=scene.duration_seconds,
-                    camera="static wide",
-                    emotion=scene.suggested_emotion,
-                    assets=scene.characters_visible,
-                    background=scene.location or "Ancient setting",
-                    voice=scene.narration,
-                    music="peaceful ambient",
-                    sfx_cues=[],
-                    illustration_prompt=f"{state.style_bible.art_style}. {scene.visual_notes}",
-                ))
+        
+        result = _storyboard_batch_robust(llm, batch, state.style_bible, log)
+        all_storyboard.extend(result)
+        log.info("storyboard_batch_done", batch=batch_num, duration_ms=log.elapsed_ms(f"batch_{batch_num}"))
 
     # Save individual scene files
     scenes_dir = project_dir / "scenes"
@@ -172,3 +202,4 @@ def run_storyboard_generator(state: ProjectState) -> ProjectState:
     elapsed = log.elapsed_ms("storyboard")
     log.info("storyboard_complete", scenes=len(all_storyboard), duration_ms=elapsed)
     return state
+

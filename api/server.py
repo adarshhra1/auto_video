@@ -24,6 +24,8 @@ from __future__ import annotations
 import os
 import time
 import uuid
+import fcntl
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Optional
 
@@ -57,6 +59,38 @@ app.add_middleware(
 )
 
 PROJECTS_DIR = Path(os.getenv("PROJECTS_DIR", "./projects"))
+
+
+# 
+# Locking utilities
+# 
+
+@contextmanager
+def try_acquire_project_lock(project_dir: Path):
+    """
+    Acquire a process-level lock on the project directory.
+    Returns False immediately if another process holds the lock.
+    """
+    lock_file = project_dir / "project.lock"
+    try:
+        lock_file.touch(exist_ok=True)
+        f = open(lock_file, "r+")
+    except Exception:
+        # If we can't create/open lock file, yield True to avoid blocking normal flow
+        yield True
+        return
+
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield True
+    except BlockingIOError:
+        yield False
+    finally:
+        try:
+            fcntl.flock(f, fcntl.LOCK_UN)
+        except Exception:
+            pass
+        f.close()
 
 
 # 
@@ -120,46 +154,57 @@ def _run_stage_endpoint(
 ) -> StageResponse:
     """
     Generic handler for all stage endpoints.
-    Loads state, runs agent, saves state, returns StageResponse.
+    Locks project, loads state, runs agent, saves state, returns StageResponse.
     """
     slug = slugify(topic)
-    state, _ = _get_or_create_state(topic, n8n_execution_id)
-    t0 = time.monotonic()
+    project_dir = PROJECTS_DIR / slug
+    project_dir.mkdir(parents=True, exist_ok=True)
 
-    state.mark_stage_started(stage)
-    save_state(state)
+    with try_acquire_project_lock(project_dir) as acquired:
+        if not acquired:
+            raise HTTPException(
+                status_code=409,
+                detail=f"Project '{slug}' is currently locked. Another stage is running.",
+            )
 
-    try:
-        state = agent_fn(state)
-        duration_ms = int((time.monotonic() - t0) * 1000)
-        state.mark_stage_done(stage, duration_ms=duration_ms)
+        state, _ = _get_or_create_state(topic, n8n_execution_id)
+        t0 = time.monotonic()
+
+        state.mark_stage_started(stage)
         save_state(state)
 
-        output = output_extractor(state) if output_extractor else {}
-        return StageResponse(
-            stage=stage.value,
-            status="done",
-            project_slug=slug,
-            project_id=state.project_id,
-            duration_ms=duration_ms,
-            output=output,
-        )
-    except Exception as exc:
-        duration_ms = int((time.monotonic() - t0) * 1000)
-        error_msg = str(exc)
-        state.mark_stage_failed(stage, error_msg)
-        save_state(state)
-        raise HTTPException(
-            status_code=500,
-            detail={
-                "stage": stage.value,
-                "status": "failed",
-                "error": error_msg,
-                "project_slug": slug,
-                "project_id": state.project_id,
-                "duration_ms": duration_ms,
-            },
-        )
+        try:
+            state = agent_fn(state)
+            duration_ms = int((time.monotonic() - t0) * 1000)
+            state.mark_stage_done(stage, duration_ms=duration_ms)
+            save_state(state)
+
+            output = output_extractor(state) if output_extractor else {}
+            return StageResponse(
+                stage=stage.value,
+                status="done",
+                project_slug=slug,
+                project_id=state.project_id,
+                duration_ms=duration_ms,
+                output=output,
+            )
+        except Exception as exc:
+            duration_ms = int((time.monotonic() - t0) * 1000)
+            error_msg = str(exc)
+            state.mark_stage_failed(stage, error_msg)
+            save_state(state)
+            raise HTTPException(
+                status_code=500,
+                detail={
+                    "stage": stage.value,
+                    "status": "failed",
+                    "error": error_msg,
+                    "project_slug": slug,
+                    "project_id": state.project_id,
+                    "duration_ms": duration_ms,
+                },
+            )
+
 
 
 # 
@@ -291,47 +336,58 @@ def stage_illustration(req: StageRequest):
     from agents.assets.illustration_gen import run_illustration_generator
 
     slug = slugify(req.topic)
-    state, _ = _get_or_create_state(req.topic, req.n8n_execution_id)
-    t0 = time.monotonic()
+    project_dir = PROJECTS_DIR / slug
+    project_dir.mkdir(parents=True, exist_ok=True)
 
-    state.mark_stage_started(PipelineStage.ILLUSTRATION)
-    save_state(state)
+    with try_acquire_project_lock(project_dir) as acquired:
+        if not acquired:
+            raise HTTPException(
+                status_code=409,
+                detail=f"Project '{slug}' is currently locked. Another stage is running.",
+            )
 
-    try:
-        state = run_illustration_generator(state, dry_run=req.dry_run)
-        duration_ms = int((time.monotonic() - t0) * 1000)
-        state.mark_stage_done(PipelineStage.ILLUSTRATION, duration_ms=duration_ms)
+        state, _ = _get_or_create_state(req.topic, req.n8n_execution_id)
+        t0 = time.monotonic()
+
+        state.mark_stage_started(PipelineStage.ILLUSTRATION)
         save_state(state)
 
-        am = state.asset_manifest
-        return StageResponse(
-            stage="illustration",
-            status="done",
-            project_slug=slug,
-            project_id=state.project_id,
-            duration_ms=duration_ms,
-            output={
-                "total": am.total_unique_assets if am else 0,
-                "generated": am.generated_count if am else 0,
-                "failed": am.failed_count if am else 0,
-                "from_library": am.library_reuse_count if am else 0,
-                "dry_run": req.dry_run,
-            },
-        )
-    except Exception as exc:
-        duration_ms = int((time.monotonic() - t0) * 1000)
-        state.mark_stage_failed(PipelineStage.ILLUSTRATION, str(exc))
-        save_state(state)
-        raise HTTPException(
-            status_code=500,
-            detail={
-                "stage": "illustration",
-                "status": "failed",
-                "error": str(exc),
-                "project_slug": slug,
-                "duration_ms": duration_ms,
-            },
-        )
+        try:
+            state = run_illustration_generator(state, dry_run=req.dry_run)
+            duration_ms = int((time.monotonic() - t0) * 1000)
+            state.mark_stage_done(PipelineStage.ILLUSTRATION, duration_ms=duration_ms)
+            save_state(state)
+
+            am = state.asset_manifest
+            return StageResponse(
+                stage="illustration",
+                status="done",
+                project_slug=slug,
+                project_id=state.project_id,
+                duration_ms=duration_ms,
+                output={
+                    "total": am.total_unique_assets if am else 0,
+                    "generated": am.generated_count if am else 0,
+                    "failed": am.failed_count if am else 0,
+                    "from_library": am.library_reuse_count if am else 0,
+                    "dry_run": req.dry_run,
+                },
+            )
+        except Exception as exc:
+            duration_ms = int((time.monotonic() - t0) * 1000)
+            state.mark_stage_failed(PipelineStage.ILLUSTRATION, str(exc))
+            save_state(state)
+            raise HTTPException(
+                status_code=500,
+                detail={
+                    "stage": "illustration",
+                    "status": "failed",
+                    "error": str(exc),
+                    "project_slug": slug,
+                    "duration_ms": duration_ms,
+                },
+            )
+
 
 
 @app.post("/stage/metadata", response_model=StageResponse)

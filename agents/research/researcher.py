@@ -221,7 +221,7 @@ def run_research(state: ProjectState) -> ProjectState:
     project_dir = Path(state.project_dir)
     research_dir = project_dir / "research"
 
-    #  Resume: reload existing JSON if already generated 
+    # Granular Resume: reload only what already exists
     existing_files = {
         "timeline": research_dir / "timeline.json",
         "characters": research_dir / "characters.json",
@@ -230,56 +230,71 @@ def run_research(state: ProjectState) -> ProjectState:
         "bibliography": research_dir / "bibliography.json",
         "themes": research_dir / "themes.json",
     }
-    preloaded = {k: load_json(v) for k, v in existing_files.items()}
-    all_preloaded = all(v is not None for v in preloaded.values())
+    
+    preloaded = {}
+    for k, v in existing_files.items():
+        data = load_json(v)
+        if data:
+            preloaded[k] = data
+            log.info("research_stage_loaded_from_cache", task=k)
 
-    if all_preloaded:
-        log.info("research_resumed_from_cache", topic=topic)
-        timeline = [TimelineEvent(**e) for e in preloaded["timeline"]]
-        characters = [Character(**c) for c in preloaded["characters"]]
-        locations = [Location(**l) for l in preloaded["locations"]]
-        glossary = [GlossaryTerm(**g) for g in preloaded["glossary"]]
-        bibliography = [BibliographyEntry(**b) for b in preloaded["bibliography"]]
-        themes = preloaded["themes"]
-    else:
-        #  Parallel LLM calls 
-        tasks = {
-            "timeline":    lambda: _research_timeline(llm, topic),
-            "characters":  lambda: _research_characters(llm, topic),
-            "locations":   lambda: _research_locations(llm, topic),
-            "glossary":    lambda: _research_glossary(llm, topic),
-            "bibliography": lambda: _research_bibliography(llm, topic),
-            "themes":      lambda: _research_themes(llm, topic),
-        }
+    # Parallel LLM calls only for missing sub-stages
+    all_tasks = {
+        "timeline":    lambda: _research_timeline(llm, topic),
+        "characters":  lambda: _research_characters(llm, topic),
+        "locations":   lambda: _research_locations(llm, topic),
+        "glossary":    lambda: _research_glossary(llm, topic),
+        "bibliography": lambda: _research_bibliography(llm, topic),
+        "themes":      lambda: _research_themes(llm, topic),
+    }
 
-        results: dict[str, Any] = {}
-        log.info("research_parallel_start", tasks=list(tasks.keys()))
+    tasks_to_run = {k: v for k, v in all_tasks.items() if k not in preloaded}
+    results = preloaded.copy()
 
+    if tasks_to_run:
+        log.info("research_parallel_start", tasks=list(tasks_to_run.keys()))
         with ThreadPoolExecutor(max_workers=3) as pool:
-            futures = {pool.submit(fn): name for name, fn in tasks.items()}
+            futures = {pool.submit(fn): name for name, fn in tasks_to_run.items()}
             for future in as_completed(futures):
                 name = futures[future]
                 try:
-                    results[name] = future.result()
+                    res = future.result()
+                    results[name] = res
                     log.info("research_task_done", task=name)
+
+                    # Save to disk immediately on success
+                    path = existing_files[name]
+                    if isinstance(res, list) and len(res) > 0 and hasattr(res[0], "model_dump"):
+                        save_json([item.model_dump() for item in res], path)
+                    else:
+                        save_json(res, path)
                 except Exception as e:
                     log.error("research_task_failed", task=name, error=str(e))
                     raise
 
-        timeline = results["timeline"]
-        characters = results["characters"]
-        locations = results["locations"]
-        glossary = results["glossary"]
-        bibliography = results["bibliography"]
-        themes = results["themes"]
+    # Convert results (handles both raw loaded dicts and Pydantic models)
+    timeline = [
+        e if isinstance(e, TimelineEvent) else TimelineEvent(**e)
+        for e in results["timeline"]
+    ]
+    characters = [
+        c if isinstance(c, Character) else Character(**c)
+        for c in results["characters"]
+    ]
+    locations = [
+        l if isinstance(l, Location) else Location(**l)
+        for l in results["locations"]
+    ]
+    glossary = [
+        g if isinstance(g, GlossaryTerm) else GlossaryTerm(**g)
+        for g in results["glossary"]
+    ]
+    bibliography = [
+        b if isinstance(b, BibliographyEntry) else BibliographyEntry(**b)
+        for b in results["bibliography"]
+    ]
+    themes = results["themes"]
 
-        # Save to disk
-        save_json([e.model_dump() for e in timeline], research_dir / "timeline.json")
-        save_json([c.model_dump() for c in characters], research_dir / "characters.json")
-        save_json([l.model_dump() for l in locations], research_dir / "locations.json")
-        save_json([g.model_dump() for g in glossary], research_dir / "glossary.json")
-        save_json([b.model_dump() for b in bibliography], research_dir / "bibliography.json")
-        save_json(themes, research_dir / "themes.json")
 
     kb = ResearchKnowledgeBase(
         topic=topic,
