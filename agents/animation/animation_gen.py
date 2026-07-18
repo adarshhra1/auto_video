@@ -178,96 +178,6 @@ def _ken_burns(
     return cropped.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# HUD overlays
-# ─────────────────────────────────────────────────────────────────────────────
-
-def _draw_chapter_pill(
-    img: Image.Image,
-    chapter: str | int,
-    scene_id: int,
-    font: ImageFont.ImageFont,
-    accent_rgb: tuple[int, int, int],
-    text_rgb:   tuple[int, int, int],
-) -> Image.Image:
-    label   = f"Ch. {chapter}  |  Scene {scene_id}"
-    overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(overlay)
-    bbox = d.textbbox((0, 0), label, font=font)
-    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    px, py = 16, 8
-    x0, y0 = 24, 18
-    x1, y1 = x0 + tw + px * 2, y0 + th + py * 2
-    d.rounded_rectangle([(x0, y0), (x1, y1)], radius=10, fill=(*accent_rgb, 200))
-    d.text((x0 + px, y0 + py), label, font=font, fill=(*text_rgb, 255))
-    return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
-
-
-def _draw_subtitle_bar(
-    img: Image.Image,
-    text: str,
-    font: ImageFont.ImageFont,
-    text_rgb: tuple[int, int, int],
-    alpha: int = 210,       # bar opacity 0-255
-    fade: float = 1.0,      # overall opacity multiplier for fade-in
-) -> Image.Image:
-    """Full-width semi-transparent subtitle band at the bottom."""
-    w, h = img.size
-
-    # Word-wrap at ~72 chars
-    words  = text.split()
-    lines: list[str] = []
-    cur:   list[str] = []
-    for word in words:
-        cur.append(word)
-        if len(" ".join(cur)) > 72:
-            lines.append(" ".join(cur[:-1]))
-            cur = [word]
-    if cur:
-        lines.append(" ".join(cur))
-
-    line_h = 30
-    bar_h  = len(lines) * line_h + 20
-    bar_y  = h - bar_h
-
-    bar_alpha = int(alpha * fade)
-    overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(overlay)
-    d.rectangle([(0, bar_y), (w, h)], fill=(10, 10, 20, bar_alpha))
-
-    for i, line in enumerate(lines):
-        bbox = d.textbbox((0, 0), line, font=font)
-        lw   = bbox[2] - bbox[0]
-        x    = (w - lw) // 2
-        y    = bar_y + 10 + i * line_h
-        txt_alpha = int(255 * fade)
-        d.text((x + 1, y + 1), line, font=font, fill=(0,   0,   0,   txt_alpha))
-        d.text((x,     y    ), line, font=font, fill=(*text_rgb, txt_alpha))
-
-    return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
-
-
-def _draw_asset_label(
-    img: Image.Image,
-    label: str,
-    font: ImageFont.ImageFont,
-    highlight_rgb: tuple[int, int, int],
-    fade: float = 1.0,
-) -> Image.Image:
-    """Small label in the bottom-right corner naming the current asset."""
-    if not label:
-        return img
-    overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(overlay)
-    bbox = d.textbbox((0, 0), label, font=font)
-    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    x = img.width  - tw - 24
-    y = img.height - th - 60   # sit just above subtitle bar
-    a = int(200 * fade)
-    d.text((x + 1, y + 1), label, font=font, fill=(0, 0, 0, a))
-    d.text((x,     y    ), label, font=font, fill=(*highlight_rgb, a))
-    return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Cross-fade between two numpy BGR frames
@@ -340,11 +250,6 @@ def run_animation_generator(state: ProjectState) -> ProjectState:
     accent_rgb    = hex_to_rgb(palette.accent    or "#E94560")
     highlight_rgb = hex_to_rgb(palette.highlight or "#F5A623")
     text_rgb      = hex_to_rgb(palette.text      or "#FFFFFF")
-
-    # ── Fonts ─────────────────────────────────────────────────────────────────
-    font_pill  = _get_bold_font(18)
-    font_sub   = _get_font(22)
-    font_label = _get_font(14)
 
     # ── Asset maps ────────────────────────────────────────────────────────────
     bg_assets, fg_assets = _build_asset_maps(state)
@@ -449,32 +354,6 @@ def run_animation_generator(state: ProjectState) -> ProjectState:
                         cv2.cvtColor(_gradient_canvas(), cv2.COLOR_BGR2RGB)
                     )
 
-                # Subtitle text — reveal progressively based on global scene time
-                global_frame_start = beat_idx * (frames_per_beat + CROSSFADE_FRAMES)
-                global_fi          = global_frame_start + fi
-                global_total       = total_frames
-                word_frac          = min((global_fi / max(global_total - 1, 1)) * 1.6 + 0.1, 1.0)
-                words              = narration.split()
-                n_words            = max(6, int(len(words) * word_frac))
-                partial_narration  = " ".join(words[:n_words])
-
-                # Subtitle fade-in at beat start
-                sub_fade = _ease_in_out_cubic(min(fi / max(int(FPS * 0.3), 1), 1.0))
-
-                # Overlays
-                pil_frame = _draw_chapter_pill(
-                    pil_frame, scene.chapter, scene_id,
-                    font_pill, accent_rgb, text_rgb,
-                )
-                if beat_label:   # show asset name only for fg beats
-                    pil_frame = _draw_asset_label(
-                        pil_frame, beat_label, font_label, highlight_rgb, fade=sub_fade
-                    )
-                if partial_narration:
-                    pil_frame = _draw_subtitle_bar(
-                        pil_frame, partial_narration, font_sub, text_rgb, fade=sub_fade
-                    )
-
                 bgr = cv2.cvtColor(np.array(pil_frame), cv2.COLOR_RGB2BGR)
                 beat_frames.append(bgr)
 
@@ -490,11 +369,6 @@ def run_animation_generator(state: ProjectState) -> ProjectState:
                     next_pil = Image.fromarray(
                         cv2.cvtColor(_gradient_canvas(), cv2.COLOR_BGR2RGB)
                     )
-                # Add HUD to next frame too so fade looks consistent
-                next_pil = _draw_chapter_pill(
-                    next_pil, scene.chapter, scene_id,
-                    font_pill, accent_rgb, text_rgb,
-                )
                 next_bgr = cv2.cvtColor(np.array(next_pil), cv2.COLOR_RGB2BGR)
                 last_bgr = beat_frames[-1]
                 fade_frames = _crossfade_frames(last_bgr, next_bgr, CROSSFADE_FRAMES)
