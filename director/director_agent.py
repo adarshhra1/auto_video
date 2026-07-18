@@ -152,6 +152,11 @@ class Director:
         #  Voice
         self.state = self._run_voice()
 
+        #  Animation & Render
+        self.state = self._run_animation()
+        self.state = self._run_render()
+
+
 
         #  Phases 3-5: Stub stages 
         if not self.skip_stubs:
@@ -226,24 +231,25 @@ class Director:
         return _run_stage(self.state, PipelineStage.VOICE, run_voice_generator,
                           "Generating narration audio...")
 
+    def _run_animation(self) -> ProjectState:
+        from agents.animation.animation_gen import run_animation_generator
+        return _run_stage(self.state, PipelineStage.ANIMATION, run_animation_generator,
+                          "Generating programmatically animated scene frames...")
+
+    def _run_render(self) -> ProjectState:
+        from agents.render.render_gen import run_render_pipeline
+        return _run_stage(self.state, PipelineStage.RENDER, run_render_pipeline,
+                          "Compiling final video using local FFmpeg concat...")
+
     def _run_stub_stages(self) -> ProjectState:
         stub_map = {
-            PipelineStage.ANIMATION: (
-                "agents.animation.animation_stub", "run_animation_stub",
-                "Animating assets (stub — Phase 3)...",
-            ),
             PipelineStage.MUSIC: (
                 "agents.music.music_stub", "run_music_stub",
                 "Generating music (stub — Phase 3)...",
             ),
-
             PipelineStage.SFX: (
                 "agents.sfx.sfx_stub", "run_sfx_stub",
                 "Adding sound effects (stub — Phase 3)...",
-            ),
-            PipelineStage.RENDER: (
-                "agents.render.render_stub", "run_render_stub",
-                "Rendering video (stub — Phase 4)...",
             ),
             PipelineStage.QUALITY: (
                 "agents.quality.quality_agent", "run_quality_agent",
@@ -258,6 +264,7 @@ class Director:
                 "Uploading to YouTube (stub — Phase 5)...",
             ),
         }
+
 
         for stage, (module_path, fn_name, description) in stub_map.items():
             import importlib

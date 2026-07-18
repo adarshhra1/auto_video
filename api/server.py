@@ -430,6 +430,38 @@ def stage_voice(req: StageRequest):
     )
 
 
+@app.post("/stage/animation", response_model=StageResponse)
+def stage_animation(req: StageRequest):
+    """Animation Generator — renders scene video frames and merges narration audio."""
+    from agents.animation.animation_gen import run_animation_generator
+
+    def _output(state: ProjectState) -> dict:
+        return {
+            "scenes_animated": len(state.storyboard),
+            "scenes_directory": str(Path(state.project_dir) / "renders" / "scenes"),
+        }
+
+    return _run_stage_endpoint(
+        req.topic, PipelineStage.ANIMATION, run_animation_generator, _output, req.n8n_execution_id
+    )
+
+
+@app.post("/stage/render", response_model=StageResponse)
+def stage_render(req: StageRequest):
+    """Render Agent — compiles final documentary video from animated scene clips."""
+    from agents.render.render_gen import run_render_pipeline
+
+    def _output(state: ProjectState) -> dict:
+        return {
+            "final_video_path": state.final_video_path,
+        }
+
+    return _run_stage_endpoint(
+        req.topic, PipelineStage.RENDER, run_render_pipeline, _output, req.n8n_execution_id
+    )
+
+
+
 
 # 
 # Status & project listing

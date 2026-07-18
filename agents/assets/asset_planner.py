@@ -39,11 +39,11 @@ CHARACTERS/PROPS: {assets_summary}
 BACKGROUNDS: {backgrounds_summary}
 
 Rules:
-1. DEDUPLICATE — if "Krishna" appears in 30 scenes, create ONE Krishna asset entry
-2. Every character needs a FULL BODY illustration prompt (for cut-out animation)
-3. Every background needs a LANDSCAPE illustration prompt
-4. Be specific in prompts — "blue-skinned deity with peacock feather crown" not "Krishna"
-5. Characters should be illustrated against transparent background (for layering)
+1. DEDUPLICATE — if "Krishna" appears in multiple scenes, create ONE Krishna asset entry.
+2. Select only the top 10-15 most critical characters, props, and backgrounds to keep the library compact and prevent token truncation.
+3. Every character needs a FULL BODY illustration prompt (for cut-out animation).
+4. Keep the "description" and "illustration_prompt" extremely short and concise (under 2 sentences).
+5. Characters should be illustrated against transparent background (for layering).
 
 Return a JSON array:
 [
@@ -51,10 +51,10 @@ Return a JSON array:
     "asset_id": "unique_snake_case_identifier",
     "name": "Human-readable name",
     "asset_type": "character|background|prop|weapon|animal|map|icon|effect|ui_overlay",
-    "description": "What this asset looks like in detail",
-    "illustration_prompt": "Complete DALL-E/SD prompt: [art style]. [Character/scene description]. [Specific visual details]. [Lighting]. [Composition].",
-    "scenes_used_in": [1, 2, 5, 12],
-    "tags": ["relevant", "searchable", "tags"]
+    "description": "Short description (1-2 sentences)",
+    "illustration_prompt": "Concise prompt: [art style], [description], [details], isolated on transparent background.",
+    "scenes_used_in": [1, 2],
+    "tags": ["tag1"]
   }},
   ...
 ]

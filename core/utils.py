@@ -59,7 +59,15 @@ def parse_json(raw: str) -> list | dict:
     try:
         return json.loads(raw)
     except json.JSONDecodeError as e:
-        # Try to extract the first complete JSON object or array
+        # Try to extract the first complete JSON object or array via depth-tracking
+        extracted = extract_first_complete_json(raw)
+        if extracted:
+            try:
+                return json.loads(extracted)
+            except json.JSONDecodeError:
+                pass
+
+        # Try regex fallback as a last resort
         json_match = re.search(r"(\{[\s\S]*\}|\[[\s\S]*\])", raw)
         if json_match:
             try:
@@ -76,6 +84,39 @@ def parse_json(raw: str) -> list | dict:
                 pass
 
         raise ValueError(f"Could not parse JSON from LLM output: {e}\n\nRaw:\n{raw[:500]}")
+
+
+def extract_first_complete_json(raw: str) -> str | None:
+    """
+    Finds and returns the first complete JSON object or array in the string
+    by tracking bracket/brace depth.
+    """
+    stack = []
+    in_string = False
+    escape = False
+    start_idx = -1
+
+    for i, char in enumerate(raw):
+        if char == '"' and not escape:
+            in_string = not in_string
+        elif char == '\\' and in_string:
+            escape = not escape
+            continue
+        elif not in_string:
+            if char in "{[":
+                if start_idx == -1:
+                    start_idx = i
+                stack.append(char)
+            elif char in "}]":
+                if stack:
+                    top = stack[-1]
+                    if (char == '}' and top == '{') or (char == ']' and top == '['):
+                        stack.pop()
+                        if not stack and start_idx != -1:
+                            return raw[start_idx:i+1]
+        escape = False
+    return None
+
 
 
 def repair_truncated_json(raw: str) -> str | None:
