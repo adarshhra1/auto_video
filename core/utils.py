@@ -12,6 +12,8 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from typing import Optional
+
 
 
 def parse_json(raw: str) -> list | dict:
@@ -136,3 +138,62 @@ def ensure_dir(path: Path) -> Path:
     """Create directory if it doesn't exist, return it."""
     path.mkdir(parents=True, exist_ok=True)
     return path
+
+
+def get_llm(temperature: float = 0.7, max_tokens: Optional[int] = None) -> ChatOpenAI:
+    """
+    Initialize and return the ChatOpenAI client.
+    Configures for Gemini API via OpenAI compatibility if GEMINI_API_KEY is present,
+    otherwise falls back to default OpenAI.
+    """
+    import os
+    from langchain_openai import ChatOpenAI
+
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    gemini_base = os.getenv("GEMINI_API_BASE", "https://generativelanguage.googleapis.com/v1beta/openai/").strip()
+
+    if gemini_key:
+        model = os.getenv("LLM_MODEL", "gemini-3.1-flash-lite").strip()
+        return ChatOpenAI(
+            model=model,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            openai_api_key=gemini_key,
+            openai_api_base=gemini_base,
+            model_kwargs={"response_format": {"type": "json_object"}},
+        )
+    else:
+        openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+        model = os.getenv("LLM_MODEL", "gpt-4o").strip()
+        return ChatOpenAI(
+            model=model,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            openai_api_key=openai_key,
+            model_kwargs={"response_format": {"type": "json_object"}},
+        )
+
+
+
+def get_openai_client() -> OpenAI:
+    """
+    Initialize and return the OpenAI client (for image generation).
+    Configures for Gemini API via OpenAI compatibility if GEMINI_API_KEY is present.
+    """
+    import os
+    from openai import OpenAI
+
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    gemini_base = os.getenv("GEMINI_API_BASE", "https://generativelanguage.googleapis.com/v1beta/openai/").strip()
+
+    if gemini_key:
+        return OpenAI(
+            api_key=gemini_key,
+            base_url=gemini_base,
+        )
+    else:
+        openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+        return OpenAI(
+            api_key=openai_key,
+        )
+

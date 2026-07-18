@@ -30,14 +30,16 @@ from pathlib import Path
 from typing import Optional
 
 import httpx
-from openai import OpenAI
 from PIL import Image
 from tenacity import retry, stop_after_attempt, wait_exponential
 
 from agents.assets.character_library import CharacterLibrary
 from core.logging import get_logger
+from core.utils import get_openai_client
 from director.state import Asset, AssetStatus, AssetType, ProjectState
 from director.persistence import save_json
+
+
 
 
 # 
@@ -294,7 +296,8 @@ def run_illustration_generator(
     raw_dir.mkdir(parents=True, exist_ok=True)
     transparent_dir.mkdir(parents=True, exist_ok=True)
 
-    client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+    client = get_openai_client()
+
     library = CharacterLibrary(project_dir.parent.parent)  # root/character_library
 
     assets = state.asset_manifest.assets

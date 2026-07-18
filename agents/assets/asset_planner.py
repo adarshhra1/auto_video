@@ -15,14 +15,14 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-from langchain_openai import ChatOpenAI
 from langchain.schema import HumanMessage, SystemMessage
-
 from core.logging import get_logger
 from core.retry import retry_llm
-from core.utils import parse_json
+from core.utils import parse_json, get_llm
+
 from director.state import Asset, AssetManifest, AssetType, ProjectState
 from director.persistence import save_json, load_json
+
 
 
 ASSET_SYSTEM_PROMPT = """You are a production art director building the asset library
@@ -109,8 +109,8 @@ def run_asset_planner(state: ProjectState) -> ProjectState:
         indent=2,
     )
 
-    model = os.getenv("LLM_MODEL", "gpt-4o")
-    llm = ChatOpenAI(model=model, temperature=0.3, max_tokens=8000)
+    llm = get_llm(temperature=0.3, max_tokens=8000)
+
 
     log.info("assets_llm_call", unique_assets=len(asset_scenes), unique_backgrounds=len(background_scenes))
     raw = _call_llm(llm, ASSET_SYSTEM_PROMPT, ASSET_PROMPT.format(

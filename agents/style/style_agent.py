@@ -13,14 +13,14 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from langchain_openai import ChatOpenAI
 from langchain.schema import HumanMessage, SystemMessage
-
 from core.logging import get_logger
 from core.retry import retry_llm
-from core.utils import parse_json
+from core.utils import parse_json, get_llm
+
 from director.state import ColorPalette, ProjectState, StyleBible
 from director.persistence import save_json, load_json
+
 
 
 STYLE_SYSTEM_PROMPT = """You are a senior visual development artist and creative director
@@ -94,8 +94,8 @@ def run_style_agent(state: ProjectState) -> ProjectState:
     themes = ", ".join(r.key_themes[:5]) if r and r.key_themes else "Historical narrative"
     period_hint = r.timeline[0].period if r and r.timeline else "ancient times"
 
-    model = os.getenv("LLM_MODEL", "gpt-4o")
-    llm = ChatOpenAI(model=model, temperature=0.8)
+    llm = get_llm(temperature=0.8)
+
 
     raw = _call_llm(llm, STYLE_SYSTEM_PROMPT, STYLE_PROMPT.format(
         topic=state.topic,

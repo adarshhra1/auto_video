@@ -19,9 +19,37 @@ import json
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Optional, Union, get_origin, get_args
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
+import pydantic_core
+
+class SafeBaseModel(BaseModel):
+    @model_validator(mode="before")
+    @classmethod
+    def convert_nulls_to_empty(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            for field_name, field_info in cls.model_fields.items():
+                annotation = field_info.annotation
+                
+                # Check if it is a string or Optional[str]
+                is_str_field = False
+                if annotation is str:
+                    is_str_field = True
+                else:
+                    origin = get_origin(annotation)
+                    if origin is Union:
+                        is_str_field = str in get_args(annotation)
+
+                if is_str_field and data.get(field_name) is None:
+                    default = field_info.default
+                    if default == pydantic_core.PydanticUndefined or default is None:
+                        data[field_name] = ""
+                    else:
+                        data[field_name] = default
+        return data
+
+
 
 
 # 
@@ -69,7 +97,7 @@ class AssetStatus(str, Enum):
 # Style Bible
 # 
 
-class ColorPalette(BaseModel):
+class ColorPalette(SafeBaseModel):
     primary: str = "#1A1A2E"
     secondary: str = "#16213E"
     accent: str = "#E94560"
@@ -79,7 +107,7 @@ class ColorPalette(BaseModel):
     shadow: str = "#000000"
 
 
-class StyleBible(BaseModel):
+class StyleBible(SafeBaseModel):
     line_thickness: str = "2px medium weight"
     palette: ColorPalette = Field(default_factory=ColorPalette)
     typography: str = "Bold sans-serif titles, serif body text"
@@ -95,7 +123,7 @@ class StyleBible(BaseModel):
 # Research Knowledge Base
 # 
 
-class TimelineEvent(BaseModel):
+class TimelineEvent(SafeBaseModel):
     period: str
     event: str
     description: str
@@ -103,7 +131,7 @@ class TimelineEvent(BaseModel):
     sources: list[str] = Field(default_factory=list)
 
 
-class Character(BaseModel):
+class Character(SafeBaseModel):
     name: str
     aliases: list[str] = Field(default_factory=list)
     description: str
@@ -115,7 +143,7 @@ class Character(BaseModel):
     asset_id: Optional[str] = None
 
 
-class Location(BaseModel):
+class Location(SafeBaseModel):
     name: str
     description: str
     historical_period: str = ""
@@ -123,14 +151,14 @@ class Location(BaseModel):
     asset_id: Optional[str] = None
 
 
-class GlossaryTerm(BaseModel):
+class GlossaryTerm(SafeBaseModel):
     term: str
     definition: str
     pronunciation: str = ""
     category: str = ""
 
 
-class BibliographyEntry(BaseModel):
+class BibliographyEntry(SafeBaseModel):
     title: str
     author: str = ""
     source_type: str = ""
@@ -138,7 +166,7 @@ class BibliographyEntry(BaseModel):
     notes: str = ""
 
 
-class ResearchKnowledgeBase(BaseModel):
+class ResearchKnowledgeBase(SafeBaseModel):
     topic: str
     timeline: list[TimelineEvent] = Field(default_factory=list)
     characters: list[Character] = Field(default_factory=list)
@@ -154,7 +182,7 @@ class ResearchKnowledgeBase(BaseModel):
 # Script
 # 
 
-class ScriptScene(BaseModel):
+class ScriptScene(SafeBaseModel):
     scene_id: int
     chapter: str
     chapter_index: int
@@ -167,7 +195,7 @@ class ScriptScene(BaseModel):
     location: str = ""
 
 
-class Script(BaseModel):
+class Script(SafeBaseModel):
     topic: str
     title: str
     total_duration_seconds: int = 0
@@ -183,7 +211,7 @@ class Script(BaseModel):
 # Storyboard
 # 
 
-class StoryboardScene(BaseModel):
+class StoryboardScene(SafeBaseModel):
     scene: int
     chapter: str
     duration: int
@@ -216,7 +244,7 @@ class AssetType(str, Enum):
     UI_OVERLAY = "ui_overlay"
 
 
-class Asset(BaseModel):
+class Asset(SafeBaseModel):
     asset_id: str
     name: str
     asset_type: AssetType
@@ -236,7 +264,7 @@ class Asset(BaseModel):
     from_library: bool = False                 # Reused from character library
 
 
-class AssetManifest(BaseModel):
+class AssetManifest(SafeBaseModel):
     topic: str
     assets: list[Asset] = Field(default_factory=list)
     total_unique_assets: int = 0
@@ -250,7 +278,7 @@ class AssetManifest(BaseModel):
 # Metadata
 # 
 
-class VideoMetadata(BaseModel):
+class VideoMetadata(SafeBaseModel):
     title: str
     description: str
     chapters: list[dict[str, Any]] = Field(default_factory=list)
@@ -267,7 +295,7 @@ class VideoMetadata(BaseModel):
 # Stage Tracking
 # 
 
-class StageTracker(BaseModel):
+class StageTracker(SafeBaseModel):
     stage: PipelineStage
     status: StageStatus = StageStatus.PENDING
     started_at: Optional[str] = None
@@ -281,7 +309,7 @@ class StageTracker(BaseModel):
 # Global Project State
 # 
 
-class ProjectState(BaseModel):
+class ProjectState(SafeBaseModel):
     """
     The single source of truth for an entire video project.
     All agents read from and write to this state.

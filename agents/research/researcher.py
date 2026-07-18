@@ -16,12 +16,12 @@ import os
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from langchain_openai import ChatOpenAI
 from langchain.schema import HumanMessage, SystemMessage
-
 from core.logging import get_logger
 from core.retry import retry_llm
-from core.utils import parse_json
+
+from core.utils import parse_json, get_llm
+
 from director.state import (
     BibliographyEntry,
     Character,
@@ -215,9 +215,9 @@ def run_research(state: ProjectState) -> ProjectState:
     log.info("research_started", topic=state.topic)
     log.start_timer("research")
 
-    model = os.getenv("LLM_MODEL", "gpt-4o")
-    llm = ChatOpenAI(model=model, temperature=0.3)
+    llm = get_llm(temperature=0.3)
     topic = state.topic
+
     project_dir = Path(state.project_dir)
     research_dir = project_dir / "research"
 

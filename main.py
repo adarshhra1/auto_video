@@ -29,14 +29,20 @@ PROJECTS_DIR = Path(os.getenv("PROJECTS_DIR", "./projects"))
 
 def validate_env() -> bool:
     """Check all required env vars are set."""
-    key = os.getenv("OPENAI_API_KEY", "").strip()
-    if not key or key == "sk-...":
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+
+    has_gemini = gemini_key and not gemini_key.startswith("AQ.Ab8...")
+    has_openai = openai_key and not openai_key.startswith("sk-...")
+
+    if not has_gemini and not has_openai:
         console.print(
-            "[bold red] OPENAI_API_KEY not set.[/bold red]\n"
-            f"Edit [cyan]{Path('.env').resolve()}[/cyan] and add your key."
+            "[bold red]ERROR: Neither GEMINI_API_KEY nor OPENAI_API_KEY is configured.[/bold red]\n"
+            f"Edit [cyan]{Path('.env').resolve()}[/cyan] and add your Gemini or OpenAI key."
         )
         return False
     return True
+
 
 
 def run_pipeline(

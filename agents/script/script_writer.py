@@ -13,14 +13,14 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from langchain_openai import ChatOpenAI
 from langchain.schema import HumanMessage, SystemMessage
-
 from core.logging import get_logger
 from core.retry import retry_llm
-from core.utils import parse_json
+from core.utils import parse_json, get_llm
+
 from director.state import ProjectState, Script, ScriptScene
 from director.persistence import save_json, load_json
+
 
 
 SCRIPT_SYSTEM_PROMPT = """You are an award-winning documentary screenwriter and narrator.
@@ -43,11 +43,11 @@ Available research:
 - TIMELINE: {timeline_summary}
 
 Requirements:
-- Total: 20-25 minutes (1200-1500 seconds total)
-- Chapters: 8-15 thematic chapters based on the themes
-- Scenes: 5-10 scenes per chapter (~100-150 scenes total)
-- Hook: 60-90 second opening that grabs attention
-- Outro: 60 second closing with reflection and CTA
+- Total: 5-8 minutes (300-480 seconds total)
+- Chapters: 3-5 thematic chapters based on the themes
+- Scenes: 2-3 scenes per chapter (~10-15 scenes total)
+- Hook: 30-45 second opening that grabs attention
+- Outro: 30 second closing with reflection and CTA
 - scene duration: 6-15 seconds each
 - Narration: authoritative, warm, educational voice
 
@@ -55,11 +55,11 @@ Output a single JSON object:
 {{
   "topic": "{topic}",
   "title": "Documentary title (compelling, YouTube-ready)",
-  "total_duration_seconds": 1400,
+  "total_duration_seconds": 400,
   "learning_objectives": ["Objective 1", "Objective 2", ...],
   "chapters": ["Chapter 1 Name", "Chapter 2 Name", ...],
-  "hook": "Full hook narration text (60-90 seconds worth)",
-  "outro": "Full outro text (60 seconds worth)",
+  "hook": "Full hook narration text (30-45 seconds worth)",
+  "outro": "Full outro text (30 seconds worth)",
   "scenes": [
     {{
       "scene_id": 1,
@@ -114,8 +114,8 @@ def run_script_writer(state: ProjectState) -> ProjectState:
         return state
 
     r = state.research
-    model = os.getenv("LLM_MODEL", "gpt-4o")
-    llm = ChatOpenAI(model=model, temperature=0.7, max_tokens=16000)
+    llm = get_llm(temperature=0.7, max_tokens=16000)
+
 
     # Build condensed research summaries to fit in context window
     themes_text = "\n".join(f"  - {t}" for t in r.key_themes)
@@ -140,8 +140,15 @@ def run_script_writer(state: ProjectState) -> ProjectState:
         timeline_summary=timeline_text,
     )
 
-    log.info("script_llm_call", model=model, max_tokens=16000)
+    log.info("script_llm_call", model=os.getenv("LLM_MODEL", "gemini-3.5-flash"), max_tokens=16000)
     raw = _call_llm(llm, SCRIPT_SYSTEM_PROMPT, prompt)
+    
+    # Save raw debug file
+    debug_log_dir = Path(state.project_dir) / "logs"
+    debug_log_dir.mkdir(parents=True, exist_ok=True)
+    with open(debug_log_dir / "raw_script_debug.txt", "w") as f:
+        f.write(raw)
+        
     data = parse_json(raw)
 
     scenes = [ScriptScene(**s) for s in data.get("scenes", [])]

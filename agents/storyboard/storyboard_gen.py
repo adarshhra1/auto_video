@@ -14,14 +14,14 @@ import json
 import os
 from pathlib import Path
 
-from langchain_openai import ChatOpenAI
 from langchain.schema import HumanMessage, SystemMessage
-
 from core.logging import get_logger
 from core.retry import retry_llm
-from core.utils import parse_json
+from core.utils import parse_json, get_llm
+
 from director.state import ProjectState, StoryboardScene
 from director.persistence import save_json, load_json
+
 
 
 STORYBOARD_SYSTEM_PROMPT = """You are a master animation director and storyboard artist.
@@ -170,8 +170,8 @@ def run_storyboard_generator(state: ProjectState) -> ProjectState:
         state.storyboard = [StoryboardScene(**s) for s in cached]
         return state
 
-    model = os.getenv("LLM_MODEL", "gpt-4o")
-    llm = ChatOpenAI(model=model, temperature=0.6, max_tokens=8000)
+    llm = get_llm(temperature=0.6, max_tokens=8000)
+
 
     scenes = state.script.scenes
     batch_size = 10

@@ -14,14 +14,14 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from langchain_openai import ChatOpenAI
 from langchain.schema import HumanMessage, SystemMessage
-
 from core.logging import get_logger
 from core.retry import retry_llm
-from core.utils import parse_json, seconds_to_timestamp
+from core.utils import parse_json, seconds_to_timestamp, get_llm
+
 from director.state import ProjectState, VideoMetadata
 from director.persistence import save_json, load_json
+
 
 
 METADATA_SYSTEM_PROMPT = """You are a YouTube growth expert and content strategist with
@@ -114,8 +114,8 @@ def run_metadata_generator(state: ProjectState) -> ProjectState:
     characters = ", ".join(c.name for c in research.characters[:8]) if research else ""
     themes = ", ".join(research.key_themes) if research else ""
 
-    model = os.getenv("LLM_MODEL", "gpt-4o")
-    llm = ChatOpenAI(model=model, temperature=0.7)
+    llm = get_llm(temperature=0.7)
+
 
     raw = _call_llm(llm, METADATA_SYSTEM_PROMPT, METADATA_PROMPT.format(
         topic=state.topic,
