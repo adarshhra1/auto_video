@@ -1,70 +1,22 @@
 """
 AI Documentary Studio — Asset Planner (v2)
 
-Phase 2 improvements:
-  - tenacity retry
-  - Uses core.utils.parse_json
-  - Structured logging
-  - Cache resume
+Programmatically maps all storyboard scene assets and backgrounds to the manifest.
+- Eliminates LLM-based planning calls to avoid token truncation or parser failures.
+- Ensures 100% exact name matching between the storyboard scenes and the manifest.
+- Configures background scene descriptions as direct establishing image prompts.
+- Fuzzy classifies characters and props dynamically to build a complete asset library.
 """
 
 from __future__ import annotations
 
-import json
 import os
 from collections import defaultdict
 from pathlib import Path
-
-from langchain.schema import HumanMessage, SystemMessage
+from core.utils import slugify
 from core.logging import get_logger
-from core.retry import retry_llm
-from core.utils import parse_json, get_llm
-
 from director.state import Asset, AssetManifest, AssetType, ProjectState
 from director.persistence import save_json, load_json
-
-
-
-ASSET_SYSTEM_PROMPT = """You are a production art director building the asset library
-for an animated documentary. You create clear, actionable specifications for every
-visual element needed.
-Output VALID JSON only.
-"""
-
-ASSET_PROMPT = """Build the complete asset library for a documentary about: {topic}
-Art style: {art_style}
-
-Here are all assets referenced across all storyboard scenes:
-CHARACTERS/PROPS: {assets_summary}
-BACKGROUNDS: {backgrounds_summary}
-
-Rules:
-1. DEDUPLICATE — if "Krishna" appears in multiple scenes, create ONE Krishna asset entry.
-2. Select only the top 10-15 most critical characters, props, and backgrounds to keep the library compact and prevent token truncation.
-3. Every character needs a FULL BODY illustration prompt (for cut-out animation).
-4. Keep the "description" and "illustration_prompt" extremely short and concise (under 2 sentences).
-5. Characters should be illustrated against transparent background (for layering).
-
-Return a JSON array:
-[
-  {{
-    "asset_id": "unique_snake_case_identifier",
-    "name": "Human-readable name",
-    "asset_type": "character|background|prop|weapon|animal|map|icon|effect|ui_overlay",
-    "description": "Short description (1-2 sentences)",
-    "illustration_prompt": "Concise prompt: [art style], [description], [details], isolated on transparent background.",
-    "scenes_used_in": [1, 2],
-    "tags": ["tag1"]
-  }},
-  ...
-]
-"""
-
-
-@retry_llm
-def _call_llm(llm: ChatOpenAI, system: str, human: str) -> str:
-    messages = [SystemMessage(content=system), HumanMessage(content=human)]
-    return llm.invoke(messages).content.strip()
 
 
 def run_asset_planner(state: ProjectState) -> ProjectState:
@@ -89,59 +41,63 @@ def run_asset_planner(state: ProjectState) -> ProjectState:
         )
         return state
 
-    # Collect all assets and backgrounds across storyboard scenes
-    asset_scenes: dict[str, list[int]] = defaultdict(list)
-    background_scenes: dict[str, list[int]] = defaultdict(list)
+    assets: list[Asset] = []
+    seen_asset_ids: set[str] = set()
+
+    prop_keywords = [
+        "press", "liquid", "vessels", "beans", "bar", "vat", "cup",
+        "label", "rays", "sunlight", "table", "chair", "bed", "coin", "gold",
+        "beans", "cacao", "pod", "vessel", "urn", "mug", "paper", "book", "scroll"
+    ]
 
     for scene in state.storyboard:
-        for asset_name in scene.assets:
-            if asset_name.strip():
-                asset_scenes[asset_name.strip()].append(scene.scene)
-        if scene.background.strip():
-            background_scenes[scene.background.strip()].append(scene.scene)
-
-    assets_summary = json.dumps(
-        {k: v[:5] for k, v in list(asset_scenes.items())[:50]},
-        indent=2,
-    )
-    backgrounds_summary = json.dumps(
-        {k: v[:5] for k, v in list(background_scenes.items())[:30]},
-        indent=2,
-    )
-
-    llm = get_llm(temperature=0.3, max_tokens=8000)
-
-
-    log.info("assets_llm_call", unique_assets=len(asset_scenes), unique_backgrounds=len(background_scenes))
-    raw = _call_llm(llm, ASSET_SYSTEM_PROMPT, ASSET_PROMPT.format(
-        topic=state.topic,
-        art_style=state.style_bible.art_style,
-        assets_summary=assets_summary,
-        backgrounds_summary=backgrounds_summary,
-    ))
-    items = parse_json(raw)
-
-    assets: list[Asset] = []
-    for item in items:
-        try:
-            # Validate asset_type
-            asset_type_raw = item.get("asset_type", "prop").lower()
-            try:
-                asset_type = AssetType(asset_type_raw)
-            except ValueError:
-                asset_type = AssetType.PROP
-
+        # 1. Process scene background as a unique background asset
+        bg_name = scene.background.strip()
+        if bg_name:
+            bg_id = f"bg_scene_{scene.scene:03d}"
             assets.append(Asset(
-                asset_id=item.get("asset_id", f"asset_{len(assets):03d}"),
-                name=item.get("name", "Unknown"),
-                asset_type=asset_type,
-                description=item.get("description", ""),
-                illustration_prompt=item.get("illustration_prompt", ""),
-                scenes_used_in=item.get("scenes_used_in", []),
-                tags=item.get("tags", []),
+                asset_id=bg_id,
+                name=bg_name,
+                asset_type=AssetType.BACKGROUND,
+                description=f"Establishing background for Chapter {scene.chapter}, Scene {scene.scene}",
+                illustration_prompt=bg_name,
+                scenes_used_in=[scene.scene],
+                tags=["background", f"chapter_{scene.chapter}"]
             ))
-        except Exception as e:
-            log.error("asset_parse_error", error=str(e), item=str(item)[:100])
+
+        # 2. Process scene characters and props
+        for raw_asset_name in scene.assets:
+            asset_name = raw_asset_name.strip()
+            if not asset_name:
+                continue
+
+            asset_id = slugify(asset_name).replace("-", "_")
+            
+            # Simple keyword-based prop vs character classification
+            if any(k in asset_name.lower() for k in prop_keywords):
+                asset_type = AssetType.PROP
+                desc = f"Visual prop: {asset_name}"
+                prompt = f"{asset_name}, high-quality close-up prop"
+            else:
+                asset_type = AssetType.CHARACTER
+                desc = f"Character figure: {asset_name}"
+                prompt = f"{asset_name}, full body cartoon vector character"
+
+            # Check if asset already exists to append scene reference
+            existing = next((a for a in assets if a.asset_id == asset_id), None)
+            if existing:
+                if scene.scene not in existing.scenes_used_in:
+                    existing.scenes_used_in.append(scene.scene)
+            else:
+                assets.append(Asset(
+                    asset_id=asset_id,
+                    name=asset_name,
+                    asset_type=asset_type,
+                    description=desc,
+                    illustration_prompt=prompt,
+                    scenes_used_in=[scene.scene],
+                    tags=[asset_type.value]
+                ))
 
     manifest = AssetManifest(
         topic=state.topic,
@@ -155,7 +111,7 @@ def run_asset_planner(state: ProjectState) -> ProjectState:
     # Type breakdown logging
     type_counts: dict[str, int] = defaultdict(int)
     for a in assets:
-        type_counts[a.asset_type] += 1
+        type_counts[a.asset_type.value] += 1
 
     elapsed = log.elapsed_ms("assets")
     log.info("assets_complete", total=len(assets), by_type=dict(type_counts), duration_ms=elapsed)

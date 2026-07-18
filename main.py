@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-AI Documentary Studio — CLI Entry Point (v2)
+AI Documentary Studio - CLI Entry Point (v2)
 
 Usage:
   python main.py --topic "Mahabharata"
   python main.py --topic "Roman Empire" --dry-run
+  python main.py --topic "Roman Empire" --trial      # Free images, fast preview
   python main.py --topic "Mahabharata" --resume
   python main.py --list
   python main.py --library          List character library
@@ -27,7 +28,7 @@ console = Console()
 PROJECTS_DIR = Path(os.getenv("PROJECTS_DIR", "./projects"))
 
 
-def validate_env() -> bool:
+def validate_env(trial: bool = False) -> bool:
     """Check all required env vars are set."""
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     openai_key = os.getenv("OPENAI_API_KEY", "").strip()
@@ -41,6 +42,12 @@ def validate_env() -> bool:
             f"Edit [cyan]{Path('.env').resolve()}[/cyan] and add your Gemini or OpenAI key."
         )
         return False
+
+    if trial:
+        console.print(
+            "[bold yellow] TRIAL MODE[/bold yellow] — using free Pollinations.ai images. "
+            "Run without [cyan]--trial[/cyan] to generate with paid image APIs."
+        )
     return True
 
 
@@ -50,6 +57,7 @@ def run_pipeline(
     skip_stubs: bool = False,
     resume: bool = False,
     dry_run: bool = False,
+    trial: bool = False,
 ) -> None:
     """Run the full pipeline for a topic."""
     import uuid
@@ -86,7 +94,7 @@ def run_pipeline(
         )
         save_state(state)
 
-    Director(state, skip_stubs=skip_stubs, dry_run=dry_run).run()
+    Director(state, skip_stubs=skip_stubs, dry_run=dry_run, trial=trial).run()
     _print_summary(state)
 
 
@@ -175,7 +183,9 @@ def main() -> None:
     parser.add_argument("--topic", "-t", help="Documentary topic (e.g. 'Mahabharata')")
     parser.add_argument("--skip-stubs", action="store_true", help="Skip Phase 3-5 stub stages")
     parser.add_argument("--resume", "-r", action="store_true", help="Resume an existing project")
-    parser.add_argument("--dry-run", action="store_true", help="Plan illustrations without DALL-E API calls")
+    parser.add_argument("--dry-run", action="store_true", help="Plan illustrations without any image API calls")
+    parser.add_argument("--trial", action="store_true",
+                        help="Trial mode: use free Pollinations.ai images to preview the video without spending credits")
     parser.add_argument("--list", "-l", action="store_true", help="List all projects")
     parser.add_argument("--library", action="store_true", help="List character library")
     parser.add_argument("--no-env-check", action="store_true", help="Skip env validation")
@@ -194,7 +204,7 @@ def main() -> None:
         parser.print_help()
         sys.exit(1)
 
-    if not args.no_env_check and not validate_env():
+    if not args.no_env_check and not validate_env(trial=args.trial):
         sys.exit(1)
 
     run_pipeline(
@@ -202,6 +212,7 @@ def main() -> None:
         skip_stubs=args.skip_stubs,
         resume=args.resume,
         dry_run=args.dry_run,
+        trial=args.trial,
     )
 
 

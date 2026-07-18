@@ -218,11 +218,15 @@ def get_llm(temperature: float = 0.7, max_tokens: Optional[int] = None) -> ChatO
 
 def get_openai_client() -> OpenAI:
     """
-    Initialize and return the OpenAI client (for image generation).
-    Configures for Gemini API via OpenAI compatibility if GEMINI_API_KEY is present.
+    Initialize and return the OpenAI client (specifically for DALL-E image generation).
+    Uses the real OPENAI_API_KEY if configured, otherwise falls back to Gemini compatible endpoint.
     """
     import os
     from openai import OpenAI
+
+    openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+    if openai_key and not openai_key.startswith("sk-..."):
+        return OpenAI(api_key=openai_key)
 
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     gemini_base = os.getenv("GEMINI_API_BASE", "https://generativelanguage.googleapis.com/v1beta/openai/").strip()
@@ -232,9 +236,6 @@ def get_openai_client() -> OpenAI:
             api_key=gemini_key,
             base_url=gemini_base,
         )
-    else:
-        openai_key = os.getenv("OPENAI_API_KEY", "").strip()
-        return OpenAI(
-            api_key=openai_key,
-        )
+    return OpenAI(api_key=openai_key)
+
 

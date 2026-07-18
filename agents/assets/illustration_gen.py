@@ -115,30 +115,53 @@ def _generate_with_pollinations(prompt: str) -> bytes:
     wait=wait_exponential(multiplier=2, min=5, max=30),
 )
 def _generate_with_dalle(
-    client: OpenAI,
+    client,
     prompt: str,
     size: str = "1024x1024",
     quality: str = "standard",
 ) -> bytes:
     """
-    Call DALL-E 3, download the image, return raw bytes.
-    Raises on permanent errors (content policy = BadRequestError).
+    Call DALL-E 3 or gpt-image-1 and return raw PNG bytes.
+    - dall-e-3: requires response_format='b64_json'
+    - gpt-image-1: never accepts response_format; always returns b64_json
     """
+    import base64
     _rate_limit_wait()
-    response = client.images.generate(
-        model=os.getenv("IMAGE_MODEL", "dall-e-3"),
-        prompt=prompt[:4000],  # DALL-E 3 max prompt length
-        size=size,
-        quality=quality,
+    model = os.getenv("IMAGE_MODEL", "dall-e-3")
+
+    kwargs: dict = dict(
+        model=model,
+        prompt=prompt[:4000],
         n=1,
-        response_format="url",
     )
 
+    # DALL-E 3 uses size/quality/response_format; gpt-image-1 uses size/quality differently
+    if model == "dall-e-3":
+        kwargs["size"] = size
+        kwargs["quality"] = quality
+        kwargs["response_format"] = "b64_json"
+    elif model == "gpt-image-1":
+        # gpt-image-1 supports 1024x1024, 1024x1536, 1536x1024, auto
+        kwargs["size"] = "1024x1024"
+        kwargs["quality"] = "medium"  # low / medium / high
+    else:
+        # Gemini-compat or other endpoints: try with response_format first
+        kwargs["size"] = size
+        kwargs["quality"] = quality
+        kwargs["response_format"] = "b64_json"
+
+    response = client.images.generate(**kwargs)
+    b64 = response.data[0].b64_json
+    if b64:
+        return base64.b64decode(b64)
+    # Fallback: some endpoints return a URL even when not asked
     url = response.data[0].url
-    with httpx.Client(timeout=60) as http:
-        img_response = http.get(url)
-        img_response.raise_for_status()
-        return img_response.content
+    if url:
+        with httpx.Client(timeout=60) as http:
+            r = http.get(url)
+            r.raise_for_status()
+            return r.content
+    raise RuntimeError(f"Image generation returned no data for model={model}")
 
 
 def _remove_background(image_bytes: bytes) -> bytes:
@@ -206,10 +229,11 @@ def _generate_asset(
     asset: Asset,
     raw_dir: Path,
     transparent_dir: Path,
-    client: OpenAI,
+    client,
     style_bible,
     log,
     dry_run: bool = False,
+    trial: bool = False,
 ) -> Asset:
     """Generate one asset. Returns updated Asset object."""
 
@@ -233,8 +257,14 @@ def _generate_asset(
     asset.status = AssetStatus.GENERATING
     asset.generation_attempts += 1
 
-    openai_key = os.getenv("OPENAI_API_KEY", "")
-    use_free_image = not openai_key or openai_key.startswith("sk-...")
+    openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    # trial mode: always use free Pollinations.ai regardless of API keys
+    # otherwise use free only when no paid key is configured
+    use_free_image = trial or (
+        (not openai_key or openai_key.startswith("sk-..."))
+        and not gemini_key
+    )
 
     try:
         if use_free_image:
@@ -306,12 +336,18 @@ def _generate_asset(
 def run_illustration_generator(
     state: ProjectState,
     dry_run: bool = False,
+    trial: bool = False,
 ) -> ProjectState:
     """
-    Generate all assets in the asset manifest using DALL-E 3.
+    Generate all assets in the asset manifest.
 
-    This is synchronous — it blocks until all assets are processed.
-    Progress is written to state.illustration_progress and state.json after each asset.
+    Modes:
+      dry_run=True  - Plan assets only, no API calls at all
+      trial=True    - Use free Pollinations.ai images (ignores paid API keys)
+      default       - Use configured paid image API (gpt-image-1 or dall-e-3)
+
+    Synchronous - blocks until all assets are processed.
+    Progress written to state.illustration_progress and state.json after each asset.
     """
     log = get_logger("illustration", state.project_dir)
     log.info("illustration_started", topic=state.topic, dry_run=dry_run)
@@ -366,6 +402,7 @@ def run_illustration_generator(
             style_bible=state.style_bible,
             log=log,
             dry_run=dry_run,
+            trial=trial,
         )
         assets[i] = updated_asset
         state.illustration_progress[asset.asset_id] = updated_asset.status

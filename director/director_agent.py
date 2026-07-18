@@ -116,24 +116,26 @@ class Director:
         PipelineStage.UPLOAD,
     ]
 
-    def __init__(self, state: ProjectState, skip_stubs: bool = False, dry_run: bool = False):
+    def __init__(self, state: ProjectState, skip_stubs: bool = False, dry_run: bool = False, trial: bool = False):
         self.state = state
         self.skip_stubs = skip_stubs
-        self.dry_run = dry_run  # dry_run=True → illustration planning only, no DALL-E calls
+        self.dry_run = dry_run  # dry_run=True: illustration planning only, no image calls
+        self.trial = trial      # trial=True: use free Pollinations.ai images regardless of keys
         self.log = get_logger("director", state.project_dir)
 
     def run(self) -> ProjectState:
         """Execute the full pipeline."""
+        mode_label = "DRY RUN (no images)" if self.dry_run else ("TRIAL (free images)" if self.trial else "Full quality")
         console.print(
             Panel.fit(
                 f"[bold magenta] AI Documentary Studio v2[/bold magenta]\n"
                 f"[white]Topic:[/white] [cyan]{self.state.topic}[/cyan]\n"
                 f"[white]Project:[/white] [dim]{self.state.project_dir}[/dim]\n"
-                f"[white]Dry run:[/white] [dim]{'Yes (no images)' if self.dry_run else 'No'}[/dim]",
+                f"[white]Mode:[/white] [dim]{mode_label}[/dim]",
                 border_style="magenta",
             )
         )
-        self.log.info("pipeline_started", topic=self.state.topic, dry_run=self.dry_run)
+        self.log.info("pipeline_started", topic=self.state.topic, dry_run=self.dry_run, trial=self.trial)
         t0 = time.monotonic()
 
         #  Phase 1: Core pipeline 
@@ -211,13 +213,20 @@ class Director:
         from agents.assets.illustration_gen import run_illustration_generator
 
         def _run(state: ProjectState) -> ProjectState:
-            return run_illustration_generator(state, dry_run=self.dry_run)
+            return run_illustration_generator(state, dry_run=self.dry_run, trial=self.trial)
+
+        if self.dry_run:
+            label = "Planning illustrations (DRY RUN - no API calls)..."
+        elif self.trial:
+            label = "Generating illustrations with free Pollinations.ai (TRIAL MODE)..."
+        else:
+            label = "Generating illustrations with gpt-image-1..."
 
         return _run_stage(
             self.state,
             PipelineStage.ILLUSTRATION,
             _run,
-            f"Generating illustrations with DALL-E 3{' (DRY RUN)' if self.dry_run else ''}...",
+            label,
             validate=True,
         )
 
