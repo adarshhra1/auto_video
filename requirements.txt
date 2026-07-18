@@ -33,3 +33,7 @@ rembg[cpu]>=2.0.57
 
 # Async concurrency
 anyio>=4.0.0
+
+# Free text-to-speech (voice generation)
+gTTS>=2.5.0
+

@@ -149,6 +149,10 @@ class Director:
         #  Metadata 
         self.state = self._run_metadata()
 
+        #  Voice
+        self.state = self._run_voice()
+
+
         #  Phases 3-5: Stub stages 
         if not self.skip_stubs:
             self.state = self._run_stub_stages()
@@ -217,20 +221,22 @@ class Director:
         return _run_stage(self.state, PipelineStage.METADATA, run_metadata_generator,
                           "Generating YouTube metadata...")
 
+    def _run_voice(self) -> ProjectState:
+        from agents.voice.voice_gen import run_voice_generator
+        return _run_stage(self.state, PipelineStage.VOICE, run_voice_generator,
+                          "Generating narration audio...")
+
     def _run_stub_stages(self) -> ProjectState:
         stub_map = {
             PipelineStage.ANIMATION: (
                 "agents.animation.animation_stub", "run_animation_stub",
                 "Animating assets (stub — Phase 3)...",
             ),
-            PipelineStage.VOICE: (
-                "agents.voice.voice_stub", "run_voice_stub",
-                "Generating narration (stub — Phase 3)...",
-            ),
             PipelineStage.MUSIC: (
                 "agents.music.music_stub", "run_music_stub",
                 "Generating music (stub — Phase 3)...",
             ),
+
             PipelineStage.SFX: (
                 "agents.sfx.sfx_stub", "run_sfx_stub",
                 "Adding sound effects (stub — Phase 3)...",

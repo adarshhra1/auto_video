@@ -411,6 +411,26 @@ def stage_metadata(req: StageRequest):
     )
 
 
+@app.post("/stage/voice", response_model=StageResponse)
+def stage_voice(req: StageRequest):
+    """Voice Generator — produces free gTTS narration audio files for each scene."""
+    from agents.voice.voice_gen import run_voice_generator
+
+    def _output(state: ProjectState) -> dict:
+        s = state.script
+        if not s:
+            return {}
+        return {
+            "scenes_with_audio": len(s.scenes),
+            "narration_directory": str(Path(state.project_dir) / "audio" / "narration"),
+        }
+
+    return _run_stage_endpoint(
+        req.topic, PipelineStage.VOICE, run_voice_generator, _output, req.n8n_execution_id
+    )
+
+
+
 # 
 # Status & project listing
 # 
