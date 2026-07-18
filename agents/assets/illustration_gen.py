@@ -94,6 +94,26 @@ def _sanitize_prompt(prompt: str) -> str:
     stop=stop_after_attempt(3),
     wait=wait_exponential(multiplier=2, min=5, max=30),
 )
+def _generate_with_pollinations(prompt: str) -> bytes:
+    """Call Pollinations.ai API to generate image bytes completely for free."""
+    import urllib.request
+    import urllib.parse
+    url = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(prompt)}"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        }
+    )
+    with urllib.request.urlopen(req, timeout=45) as response:
+        return response.read()
+
+
+@retry(
+    reraise=True,
+    stop=stop_after_attempt(3),
+    wait=wait_exponential(multiplier=2, min=5, max=30),
+)
 def _generate_with_dalle(
     client: OpenAI,
     prompt: str,
@@ -113,6 +133,7 @@ def _generate_with_dalle(
         n=1,
         response_format="url",
     )
+
     url = response.data[0].url
     with httpx.Client(timeout=60) as http:
         img_response = http.get(url)
@@ -212,18 +233,26 @@ def _generate_asset(
     asset.status = AssetStatus.GENERATING
     asset.generation_attempts += 1
 
+    openai_key = os.getenv("OPENAI_API_KEY", "")
+    use_free_image = not openai_key or openai_key.startswith("sk-...")
+
     try:
-        # Generate safely with content filter retry
-        try:
-            image_bytes = _generate_with_dalle(client, prompt)
-        except Exception as dalle_exc:
-            from openai import BadRequestError
-            if isinstance(dalle_exc, BadRequestError) and "content policy" in str(dalle_exc).lower():
-                log.warning("asset_content_filter_triggered_retrying_safe_prompt", asset_id=asset.asset_id)
-                safe_prompt = _sanitize_prompt(prompt)
-                image_bytes = _generate_with_dalle(client, safe_prompt)
-            else:
-                raise
+        if use_free_image:
+            log.info("asset_generating_free_mode", asset_id=asset.asset_id, engine="pollinations.ai")
+            image_bytes = _generate_with_pollinations(prompt)
+        else:
+            # Generate safely with content filter retry
+            try:
+                image_bytes = _generate_with_dalle(client, prompt)
+            except Exception as dalle_exc:
+                from openai import BadRequestError
+                if isinstance(dalle_exc, BadRequestError) and "content policy" in str(dalle_exc).lower():
+                    log.warning("asset_content_filter_triggered_retrying_safe_prompt", asset_id=asset.asset_id)
+                    safe_prompt = _sanitize_prompt(prompt)
+                    image_bytes = _generate_with_dalle(client, safe_prompt)
+                else:
+                    raise
+
 
         # Save raw
         raw_path.write_bytes(image_bytes)

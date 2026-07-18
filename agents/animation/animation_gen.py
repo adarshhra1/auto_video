@@ -2,10 +2,11 @@
 AI Documentary Studio — Animation Generator (Phase 3)
 
 Generates video frames for each storyboard scene and merges them with narration audio.
-- Renders beautiful visual frames containing background gradients, characters as stylized cards,
-  visual notes, and subtitles using Pillow.
-- Applies subtle camera movement (continuous zoom-in transition) at 24fps.
-- Encodes silent frames via OpenCV and merges with gTTS narration audio using local FFmpeg.
+- Detects generated background and transparent character PNG illustrations.
+- Renders background images with a smooth Ken Burns camera crop-and-zoom effect.
+- Pastes transparent character assets dynamically scaled using alpha-mask blending.
+- Falls back to solid gradients and stylized shape cards if graphics are missing.
+- Encodes frames via OpenCV and merges with gTTS narration audio using local FFmpeg.
 """
 
 from __future__ import annotations
@@ -72,6 +73,18 @@ def run_animation_generator(state: ProjectState) -> ProjectState:
     font_body = _get_font(20)
     font_sub = _get_font(24)
 
+    # Build image asset maps if manifest exists
+    bg_assets: dict[str, Path] = {}
+    char_assets: dict[str, Path] = {}
+    if state.asset_manifest:
+        for asset in state.asset_manifest.assets:
+            if asset.transparent_file_path and Path(asset.transparent_file_path).exists():
+                file_p = Path(asset.transparent_file_path)
+                if asset.asset_type == "background":
+                    bg_assets[asset.name.lower()] = file_p
+                else:
+                    char_assets[asset.name.lower()] = file_p
+
     for scene in state.storyboard:
         scene_id = scene.scene
         output_mp4 = scenes_dir / f"scene_{scene_id:03d}.mp4"
@@ -99,63 +112,100 @@ def run_animation_generator(state: ProjectState) -> ProjectState:
         fourcc = cv2.VideoWriter_fourcc(*'mp4v')
         out = cv2.VideoWriter(str(temp_silent), fourcc, fps, (width, height))
 
+        # Pre-load background if available
+        bg_image: Image.Image | None = None
+        if scene.background:
+            bg_key = scene.background.lower()
+            if bg_key in bg_assets:
+                try:
+                    bg_image = Image.open(bg_assets[bg_key]).convert("RGB")
+                    bg_image = bg_image.resize((width + 100, height + 100), Image.Resampling.LANCZOS)
+                except Exception as e:
+                    log.warning("animation_bg_load_failed", bg=scene.background, error=str(e))
+
         # Generate frames
         for frame_idx in range(total_frames):
-            # 1. Base frame with gradient/solid background
-            img = Image.new("RGB", (width, height), bg_rgb)
-            draw = ImageDraw.Draw(img)
-
-            # Apply subtle camera zoom effect (100% to 106%)
             zoom = 1.0 + (frame_idx / total_frames) * 0.06
 
-            # 2. Draw chapter and scene ID header
+            if bg_image:
+                crop_w = int(width / zoom)
+                crop_h = int(height / zoom)
+                x_off = (bg_image.width - crop_w) // 2
+                y_off = (bg_image.height - crop_h) // 2
+                img = bg_image.crop((x_off, y_off, x_off + crop_w, y_off + crop_h))
+                img = img.resize((width, height), Image.Resampling.LANCZOS)
+            else:
+                img = Image.new("RGB", (width, height), bg_rgb)
+
+            draw = ImageDraw.Draw(img)
+
             header_text = f"Chapter: {scene.chapter} | Scene {scene_id}"
             draw.text((40, 30), header_text, font=font_title, fill=highlight_rgb)
 
-            # 3. Draw visual elements (characters/props as cards)
-            # Layout character circles dynamically
             char_list = [c for c in scene.assets if c.strip()]
             num_chars = len(char_list)
             for char_idx, char_name in enumerate(char_list):
-                # Calculate center coordinates with zoom factor
                 cx = int(width / (num_chars + 1) * (char_idx + 1))
                 cy = int(height * 0.45)
-                radius = int(80 * zoom)
 
-                # Draw character circle
-                draw.ellipse(
-                    [cx - radius, cy - radius, cx + radius, cy + radius],
-                    fill=accent_rgb,
-                    outline=text_rgb,
-                    width=3
-                )
-                # Draw character label
-                label_y = cy + radius + 15
-                draw.text(
-                    (cx - len(char_name) * 5, label_y),
-                    char_name,
-                    font=font_body,
-                    fill=text_rgb
-                )
+                char_key = char_name.lower()
+                if char_key in char_assets:
+                    try:
+                        char_img = Image.open(char_assets[char_key]).convert("RGBA")
+                        base_h = 240
+                        scale_factor = base_h * zoom / char_img.height
+                        new_w = int(char_img.width * scale_factor)
+                        new_h = int(char_img.height * scale_factor)
+                        char_resized = char_img.resize((new_w, new_h), Image.Resampling.LANCZOS)
 
-            # Draw background label in corner
-            if scene.background:
+                        px = cx - new_w // 2
+                        py = cy - new_h // 2
+                        img.paste(char_resized, (px, py), char_resized)
+                        
+                        draw.text(
+                            (cx - len(char_name) * 5, cy + new_h // 2 + 10),
+                            char_name,
+                            font=font_body,
+                            fill=text_rgb
+                        )
+                    except Exception as e:
+                        log.warning("animation_char_load_failed", char=char_name, error=str(e))
+                        radius = int(80 * zoom)
+                        draw.ellipse(
+                            [cx - radius, cy - radius, cx + radius, cy + radius],
+                            fill=accent_rgb,
+                            outline=text_rgb,
+                            width=3
+                        )
+                        draw.text((cx - len(char_name) * 5, cy + radius + 15), char_name, font=font_body, fill=text_rgb)
+                else:
+                    radius = int(80 * zoom)
+                    draw.ellipse(
+                        [cx - radius, cy - radius, cx + radius, cy + radius],
+                        fill=accent_rgb,
+                        outline=text_rgb,
+                        width=3
+                    )
+                    draw.text(
+                        (cx - len(char_name) * 5, cy + radius + 15),
+                        char_name,
+                        font=font_body,
+                        fill=text_rgb
+                    )
+
+            if scene.background and not bg_image:
                 bg_label = f"Background: {scene.background}"
                 draw.text((40, height - 120), bg_label, font=font_body, fill=highlight_rgb)
 
-            # 4. Draw narration text wrapped centered at the bottom (subtitles)
-            # Find narration from script scenes
             narration_text = ""
             if state.script and scene_id - 1 < len(state.script.scenes):
                 narration_text = state.script.scenes[scene_id - 1].narration
 
-            # Wrap narration text
             words = narration_text.split()
             lines = []
             current_line = []
             for w in words:
                 current_line.append(w)
-                # rough wrapping at 60 chars
                 if len(" ".join(current_line)) > 60:
                     lines.append(" ".join(current_line))
                     current_line = []
@@ -172,13 +222,11 @@ def run_animation_generator(state: ProjectState) -> ProjectState:
                     fill=text_rgb
                 )
 
-            # 5. Convert Image to OpenCV BGR format and write
             frame = cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR)
             out.write(frame)
 
         out.release()
 
-        # Merge audio & video using local FFmpeg
         if audio_path.exists():
             cmd = [
                 ffmpeg_exe, "-y",
@@ -211,7 +259,6 @@ def run_animation_generator(state: ProjectState) -> ProjectState:
                 scene_id=scene_id,
                 error=err.stderr.decode("utf-8", errors="ignore")
             )
-            # Copy silent temp as fallback
             if temp_silent.exists():
                 temp_silent.rename(output_mp4)
 
