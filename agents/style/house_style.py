@@ -36,24 +36,25 @@ HOUSE_STYLE_PROMPT = (
 # ──────────────────────────────────────────────────────────────────────────────
 
 CHARACTER_SUFFIX = (
-    "Full body, centred figure. "
-    "Isolated on flat solid #00CC44 green background for chroma-key removal. "
-    "No background details. Strong clear silhouette. "
-    "Highly detailed costume and face. Clean edges."
+    "Full body, centred figure on plain neutral gradient background. "
+    "No other figures in the scene. No busy background. "
+    "Strong clear silhouette. Highly detailed culturally-accurate costume and face. "
+    "The character takes up 70-80% of the frame height. Clean crisp edges."
 )
 
 PROP_SUFFIX = (
-    "Single isolated object. "
-    "Centred on flat solid #00CC44 green background. "
-    "No background details. Clean edges. "
-    "Show rich material texture and surface detail."
+    "Single isolated object centred in the frame. "
+    "Plain neutral background — no other objects, no people. "
+    "Clean edges. Rich material texture and surface detail. "
+    "Object fills 60-70% of frame."
 )
 
 BACKGROUND_SUFFIX = (
-    "Wide establishing shot, no human figures, no text. "
-    "Rich environmental detail: foreground elements, mid-ground focal point, atmospheric far background. "
-    "Cinematic composition with dramatic lighting. "
-    "Aspect ratio 16:9 landscape orientation."
+    "Wide establishing shot environment. "
+    "Absolutely NO human figures, NO people, NO characters, NO portraits. "
+    "Pure environmental scene: architecture, landscapes, interiors, nature. "
+    "Rich environmental detail with foreground, mid-ground and far background layers. "
+    "Cinematic 16:9 landscape composition. Dramatic natural lighting."
 )
 
 # ──────────────────────────────────────────────────────────────────────────────

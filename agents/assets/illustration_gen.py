@@ -179,16 +179,6 @@ def _generate_with_dalle(
     raise RuntimeError(f"Image generation returned no data for model={model}")
 
 
-def _remove_background(image_bytes: bytes) -> bytes:
-    """Strip background using rembg, return transparent PNG bytes."""
-    try:
-        from rembg import remove
-        output = remove(image_bytes)
-        return output
-    except Exception as e:
-        # rembg failed — return original image as fallback
-        return image_bytes
-
 
 def _create_placeholder_png(asset_name: str, color: str = "#888888") -> bytes:
     """Create a solid-colour placeholder PNG when generation fails."""
@@ -296,16 +286,10 @@ def _generate_asset(
         raw_path.write_bytes(image_bytes)
         asset.raw_file_path = str(raw_path)
 
-
-        # Remove background (skip for backgrounds — they should be opaque)
-        if asset.asset_type != AssetType.BACKGROUND:
-            log.info("asset_rembg", asset_id=asset.asset_id)
-            transparent_bytes = _remove_background(image_bytes)
-        else:
-            transparent_bytes = image_bytes
-
-        # Save transparent
-        transparent_path.write_bytes(transparent_bytes)
+        # For the final path, just use the raw image (we no longer remove backgrounds)
+        final_bytes = image_bytes
+        
+        transparent_path.write_bytes(final_bytes)
         asset.transparent_file_path = str(transparent_path)
         asset.file_path = str(transparent_path)  # legacy alias
 

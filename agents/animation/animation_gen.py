@@ -1,14 +1,19 @@
 """
-AI Documentary Studio - Animation Generator (Phase 3, v2)
+AI Documentary Studio - Animation Generator (Phase 3, v3)
 
-Improvements over v1:
-  - Smooth easing functions for Ken Burns effect (ease-in-out cubic, not linear)
-  - Sub-pixel accurate float crops rounded only at paste time (eliminates jitter)
-  - Character position uses sine-wave breathing idle animation for life
-  - Background lookup uses fuzzy matching (scene ID key) to guarantee hits
-  - Lower-third subtitle bar with semi-transparent dark band (not floating text)
-  - Chapter/scene header uses a styled pill, not raw text
-  - Consistent visual language with the StyleBible palette at every frame
+Core philosophy: ONE image on screen at a time.
+
+Inspired by Kurzgesagt-style 2D documentary animation:
+  - Each scene's assets are shown SEQUENTIALLY as full-screen images
+  - The background illustration is the first "beat" of every scene
+  - Each character/prop asset gets its own dedicated time window on screen
+  - Between beats: smooth cross-fade transition (0.5s)
+  - Within each beat: gentle Ken Burns (eased zoom + pan) keeps it alive
+  - Subtitle lower-third bar shows progressive narration text
+  - Chapter pill HUD in top-left corner
+
+No overlapping layers. No characters pasted on top of backgrounds.
+The visual story is told through sequential full-frame illustrations.
 """
 
 from __future__ import annotations
@@ -17,13 +22,24 @@ import math
 import os
 import subprocess
 from pathlib import Path
+from typing import Optional
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont
 
 from core.logging import get_logger
 from director.state import ProjectState
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Constants
+# ─────────────────────────────────────────────────────────────────────────────
+
+WIDTH, HEIGHT = 1280, 720
+FPS = 24
+CROSSFADE_FRAMES = int(FPS * 0.5)   # 0.5s cross-fade between beats
+MIN_BEAT_FRAMES  = int(FPS * 2.5)   # each image shown for at least 2.5s
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -47,7 +63,6 @@ def _get_bold_font(size: int) -> ImageFont.ImageFont:
     for path in [
         "/System/Library/Fonts/Helvetica.ttc",
         "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-        "/System/Library/Fonts/Supplemental/Georgia Bold.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
     ]:
         try:
@@ -58,92 +73,151 @@ def _get_bold_font(size: int) -> ImageFont.ImageFont:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Math / easing helpers
+# Math helpers
 # ─────────────────────────────────────────────────────────────────────────────
 
+def _ease_in_out_sine(t: float) -> float:
+    return -(math.cos(math.pi * t) - 1) / 2
+
+
 def _ease_in_out_cubic(t: float) -> float:
-    """Smooth S-curve easing — eliminates the mechanical-linear jitter feel."""
     if t < 0.5:
         return 4 * t * t * t
     p = 2 * t - 2
     return 0.5 * p * p * p + 1
 
 
-def _ease_in_out_sine(t: float) -> float:
-    return -(math.cos(math.pi * t) - 1) / 2
-
-
-def hex_to_rgb(hex_str: str) -> tuple[int, int, int]:
-    h = hex_str.lstrip("#")
+def hex_to_rgb(h: str) -> tuple[int, int, int]:
+    h = h.lstrip("#")
     if len(h) == 6:
         return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
-    return (26, 26, 46)
-
-
-def _with_alpha(rgb: tuple[int, int, int], a: int = 255) -> tuple[int, int, int, int]:
-    return (*rgb, a)
+    return (20, 20, 35)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Ken Burns crop  (float precision, eased)
+# Image loading  — fit to canvas, RGBA-aware, returns RGB
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _ken_burns_frame(
-    bg: Image.Image,
-    canvas_w: int,
-    canvas_h: int,
-    t: float,           # normalised 0..1 progress through scene
-    zoom_start: float = 1.0,
-    zoom_end: float = 1.06,
-    pan_dx: float = 0.0,   # fractional pan in x  (−1..1 of overflow)
-    pan_dy: float = 0.0,   # fractional pan in y
+def _load_full_frame(
+    path: Path,
+    bg_rgb: tuple[int, int, int],
+    target_w: int = WIDTH,
+    target_h: int = HEIGHT,
 ) -> Image.Image:
     """
-    Return a (canvas_w x canvas_h) PIL image slice of bg using smooth eased zoom+pan.
-    All arithmetic stays in float until the final crop to eliminate integer jitter.
+    Load any image (RGB or RGBA) and fit it into a (target_w x target_h) RGB canvas.
+
+    For character/prop PNGs (transparent bg): placed centred on a coloured background.
+    For background images: cropped/scaled to fill the canvas.
     """
-    et = _ease_in_out_sine(t)
+    img = Image.open(path)
+
+    if img.mode == "RGBA":
+        # Transparent asset: centre-fit on a solid background
+        canvas = Image.new("RGB", (target_w, target_h), bg_rgb)
+        # Scale to fill ~80% of height, keep aspect ratio
+        scale = (target_h * 0.80) / img.height
+        new_w = int(img.width  * scale)
+        new_h = int(img.height * scale)
+        resized = img.resize((new_w, new_h), Image.Resampling.LANCZOS)
+        px = (target_w - new_w) // 2
+        py = (target_h - new_h) // 2
+        canvas.paste(resized, (px, py), resized)
+        return canvas
+    else:
+        img = img.convert("RGB")
+        # Background image: scale to cover, then centre-crop
+        img_ratio = img.width / img.height
+        canvas_ratio = target_w / target_h
+        if img_ratio > canvas_ratio:
+            # Wider than canvas — scale by height
+            new_h = target_h
+            new_w = int(img.width * target_h / img.height)
+        else:
+            # Taller than canvas — scale by width
+            new_w = target_w
+            new_h = int(img.height * target_w / img.width)
+        img = img.resize((new_w, new_h), Image.Resampling.LANCZOS)
+        x = (new_w - target_w) // 2
+        y = (new_h - target_h) // 2
+        return img.crop((x, y, x + target_w, y + target_h))
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Ken Burns  — eased zoom+pan on a pre-scaled image
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _ken_burns(
+    img: Image.Image,
+    t: float,
+    zoom_start: float = 1.0,
+    zoom_end: float = 1.06,
+    pan_dx: float = 0.0,
+    pan_dy: float = 0.0,
+) -> Image.Image:
+    """
+    Apply eased Ken Burns crop to a (W x H) image.
+    img must already be larger than (WIDTH x HEIGHT) to allow crop room.
+    """
+    et   = _ease_in_out_sine(t)
     zoom = zoom_start + (zoom_end - zoom_start) * et
 
-    crop_w = canvas_w / zoom
-    crop_h = canvas_h / zoom
+    crop_w = WIDTH  / zoom
+    crop_h = HEIGHT / zoom
 
-    # Centre of the available overflow space, then add eased pan offset
-    overflow_x = bg.width - crop_w
-    overflow_y = bg.height - crop_h
+    overflow_x = img.width  - crop_w
+    overflow_y = img.height - crop_h
 
-    cx = overflow_x / 2.0 + pan_dx * overflow_x / 2.0 * et
-    cy = overflow_y / 2.0 + pan_dy * overflow_y / 2.0 * et
+    cx = overflow_x / 2 + pan_dx * overflow_x / 2 * et
+    cy = overflow_y / 2 + pan_dy * overflow_y / 2 * et
 
-    # Clamp to valid range
     cx = max(0.0, min(cx, overflow_x))
     cy = max(0.0, min(cy, overflow_y))
 
-    x0, y0 = cx, cy
-    x1, y1 = cx + crop_w, cy + crop_h
-
-    # PIL crop requires integers — round carefully
-    cropped = bg.crop((int(x0), int(y0), int(x1), int(y1)))
-    return cropped.resize((canvas_w, canvas_h), Image.Resampling.LANCZOS)
+    cropped = img.crop((int(cx), int(cy), int(cx + crop_w), int(cy + crop_h)))
+    return cropped.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Subtitle / HUD rendering
+# HUD overlays
 # ─────────────────────────────────────────────────────────────────────────────
+
+def _draw_chapter_pill(
+    img: Image.Image,
+    chapter: str | int,
+    scene_id: int,
+    font: ImageFont.ImageFont,
+    accent_rgb: tuple[int, int, int],
+    text_rgb:   tuple[int, int, int],
+) -> Image.Image:
+    label   = f"Ch. {chapter}  |  Scene {scene_id}"
+    overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(overlay)
+    bbox = d.textbbox((0, 0), label, font=font)
+    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    px, py = 16, 8
+    x0, y0 = 24, 18
+    x1, y1 = x0 + tw + px * 2, y0 + th + py * 2
+    d.rounded_rectangle([(x0, y0), (x1, y1)], radius=10, fill=(*accent_rgb, 200))
+    d.text((x0 + px, y0 + py), label, font=font, fill=(*text_rgb, 255))
+    return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+
 
 def _draw_subtitle_bar(
     img: Image.Image,
     text: str,
     font: ImageFont.ImageFont,
-    bar_color: tuple[int, int, int, int],
-    text_color: tuple[int, int, int],
-    bottom_margin: int = 0,
+    text_rgb: tuple[int, int, int],
+    alpha: int = 210,       # bar opacity 0-255
+    fade: float = 1.0,      # overall opacity multiplier for fade-in
 ) -> Image.Image:
-    """Render a full-width semi-transparent bar with wrapped subtitle text."""
+    """Full-width semi-transparent subtitle band at the bottom."""
     w, h = img.size
-    words = text.split()
+
+    # Word-wrap at ~72 chars
+    words  = text.split()
     lines: list[str] = []
-    cur: list[str] = []
+    cur:   list[str] = []
     for word in words:
         cur.append(word)
         if len(" ".join(cur)) > 72:
@@ -152,67 +226,81 @@ def _draw_subtitle_bar(
     if cur:
         lines.append(" ".join(cur))
 
-    line_h = 28
-    bar_h = len(lines) * line_h + 20
-    bar_y = h - bar_h - bottom_margin
+    line_h = 30
+    bar_h  = len(lines) * line_h + 20
+    bar_y  = h - bar_h
 
-    overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    bar_alpha = int(alpha * fade)
+    overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(overlay)
-    d.rectangle([(0, bar_y), (w, h - bottom_margin)], fill=bar_color)
-    img_rgba = img.convert("RGBA")
-    img_rgba = Image.alpha_composite(img_rgba, overlay)
+    d.rectangle([(0, bar_y), (w, h)], fill=(10, 10, 20, bar_alpha))
 
-    draw = ImageDraw.Draw(img_rgba)
     for i, line in enumerate(lines):
-        bbox = draw.textbbox((0, 0), line, font=font)
-        lw = bbox[2] - bbox[0]
-        x = (w - lw) // 2
-        y = bar_y + 10 + i * line_h
-        draw.text((x + 1, y + 1), line, font=font, fill=(0, 0, 0, 180))  # shadow
-        draw.text((x, y), line, font=font, fill=(*text_color, 255))
+        bbox = d.textbbox((0, 0), line, font=font)
+        lw   = bbox[2] - bbox[0]
+        x    = (w - lw) // 2
+        y    = bar_y + 10 + i * line_h
+        txt_alpha = int(255 * fade)
+        d.text((x + 1, y + 1), line, font=font, fill=(0,   0,   0,   txt_alpha))
+        d.text((x,     y    ), line, font=font, fill=(*text_rgb, txt_alpha))
 
-    return img_rgba.convert("RGB")
+    return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
 
 
-def _draw_chapter_pill(
+def _draw_asset_label(
     img: Image.Image,
-    chapter: str | int,
-    scene_id: int,
+    label: str,
     font: ImageFont.ImageFont,
-    accent_rgb: tuple[int, int, int],
-    text_rgb: tuple[int, int, int],
+    highlight_rgb: tuple[int, int, int],
+    fade: float = 1.0,
 ) -> Image.Image:
-    """Rounded pill label in top-left corner showing chapter and scene."""
-    label = f"Ch. {chapter}  |  Scene {scene_id}"
+    """Small label in the bottom-right corner naming the current asset."""
+    if not label:
+        return img
     overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(overlay)
     bbox = d.textbbox((0, 0), label, font=font)
     tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    pad_x, pad_y = 16, 8
-    rx0, ry0 = 24, 18
-    rx1, ry1 = rx0 + tw + pad_x * 2, ry0 + th + pad_y * 2
-    d.rounded_rectangle([(rx0, ry0), (rx1, ry1)], radius=10, fill=(*accent_rgb, 200))
-    d.text((rx0 + pad_x, ry0 + pad_y), label, font=font, fill=(*text_rgb, 255))
-    result = Image.alpha_composite(img.convert("RGBA"), overlay)
-    return result.convert("RGB")
+    x = img.width  - tw - 24
+    y = img.height - th - 60   # sit just above subtitle bar
+    a = int(200 * fade)
+    d.text((x + 1, y + 1), label, font=font, fill=(0, 0, 0, a))
+    d.text((x,     y    ), label, font=font, fill=(*highlight_rgb, a))
+    return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Asset lookup helpers
+# Cross-fade between two numpy BGR frames
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _build_asset_maps(
-    state: ProjectState,
-) -> tuple[dict[str, Path], dict[str, Path]]:
+def _crossfade_frames(
+    frame_a: np.ndarray,
+    frame_b: np.ndarray,
+    n: int,
+) -> list[np.ndarray]:
+    """Return n interpolated BGR frames blending a → b."""
+    out = []
+    for i in range(n):
+        t = _ease_in_out_cubic((i + 1) / n)
+        blended = cv2.addWeighted(frame_a, 1.0 - t, frame_b, t, 0)
+        out.append(blended)
+    return out
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Asset map builder
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _build_asset_maps(state: ProjectState) -> tuple[dict[str, Path], dict[str, Path]]:
     """
-    Returns (bg_assets, char_assets) keyed by asset_id AND lowercased name.
-    Using asset_id as primary key guarantees exact matches regardless of
-    how the background description text was formatted.
+    Returns (bg_assets, fg_assets).
+    bg_assets: keyed by asset_id (e.g. "bg_scene_001") and lowercased name.
+    fg_assets: characters + props, keyed by asset_id and lowercased name.
     """
-    bg_assets: dict[str, Path] = {}
-    char_assets: dict[str, Path] = {}
+    bg: dict[str, Path] = {}
+    fg: dict[str, Path] = {}
     if not state.asset_manifest:
-        return bg_assets, char_assets
+        return bg, fg
     for asset in state.asset_manifest.assets:
         path_str = asset.transparent_file_path or asset.file_path
         if not path_str:
@@ -220,17 +308,14 @@ def _build_asset_maps(
         p = Path(path_str)
         if not p.exists():
             continue
-        if asset.asset_type == "background":
-            bg_assets[asset.asset_id] = p          # e.g.  "bg_scene_001"
-            bg_assets[asset.name.lower().strip()] = p  # name fallback
-        else:
-            char_assets[asset.asset_id] = p
-            char_assets[asset.name.lower().strip()] = p
-    return bg_assets, char_assets
+        d = bg if asset.asset_type == "background" else fg
+        d[asset.asset_id]              = p
+        d[asset.name.lower().strip()]  = p
+    return bg, fg
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Main generator
+# Main entry point
 # ─────────────────────────────────────────────────────────────────────────────
 
 def run_animation_generator(state: ProjectState) -> ProjectState:
@@ -239,38 +324,32 @@ def run_animation_generator(state: ProjectState) -> ProjectState:
     log.start_timer("animation")
 
     if not state.storyboard:
-        log.error("animation_failed", error="No storyboard found in state")
+        log.error("animation_failed", error="No storyboard found")
         return state
 
     project_dir = Path(state.project_dir)
-    scenes_dir = project_dir / "renders" / "scenes"
+    scenes_dir  = project_dir / "renders" / "scenes"
     scenes_dir.mkdir(parents=True, exist_ok=True)
 
     import imageio_ffmpeg
     ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
 
-    WIDTH, HEIGHT = 1280, 720
-    FPS = 24
+    # ── Palette ──────────────────────────────────────────────────────────────
+    palette       = state.style_bible.palette
+    bg_rgb        = hex_to_rgb(palette.primary   or "#1A1A2E")
+    accent_rgb    = hex_to_rgb(palette.accent    or "#E94560")
+    highlight_rgb = hex_to_rgb(palette.highlight or "#F5A623")
+    text_rgb      = hex_to_rgb(palette.text      or "#FFFFFF")
 
-    # ── Palette from StyleBible ──────────────────────────────────────────────
-    palette = state.style_bible.palette
-    bg_rgb       = hex_to_rgb(palette.primary   or "#1A1A2E")
-    accent_rgb   = hex_to_rgb(palette.accent    or "#E94560")
-    highlight_rgb= hex_to_rgb(palette.highlight or "#F5A623")
-    text_rgb     = hex_to_rgb(palette.text      or "#FFFFFF")
-
-    # Subtitle bar: semi-transparent dark band
-    sub_bar_color = (15, 15, 25, 210)
-
-    # ── Fonts ────────────────────────────────────────────────────────────────
+    # ── Fonts ─────────────────────────────────────────────────────────────────
     font_pill  = _get_bold_font(18)
     font_sub   = _get_font(22)
-    font_label = _get_font(16)
+    font_label = _get_font(14)
 
-    # ── Asset maps ───────────────────────────────────────────────────────────
-    bg_assets, char_assets = _build_asset_maps(state)
+    # ── Asset maps ────────────────────────────────────────────────────────────
+    bg_assets, fg_assets = _build_asset_maps(state)
 
-    # ── Per-scene render ─────────────────────────────────────────────────────
+    # ── Per-scene render ──────────────────────────────────────────────────────
     for scene in state.storyboard:
         scene_id   = scene.scene
         output_mp4 = scenes_dir / f"scene_{scene_id:03d}.mp4"
@@ -283,152 +362,159 @@ def run_animation_generator(state: ProjectState) -> ProjectState:
 
         audio_path   = project_dir / "audio" / "narration" / f"scene_{scene_id:03d}.mp3"
         duration     = float(scene.duration) if scene.duration > 0 else 8.0
-        total_frames = int(duration * FPS)
-        temp_silent  = project_dir / f"temp_silent_{scene_id}.mp4"
+        total_frames = max(int(duration * FPS), MIN_BEAT_FRAMES)
 
-        # ── Background image ─────────────────────────────────────────────────
-        # Primary key: bg_scene_NNN (always matches because asset_planner sets it)
-        bg_id_key = f"bg_scene_{scene_id:03d}"
-        bg_img_raw: Image.Image | None = None
-        for lookup_key in [bg_id_key, (scene.background or "").lower().strip()]:
-            if lookup_key in bg_assets:
-                try:
-                    raw = Image.open(bg_assets[lookup_key]).convert("RGB")
-                    # Give extra room for Ken Burns without black borders
-                    target_w = int(WIDTH * 1.15)
-                    target_h = int(HEIGHT * 1.15)
-                    bg_img_raw = raw.resize((target_w, target_h), Image.Resampling.LANCZOS)
-                    break
-                except Exception as e:
-                    log.warning("animation_bg_load_failed", key=lookup_key, error=str(e))
-
-        # ── Ken Burns direction: alternate per scene for variety ─────────────
-        # Even scenes zoom in panning right, odd scenes zoom in panning left
-        pan_dx = 0.25 if scene_id % 2 == 0 else -0.25
-        pan_dy = 0.1  if scene_id % 3 == 0 else -0.05
-
-        # ── Pre-load character images ─────────────────────────────────────────
-        char_imgs: list[tuple[str, Image.Image | None]] = []
-        for char_name in scene.assets:
-            name_clean = char_name.strip()
-            if not name_clean:
-                continue
-            ckey = name_clean.lower()
-            cimg: Image.Image | None = None
-            if ckey in char_assets:
-                try:
-                    cimg = Image.open(char_assets[ckey]).convert("RGBA")
-                except Exception as e:
-                    log.warning("animation_char_load_failed", char=name_clean, error=str(e))
-            char_imgs.append((name_clean, cimg))
-
-        # ── OpenCV writer ─────────────────────────────────────────────────────
-        fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-        out    = cv2.VideoWriter(str(temp_silent), fourcc, FPS, (WIDTH, HEIGHT))
-
-        # Narration text for subtitles
         narration = ""
         if state.script and scene_id - 1 < len(state.script.scenes):
             narration = state.script.scenes[scene_id - 1].narration
 
-        for frame_idx in range(total_frames):
-            t = frame_idx / max(total_frames - 1, 1)  # 0.0 … 1.0
+        # ── Collect ordered beat images for this scene ─────────────────────
+        # Beat 0: background
+        # Beats 1..N: each character/prop asset listed in scene.assets
+        # Each beat is shown for an equal share of the scene duration.
 
-            # ── Background ───────────────────────────────────────────────────
-            if bg_img_raw:
-                img = _ken_burns_frame(
-                    bg_img_raw, WIDTH, HEIGHT, t,
-                    zoom_start=1.0, zoom_end=1.06,
-                    pan_dx=pan_dx, pan_dy=pan_dy,
-                )
-            else:
-                # Gradient fallback — much better than flat colour
-                arr = np.zeros((HEIGHT, WIDTH, 3), dtype=np.uint8)
-                for row in range(HEIGHT):
-                    f = row / HEIGHT
-                    r = int(bg_rgb[0] * (1 - f) + accent_rgb[0] * f * 0.3)
-                    g = int(bg_rgb[1] * (1 - f) + accent_rgb[1] * f * 0.3)
-                    b = int(bg_rgb[2] * (1 - f) + accent_rgb[2] * f * 0.3)
-                    arr[row, :] = [r, g, b]
-                img = Image.fromarray(arr, "RGB")
+        beat_images: list[tuple[str, Optional[Image.Image]]] = []
 
-            # ── Character overlays ───────────────────────────────────────────
-            num_chars = len(char_imgs)
-            for ci, (char_name, cimg) in enumerate(char_imgs):
-                # Distribute evenly, keep clear of edges
-                slot_w = WIDTH / (num_chars + 1)
-                base_cx = int(slot_w * (ci + 1))
-                base_cy = int(HEIGHT * 0.52)
+        # Background beat
+        bg_img: Optional[Image.Image] = None
+        bg_key = f"bg_scene_{scene_id:03d}"
+        for lookup in [bg_key, (scene.background or "").lower().strip()]:
+            if lookup in bg_assets:
+                try:
+                    raw = Image.open(bg_assets[lookup]).convert("RGB")
+                    # Upscale 15% to give Ken Burns room
+                    kb_w = int(WIDTH  * 1.15)
+                    kb_h = int(HEIGHT * 1.15)
+                    bg_img = raw.resize((kb_w, kb_h), Image.Resampling.LANCZOS)
+                    break
+                except Exception as e:
+                    log.warning("animation_bg_load_failed", key=lookup, error=str(e))
 
-                # Subtle sine-wave breathing idle (small vertical oscillation)
-                # Phase-offset per character so they don't all move in sync
-                phase = (ci / max(num_chars, 1)) * math.pi
-                breathe_y = int(math.sin(t * math.pi * 2 + phase) * 4)
+        beat_images.append(("", bg_img))    # label = "" for background (no label needed)
 
-                # Gentle ease-in entrance: character slides up from 30px below
-                entrance_et = _ease_in_out_cubic(min(t * 4, 1.0))  # finishes in first 25% of scene
-                entrance_offset = int((1 - entrance_et) * 30)
+        # Foreground asset beats
+        for asset_name in scene.assets:
+            name_clean = asset_name.strip()
+            if not name_clean:
+                continue
+            akey = name_clean.lower()
+            aimg: Optional[Image.Image] = None
+            if akey in fg_assets:
+                try:
+                    raw = Image.open(fg_assets[akey])
+                    # Upscale for Ken Burns
+                    kb_w = int(WIDTH  * 1.15)
+                    kb_h = int(HEIGHT * 1.15)
+                    # Load as full-frame (handles transparent RGBA onto bg)
+                    full = _load_full_frame(fg_assets[akey], bg_rgb)
+                    full = full.resize((kb_w, kb_h), Image.Resampling.LANCZOS)
+                    aimg = full
+                except Exception as e:
+                    log.warning("animation_asset_load_failed", asset=name_clean, error=str(e))
+            beat_images.append((name_clean, aimg))
 
-                cy = base_cy + breathe_y + entrance_offset
+        # ── Distribute frames across beats ────────────────────────────────
+        n_beats = len(beat_images)
+        # Reserve cross-fade frames between beats
+        usable_frames  = total_frames - CROSSFADE_FRAMES * max(n_beats - 1, 0)
+        frames_per_beat= max(usable_frames // n_beats, MIN_BEAT_FRAMES)
 
-                if cimg is not None:
-                    target_h = 280
-                    scale    = target_h / cimg.height
-                    new_w    = int(cimg.width  * scale)
-                    new_h    = int(cimg.height * scale)
-                    cr       = cimg.resize((new_w, new_h), Image.Resampling.LANCZOS)
-                    px = base_cx - new_w // 2
-                    py = cy - new_h // 2
-                    img.paste(cr, (px, py), cr)
+        # ── Gradient fallback canvas ──────────────────────────────────────
+        def _gradient_canvas() -> np.ndarray:
+            arr = np.zeros((HEIGHT, WIDTH, 3), dtype=np.uint8)
+            for row in range(HEIGHT):
+                f = row / HEIGHT
+                r = int(bg_rgb[0] * (1 - f) + accent_rgb[0] * f * 0.25)
+                g = int(bg_rgb[1] * (1 - f) + accent_rgb[1] * f * 0.25)
+                b = int(bg_rgb[2] * (1 - f) + accent_rgb[2] * f * 0.25)
+                arr[row, :] = [b, g, r]   # BGR for OpenCV
+            return arr
 
-                    # Small name label beneath the character
-                    lbl_d = ImageDraw.Draw(img)
-                    lbl_x = base_cx - len(char_name) * 4
-                    lbl_y = cy + new_h // 2 + 6
-                    # Shadow
-                    lbl_d.text((lbl_x + 1, lbl_y + 1), char_name, font=font_label, fill=(0, 0, 0))
-                    lbl_d.text((lbl_x, lbl_y), char_name, font=font_label, fill=highlight_rgb)
+        # ── Pre-render each beat into a list of BGR numpy frames ──────────
+        # Ken Burns direction alternates per beat for variety
+        all_bgr_frames: list[np.ndarray] = []
+
+        for beat_idx, (beat_label, beat_img) in enumerate(beat_images):
+            pan_dx = 0.2 * (1 if beat_idx % 2 == 0 else -1)
+            pan_dy = 0.05 * (1 if beat_idx % 3 != 0 else -1)
+
+            beat_frames: list[np.ndarray] = []
+            for fi in range(frames_per_beat):
+                t = fi / max(frames_per_beat - 1, 1)
+
+                if beat_img is not None:
+                    pil_frame = _ken_burns(beat_img, t, pan_dx=pan_dx, pan_dy=pan_dy)
                 else:
-                    # Fallback: styled square card instead of circle
-                    d = ImageDraw.Draw(img)
-                    card_w, card_h = 120, 140
-                    cx0 = base_cx - card_w // 2
-                    cy0 = cy - card_h // 2
-                    d.rounded_rectangle(
-                        [(cx0, cy0), (cx0 + card_w, cy0 + card_h)],
-                        radius=12,
-                        fill=(*accent_rgb, 200) if isinstance(img, Image.Image) else accent_rgb,
-                        outline=highlight_rgb, width=2,
-                    )
-                    d.text(
-                        (base_cx - len(char_name) * 4, cy0 + card_h + 6),
-                        char_name, font=font_label, fill=text_rgb,
+                    pil_frame = Image.fromarray(
+                        cv2.cvtColor(_gradient_canvas(), cv2.COLOR_BGR2RGB)
                     )
 
-            # ── Chapter pill HUD ─────────────────────────────────────────────
-            img = _draw_chapter_pill(img, scene.chapter, scene_id, font_pill, accent_rgb, text_rgb)
+                # Subtitle text — reveal progressively based on global scene time
+                global_frame_start = beat_idx * (frames_per_beat + CROSSFADE_FRAMES)
+                global_fi          = global_frame_start + fi
+                global_total       = total_frames
+                word_frac          = min((global_fi / max(global_total - 1, 1)) * 1.6 + 0.1, 1.0)
+                words              = narration.split()
+                n_words            = max(6, int(len(words) * word_frac))
+                partial_narration  = " ".join(words[:n_words])
 
-            # ── Subtitle bar ─────────────────────────────────────────────────
-            if narration:
-                # Show progressively more text as the scene progresses
-                words    = narration.split()
-                n_show   = max(8, int(len(words) * min(t * 1.5 + 0.2, 1.0)))
-                partial  = " ".join(words[:n_show])
-                img = _draw_subtitle_bar(img, partial, font_sub, sub_bar_color, text_rgb)
+                # Subtitle fade-in at beat start
+                sub_fade = _ease_in_out_cubic(min(fi / max(int(FPS * 0.3), 1), 1.0))
 
-            frame_bgr = cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR)
-            out.write(frame_bgr)
+                # Overlays
+                pil_frame = _draw_chapter_pill(
+                    pil_frame, scene.chapter, scene_id,
+                    font_pill, accent_rgb, text_rgb,
+                )
+                if beat_label:   # show asset name only for fg beats
+                    pil_frame = _draw_asset_label(
+                        pil_frame, beat_label, font_label, highlight_rgb, fade=sub_fade
+                    )
+                if partial_narration:
+                    pil_frame = _draw_subtitle_bar(
+                        pil_frame, partial_narration, font_sub, text_rgb, fade=sub_fade
+                    )
 
+                bgr = cv2.cvtColor(np.array(pil_frame), cv2.COLOR_RGB2BGR)
+                beat_frames.append(bgr)
+
+            all_bgr_frames.extend(beat_frames)
+
+            # Cross-fade into next beat (if there is one)
+            if beat_idx < n_beats - 1:
+                next_label, next_img = beat_images[beat_idx + 1]
+                # Render first frame of next beat for the fade target
+                if next_img is not None:
+                    next_pil = _ken_burns(next_img, 0.0, pan_dx=-pan_dx, pan_dy=-pan_dy)
+                else:
+                    next_pil = Image.fromarray(
+                        cv2.cvtColor(_gradient_canvas(), cv2.COLOR_BGR2RGB)
+                    )
+                # Add HUD to next frame too so fade looks consistent
+                next_pil = _draw_chapter_pill(
+                    next_pil, scene.chapter, scene_id,
+                    font_pill, accent_rgb, text_rgb,
+                )
+                next_bgr = cv2.cvtColor(np.array(next_pil), cv2.COLOR_RGB2BGR)
+                last_bgr = beat_frames[-1]
+                fade_frames = _crossfade_frames(last_bgr, next_bgr, CROSSFADE_FRAMES)
+                all_bgr_frames.extend(fade_frames)
+
+        # ── Write to temp silent video ────────────────────────────────────
+        temp_silent = project_dir / f"temp_silent_{scene_id}.mp4"
+        fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+        out    = cv2.VideoWriter(str(temp_silent), fourcc, FPS, (WIDTH, HEIGHT))
+        for frame in all_bgr_frames:
+            out.write(frame)
         out.release()
 
-        # ── Mux with audio ────────────────────────────────────────────────────
+        # ── Mux with narration audio ──────────────────────────────────────
         if audio_path.exists():
             cmd = [
                 ffmpeg_exe, "-y",
                 "-i", str(temp_silent),
                 "-i", str(audio_path),
-                "-c:v", "libx264", "-preset", "fast",
-                "-crf", "18",
+                "-c:v", "libx264", "-preset", "fast", "-crf", "18",
                 "-pix_fmt", "yuv420p",
                 "-c:a", "aac", "-b:a", "192k",
                 "-shortest",
@@ -438,21 +524,19 @@ def run_animation_generator(state: ProjectState) -> ProjectState:
             cmd = [
                 ffmpeg_exe, "-y",
                 "-i", str(temp_silent),
-                "-vf", "scale=1280:720",
-                "-c:v", "libx264", "-preset", "fast",
-                "-crf", "18",
+                "-c:v", "libx264", "-preset", "fast", "-crf", "18",
                 "-pix_fmt", "yuv420p",
                 str(output_mp4),
             ]
 
         try:
             subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
-            log.info("animation_scene_success", scene_id=scene_id)
+            log.info("animation_scene_success", scene_id=scene_id, beats=n_beats)
         except subprocess.CalledProcessError as err:
             log.error(
                 "animation_ffmpeg_failed",
                 scene_id=scene_id,
-                error=err.stderr.decode("utf-8", errors="ignore")[:300],
+                error=err.stderr.decode("utf-8", errors="ignore")[:400],
             )
             if temp_silent.exists():
                 temp_silent.rename(output_mp4)
