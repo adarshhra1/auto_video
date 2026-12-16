@@ -1,0 +1,77 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0b0d12;
+    }
+    #hook-bg-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 24%, #181e2c 0%, #0b0d12 62%);
+    }
+    #hook-badge {
+      position: absolute;
+      left: 120px;
+      top: 520px;
+      right: auto;
+      bottom: auto;
+      width: auto;
+      height: auto;
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    #hook-title {
+      position: absolute;
+      left: 120px;
+      top: 610px;
+      right: auto;
+      bottom: auto;
+      width: 768px;
+      height: auto;
+      color: #ffffff;
+      font-size: 88px;
+      font-weight: 800;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+    }
+    #hook-subline {
+      position: absolute;
+      left: 120px;
+      top: 750px;
+      right: auto;
+      bottom: auto;
+      width: 768px;
+      height: auto;
+      color: #e2e8f0;
+      font-size: 42px;
+      font-weight: 500;
+      line-height: 1.28;
+    }
+  </style>
+  <div id="root" data-composition-id="hook-scene" data-width="1080" data-height="1920">
+    <div id="hook-bg-glow" class="clip" data-start="0" data-duration="3" data-layout-allow-overflow></div>
+    <div id="hook-badge" class="clip" data-start="0" data-duration="3">01 / HOOK</div>
+    <h1 id="hook-title" class="clip" data-start="0" data-duration="3" data-var-text="hook">Stop Scrolling.</h1>
+    <p id="hook-subline" class="clip" data-start="0" data-duration="3" data-var-text="subline">
+      Watch how this works in 15 seconds.
+    </p>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Frame 0 already shows the hook clearly; motion emphasizes without hiding frame 0.
+    tl.fromTo("#hook-bg-glow", { scale: 0.96 }, { scale: 1.04, duration: 2.8, ease: "sine.out" }, 0);
+    tl.fromTo("#hook-badge", { scale: 0.94 }, { scale: 1, duration: 0.25, ease: "power3.out" }, 0);
+    tl.fromTo("#hook-title", { y: 12 }, { y: 0, duration: 0.35, ease: "power4.out" }, 0);
+    tl.fromTo("#hook-subline", { y: 16, opacity: 0.9 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 0.1);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["hook-scene"] = tl;
+  </script>
+</template>

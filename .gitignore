@@ -5,12 +5,15 @@ env/
 
 # Python caching & bytecode
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
 *.pyd
+.pytest_cache/
+.mypy_cache/
 
 # Environment secrets
 .env
+.env.*
+!.env.example
 
 # Project working outputs & generated assets
 projects/
@@ -33,7 +36,38 @@ build/
 Thumbs.db
 Desktop.ini
 
-# Node modules (for future Remotion setups)
+# Node modules (for HyperFrames setups)
 node_modules/
 .next/
 out/
+
+# Local portable toolchain binaries
+.tools/
+.hyperframes/
+.cache/
+
+# Generated intermediates & media binaries
+work/
+output/
+*.mp4
+*.mov
+*.webm
+*.mp3
+*.wav
+*.m4a
+*.aac
+*.flac
+*.mkv
+*.m4v
+
+# User-supplied media libraries; preserve placeholders
+inputs/assets/*
+!inputs/assets/.gitkeep
+reference_reels/*
+!reference_reels/.gitkeep
+
+# Generated image artifacts
+*.png
+*.jpg
+*.jpeg
+*.gif

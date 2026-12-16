@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""End-to-end local Reel build: caption sync, checks, snapshots, render, delivery."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PYTHON = ROOT / ".venv/bin/python"
+HF = ROOT / "scripts/hf"
+FFPROBE = ROOT / ".venv/bin/ffprobe"
+DEFAULT_ICLOUD = Path("/Users/adarsh/Library/Mobile Documents/com~apple~CloudDocs/check_video")
+
+
+def run(cmd: list[str], *, cwd: Path = ROOT, capture: bool = False) -> subprocess.CompletedProcess[str]:
+    print("+", " ".join(str(x) for x in cmd))
+    env = os.environ.copy()
+    lock_dir = ROOT / "work" / ".hyperframes-render-locks"
+    lock_dir.mkdir(parents=True, exist_ok=True)
+    env["HYPERFRAMES_RENDER_LOCK_DIR"] = str(lock_dir)
+    return subprocess.run(cmd, cwd=cwd, text=True, capture_output=capture, check=True, env=env)
+
+
+def duration(path: Path) -> float:
+    p = run([str(FFPROBE), "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(path)], capture=True)
+    return float(p.stdout.strip())
+
+
+def caption_scene(transcript: dict, total: float) -> str:
+    groups = transcript.get("groups", [])
+    payload = []
+    for g in groups:
+        words = [{"text": w["text"], "start": float(w["start"])} for w in g.get("words", [])]
+        if words:
+            payload.append({"id": g["id"], "start": float(g["start"]), "end": float(g["end"]), "words": words})
+    groups_json = json.dumps(payload, ensure_ascii=False)
+    return f'''<template>
+  <style>
+    #root {{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }}
+    .cap-group {{ position:absolute; left:120px; top:1090px; width:768px; display:flex; justify-content:center; align-items:center; }}
+    .cap-pill {{ display:inline-flex; flex-wrap:wrap; justify-content:center; gap:14px; padding:16px 28px; border-radius:20px; background:#111622; border:2px solid #263147; }}
+    .cap-word {{ font-size:50px; font-weight:800; line-height:1.15; letter-spacing:-.02em; color:#CBD5E1; display:inline-block; }}
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920"></div>
+  <script>
+    const GROUPS = {groups_json};
+    const root = document.getElementById("root");
+    const tl = gsap.timeline({{ paused:true }});
+    for (const g of GROUPS) {{
+      const box = document.createElement("div"); box.id = "cap-" + g.id; box.className = "cap-group"; box.style.opacity = "0"; box.style.visibility = "hidden";
+      const pill = document.createElement("div"); pill.className = "cap-pill";
+      const els = g.words.map(w => {{ const s=document.createElement("span"); s.className="cap-word"; s.textContent=w.text; pill.appendChild(s); return {{el:s,start:w.start}}; }});
+      box.appendChild(pill); root.appendChild(box);
+      tl.set(box, {{visibility:"visible"}}, g.start);
+      tl.fromTo(box, {{opacity:0,y:10}}, {{opacity:1,y:0,duration:.1,ease:"power3.out"}}, g.start);
+      els.forEach((w,i) => {{ tl.to(w.el, {{color:"#FF4D4F",scale:1.07,duration:.08,ease:"power2.out"}}, w.start); if(i) tl.to(els[i-1].el, {{color:"#CBD5E1",scale:1,duration:.08}}, w.start); }});
+      const fade = Math.max(g.start+.12, g.end-.1);
+      tl.to(box, {{opacity:0,duration:.1,ease:"power2.in"}}, fade);
+      tl.set(box, {{opacity:0,visibility:"hidden"}}, g.end);
+    }}
+    window.__timelines = window.__timelines || {{}};
+    window.__timelines["captions"] = tl;
+  </script>
+</template>
+'''
+
+
+def sync_project(project: Path, transcript_path: Path, audio_path: Path, work: Path) -> float:
+    project.mkdir(parents=True, exist_ok=True)
+    (project / "assets").mkdir(exist_ok=True)
+    shutil.copy2(audio_path, project / "assets/voiceover.mp3")
+    tr = json.loads(transcript_path.read_text(encoding="utf-8"))
+    audio_total = round(float(tr.get("duration", duration(audio_path))), 3)
+    index = project / "index.html"
+    html = index.read_text(encoding="utf-8")
+    durations = [float(x) for x in re.findall(r'data-duration="([0-9.]+)"', html)]
+    child_durations = durations[1:] if durations else []
+    total = round(max([audio_total + 0.3, *child_durations] if child_durations else [audio_total + 0.3]), 3)
+    html = re.sub(r'data-duration="[0-9.]+"', f'data-duration="{total}"', html, count=1)
+    html = re.sub(r'(id="vo"[^>]*data-duration=")[0-9.]+', rf'\g<1>{audio_total}', html)
+    html = re.sub(r'(src="assets/voiceover\.mp3"[^>]*data-duration=")[0-9.]+', rf'\g<1>{audio_total}', html)
+    index.write_text(html, encoding="utf-8")
+    cap = project / "scenes/captions.html"
+    cap.parent.mkdir(exist_ok=True)
+    cap.write_text(caption_scene(tr, total), encoding="utf-8")
+    return total
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Build, validate, render, and deliver an Instagram Reel")
+    ap.add_argument("--slug", required=True)
+    ap.add_argument("--platform", choices=["instagram", "youtube"], default="instagram")
+    ap.add_argument("--project", type=Path, default=None, help="Composition directory; defaults to compositions/<slug>")
+    ap.add_argument("--transcript", type=Path, default=None)
+    ap.add_argument("--voiceover", type=Path, default=None)
+    ap.add_argument("--render", action="store_true", help="Render and master the final MP4")
+    ap.add_argument("--deliver", action="store_true", help="Copy verified MP4 to iCloud check_video")
+    ap.add_argument("--icloud-dir", type=Path, default=DEFAULT_ICLOUD)
+    args = ap.parse_args()
+
+    platform = json.loads((ROOT / "platforms" / f"{args.platform}.json").read_text(encoding="utf-8"))
+
+    project = args.project or ROOT / "compositions" / args.slug
+    work = ROOT / "work" / args.slug
+    work.mkdir(parents=True, exist_ok=True)
+    transcript = args.transcript or work / "transcript.json"
+    voiceover = args.voiceover or work / "voiceover.mp3"
+    if not transcript.exists():
+        raise SystemExit(f"Missing transcript: {transcript}")
+    if not voiceover.exists():
+        raise SystemExit(f"Missing voiceover: {voiceover}")
+
+    total = sync_project(project, transcript, voiceover, work)
+    visual_gate = subprocess.run([str(PYTHON), str(ROOT / "scripts/visual_quality.py"), str(project), "--platform", args.platform], cwd=ROOT, text=True, capture_output=True)
+    if visual_gate.returncode:
+        raise SystemExit("Visual quality gate failed:\n" + visual_gate.stdout)
+    check_env = os.environ.copy()
+    check_env["HYPERFRAMES_RENDER_LOCK_DIR"] = str(ROOT / "work" / ".hyperframes-render-locks")
+    safe_zone = "reels" if args.platform == "instagram" else "youtube"
+    check = subprocess.run([str(HF), "check", str(project), "--safe-zone", safe_zone, "--json"], cwd=ROOT, text=True, capture_output=True, env=check_env)
+    check_json = json.loads(check.stdout[check.stdout.find("{"):])
+    def findings(value: object) -> list[dict]:
+        found: list[dict] = []
+        if isinstance(value, dict):
+            if isinstance(value.get("findings"), list):
+                found.extend(x for x in value["findings"] if isinstance(x, dict))
+            for child in value.values():
+                found.extend(findings(child))
+        elif isinstance(value, list):
+            for child in value:
+                found.extend(findings(child))
+        return found
+    nonfatal_audio = {"console_error", "request_failed", "web_audio_bypass", "console_warning"}
+    real_errors = [f for f in findings(check_json) if f.get("severity", "error") == "error" and f.get("code") not in nonfatal_audio]
+    if real_errors:
+        raise SystemExit("HyperFrames check failed: " + "; ".join(str(f.get("message")) for f in real_errors[:3]))
+    times = [0.0]
+    for x in (total * .25, total * .5, total * .75, max(0, total - .1)):
+        if x not in times: times.append(round(x, 3))
+    run([str(HF), "snapshot", str(project), "--at", ",".join(map(str, times)), "--out", str(work / "snapshots")])
+
+    final = ROOT / "output" / f"{args.slug}.mp4"
+    raw = work / "raw_render.mp4"
+    if args.render:
+        run([str(HF), "render", str(project), "-o", str(raw)])
+        run([str(PYTHON), str(ROOT / "scripts/ffmpeg_utils.py"), "mix", "--video", str(raw), "--out", str(final)])
+        verified = json.loads(run([str(PYTHON), str(ROOT / "scripts/ffmpeg_utils.py"), "check-reel", "--input", str(final)], capture=True).stdout)
+        if not verified.get("instagram_ready"):
+            raise SystemExit(json.dumps(verified, indent=2))
+        if args.deliver:
+            args.icloud_dir.mkdir(parents=True, exist_ok=True)
+            destination = args.icloud_dir / final.name
+            shutil.copy2(final, destination)
+            delivered = str(destination)
+        else:
+            delivered = None
+    else:
+        verified = None
+        delivered = None
+
+    report = {"slug": args.slug, "platform": platform, "project": str(project), "duration_s": total, "visual_quality": json.loads(visual_gate.stdout), "checked": check_json, "verified": verified, "delivered_to": delivered, "built_at": datetime.now(timezone.utc).isoformat()}
+    (work / "build_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print(json.dumps({"ok": True, "project": str(project), "duration_s": total, "output": str(final) if args.render else None, "delivered_to": delivered, "report": str(work / "build_report.json")}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

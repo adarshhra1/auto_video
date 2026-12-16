@@ -1,0 +1,173 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #090c12;
+    }
+    #b3-title {
+      position: absolute;
+      left: 120px;
+      top: 310px;
+      right: auto;
+      bottom: auto;
+      width: 768px;
+      height: auto;
+      color: #f8fafc;
+      font-size: 58px;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+    #b3-card1 {
+      position: absolute;
+      left: 120px;
+      top: 440px;
+      right: auto;
+      bottom: auto;
+      width: 768px;
+      height: 170px;
+      padding: 28px 32px;
+      border-radius: 24px;
+      background: #111827;
+      border: 2px solid #26334d;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+    .b3-num {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #60a5fa;
+    }
+    .b3-label {
+      font-size: 40px;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: -0.02em;
+    }
+    #b3-card2 {
+      position: absolute;
+      left: 120px;
+      top: 636px;
+      right: auto;
+      bottom: auto;
+      width: 768px;
+      height: 196px;
+      padding: 28px 32px;
+      border-radius: 24px;
+      background: #111827;
+      border: 2px solid #26334d;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+    .b3-dots {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    .b3-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: #34d399;
+    }
+    .b3-dot-dim {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: #334155;
+    }
+    #b3-card3 {
+      position: absolute;
+      left: 120px;
+      top: 858px;
+      right: auto;
+      bottom: auto;
+      width: 768px;
+      height: 170px;
+      padding: 28px 32px;
+      border-radius: 24px;
+      background: #231218;
+      border: 2px solid #ff4d4f;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+    .b3-num-red {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #fda4af;
+    }
+  </style>
+
+  <div id="root" data-composition-id="beat3-rules" data-width="1080" data-height="1920">
+    <h2 id="b3-title" class="clip" data-start="0" data-duration="5.0">The 3-Part Fix</h2>
+
+    <div id="b3-card1" class="clip" data-start="0" data-duration="5.0">
+      <div class="b3-num">01 · LOWER THE BAR</div>
+      <div class="b3-label">Shrink day 1 to 5 minutes</div>
+    </div>
+
+    <div id="b3-card2" class="clip" data-start="1.85" data-duration="3.15">
+      <div class="b3-num">02 · VISUAL PROOF</div>
+      <div class="b3-label">Track every single streak</div>
+      <div class="b3-dots">
+        <div class="b3-dot"></div>
+        <div class="b3-dot"></div>
+        <div class="b3-dot"></div>
+        <div class="b3-dot"></div>
+        <div class="b3-dot"></div>
+        <div class="b3-dot-dim"></div>
+        <div class="b3-dot-dim"></div>
+      </div>
+    </div>
+
+    <div id="b3-card3" class="clip" data-start="3.4" data-duration="1.6">
+      <div class="b3-num-red">03 · GOLDEN RULE</div>
+      <div class="b3-label">Never miss twice</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#b3-title", { y: 12, opacity: 0.9 }, { y: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, 0);
+    // "So shrink day one to five minutes" (~0.22s local)
+    tl.fromTo(
+      "#b3-card1",
+      { clipPath: "inset(0 100% 0 0)" },
+      { clipPath: "inset(0 0% 0 0)", duration: 0.42, ease: "power3.out" },
+      0.15
+    );
+    // "Track the streak visually" (~2.0s local)
+    tl.fromTo(
+      "#b3-card2",
+      { x: 60, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.35, ease: "power4.out" },
+      1.88
+    );
+    // "And never miss twice" (~3.58s local)
+    tl.fromTo(
+      "#b3-card3",
+      { scale: 0.9, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.32, ease: "back.out(1.5)" },
+      3.42
+    );
+    // Crisp exit
+    tl.fromTo(
+      "#b3-title, #b3-card1, #b3-card2, #b3-card3",
+      { opacity: 1 },
+      { opacity: 0, duration: 0.16, ease: "power2.in" },
+      4.82
+    );
+    window.__timelines = window.__timelines || {};
+    window.__timelines["beat3-rules"] = tl;
+  </script>
+</template>

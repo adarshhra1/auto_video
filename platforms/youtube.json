@@ -1,0 +1,14 @@
+{
+  "id": "youtube",
+  "label": "YouTube Long-form",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "target_duration": 420,
+  "target_duration_min": 390,
+  "target_duration_max": 450,
+  "safe_zone": {"left": 120, "right": 1800, "top": 80, "bottom": 1000},
+  "beat_seconds": [4, 12],
+  "words_per_minute": [135, 160],
+  "visual_rule": "Introduce a new visual, camera state, diagram, example, or emphasis treatment at least every 4–12 seconds."
+}

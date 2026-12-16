@@ -1,0 +1,144 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"accent","type":"color","label":"Primary Accent","default":"#ff4d4f"},
+    {"id":"ground","type":"color","label":"Background","default":"#090c12"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #090c12;
+        --ink: #f8fafc;
+        --muted: #cbd5e1;
+        --accent: #ff4d4f;
+        --emerald: #34d399;
+        --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--ground);
+        font-family: var(--font-display);
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="momentum-rule"
+      data-start="0"
+      data-duration="17.5"
+      data-width="1080"
+      data-height="1920"
+      data-fps="30"
+    >
+      <div
+        id="beat1-hook"
+        class="clip"
+        data-composition-id="beat1-hook"
+        data-composition-src="scenes/beat1-hook.html"
+        data-start="0"
+        data-duration="3.7"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <div
+        id="beat2-trap"
+        class="clip"
+        data-composition-id="beat2-trap"
+        data-composition-src="scenes/beat2-trap.html"
+        data-start="3.7"
+        data-duration="5.3"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <div
+        id="beat3-rules"
+        class="clip"
+        data-composition-id="beat3-rules"
+        data-composition-src="scenes/beat3-rules.html"
+        data-start="9.0"
+        data-duration="5.0"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <div
+        id="beat4-payoff"
+        class="clip"
+        data-composition-id="beat4-payoff"
+        data-composition-src="scenes/beat4-payoff.html"
+        data-start="14.0"
+        data-duration="3.5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <div
+        id="captions"
+        class="clip"
+        style="z-index: 20;"
+        data-composition-id="captions"
+        data-composition-src="scenes/captions.html"
+        data-start="0"
+        data-duration="17.5"
+        data-track-index="1"
+        data-track-kind="captions"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <audio
+        id="vo"
+        src="assets/voiceover.mp3"
+        data-start="0"
+        data-duration="16.152"
+        data-volume="1"
+        data-track-index="2"
+      ></audio>
+    </div>
+
+    <script>
+      if (window.__hyperframes && window.__hyperframes.getVariables) {
+        const vars = window.__hyperframes.getVariables();
+        if (vars.accent) document.documentElement.style.setProperty("--accent", vars.accent);
+        if (vars.ground) document.documentElement.style.setProperty("--ground", vars.ground);
+      }
+      window.__timelines = window.__timelines || {};
+      window.__timelines["momentum-rule"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

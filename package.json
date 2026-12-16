@@ -1,0 +1,14 @@
+{
+  "name": "auto-videos-reels",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-interruption Instagram Reels pipeline using HyperFrames, FFmpeg, Whisper, and Edge TTS",
+  "scripts": {
+    "doctor": "PATH=\"$PWD/.venv/bin:$PWD/.tools/bin:$PATH\" npx hyperframes media-use doctor",
+    "preview": "PATH=\"$PWD/.venv/bin:$PWD/.tools/bin:$PATH\" npx hyperframes preview",
+    "render": "PATH=\"$PWD/.venv/bin:$PWD/.tools/bin:$PATH\" npx hyperframes render"
+  },
+  "dependencies": {
+    "hyperframes": "latest"
+  }
+}
