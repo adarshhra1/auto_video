@@ -71,3 +71,12 @@ reference_reels/*
 *.jpg
 *.jpeg
 *.gif
+
+# Style references are intentionally versioned when supplied
+!style_references/**/*.png
+!style_references/**/*.jpg
+!style_references/**/*.jpeg
+!style_references/**/*.gif
+!style_references/**/*.mp4
+!style_references/**/*.mov
+!style_references/**/*.webm

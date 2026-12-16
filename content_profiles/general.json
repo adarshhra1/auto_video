@@ -1,0 +1,11 @@
+{
+  "id": "general",
+  "label": "General",
+  "visual_language": "Choose visuals from the meaning of the script; avoid defaulting to text cards.",
+  "hook_patterns": ["A surprising contradiction", "A specific viewer problem", "The result before the explanation"],
+  "voice": "Direct, concrete, and audience-aware.",
+  "required_visuals": ["hook image", "visual explanation", "payoff"],
+  "instagram_cta": "Save this for later.",
+  "youtube_sections": ["Hook", "Context", "Core idea", "Example", "Payoff"],
+  "caption_hashtags": ["#shorts", "#creator"]
+}

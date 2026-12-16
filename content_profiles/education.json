@@ -1,0 +1,11 @@
+{
+  "id": "education",
+  "label": "Educational Explainer",
+  "visual_language": "Evidence-first diagrams, demonstrations, annotated objects, timelines, comparisons, and one clear visual thesis per beat.",
+  "hook_patterns": ["The counterintuitive answer", "A visual explanation of a confusing idea", "What changes when one variable moves"],
+  "voice": "Precise, friendly, concrete, and free of unnecessary jargon.",
+  "required_visuals": ["question or misconception", "visual model", "worked example", "summary rule"],
+  "instagram_cta": "Save this for the next time you need the idea.",
+  "youtube_sections": ["Question", "Mental model", "Example", "Common mistake", "Summary"],
+  "caption_hashtags": ["#learn", "#explained", "#education"]
+}

@@ -10,3 +10,12 @@
 - **Motion & Cuts:** New visual beat every `1.5–3.0s`, snappy `power4.out` / `power3.out` entries (`0.25–0.45s`), Frame 0 always populated.
 - **Captions:** `2–3` words per group, word-synced via Whisper (`scripts/transcribe.py`), placed above `y = 1220`.
 - **Audio:** Edge TTS (`en-US-AndrewNeural`) or supplied voiceover, `-14 LUFS` normalized, music ducked under speech.
+
+## Genre override
+
+For finance projects, follow `content_profiles/finance.json` and
+`style_references/finance/notes.md`. The finance default is a Benjamin-inspired
+documentary story: one concrete market character, strategy, or event; a
+consequence-first hook; evidence-led timeline and chart animation; dry,
+skeptical narration; and a transferable lesson without a prediction or
+personalized investment advice.

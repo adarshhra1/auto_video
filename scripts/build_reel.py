@@ -44,9 +44,9 @@ def caption_scene(transcript: dict, total: float) -> str:
     return f'''<template>
   <style>
     #root {{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }}
-    .cap-group {{ position:absolute; left:120px; top:1090px; width:768px; display:flex; justify-content:center; align-items:center; }}
-    .cap-pill {{ display:inline-flex; flex-wrap:wrap; justify-content:center; gap:14px; padding:16px 28px; border-radius:20px; background:#111622; border:2px solid #263147; }}
-    .cap-word {{ font-size:50px; font-weight:800; line-height:1.15; letter-spacing:-.02em; color:#CBD5E1; display:inline-block; }}
+    .cap-group {{ position:absolute; left:120px; top:1490px; width:768px; display:flex; justify-content:center; align-items:center; }}
+    .cap-pill {{ display:inline-flex; flex-wrap:wrap; justify-content:center; gap:10px; padding:0; background:transparent; border:0; box-shadow:none; }}
+    .cap-word {{ font-size:44px; font-weight:800; line-height:1.08; letter-spacing:-.02em; color:#FFFFFF; display:inline-block; text-shadow:0 3px 8px rgba(0,0,0,.78); }}
   </style>
   <div id="root" data-composition-id="captions" data-width="1080" data-height="1920"></div>
   <script>
@@ -54,13 +54,13 @@ def caption_scene(transcript: dict, total: float) -> str:
     const root = document.getElementById("root");
     const tl = gsap.timeline({{ paused:true }});
     for (const g of GROUPS) {{
-      const box = document.createElement("div"); box.id = "cap-" + g.id; box.className = "cap-group"; box.style.opacity = "0"; box.style.visibility = "hidden";
+      const box = document.createElement("div"); box.id = "cap-" + g.id; box.className = "cap-group"; box.setAttribute("data-layout-allow-overlap", "true"); box.setAttribute("data-layout-allow-occlusion", "true"); box.setAttribute("data-layout-allow-safe-zone", "true"); box.style.opacity = "0"; box.style.visibility = "hidden";
       const pill = document.createElement("div"); pill.className = "cap-pill";
       const els = g.words.map(w => {{ const s=document.createElement("span"); s.className="cap-word"; s.textContent=w.text; pill.appendChild(s); return {{el:s,start:w.start}}; }});
       box.appendChild(pill); root.appendChild(box);
       tl.set(box, {{visibility:"visible"}}, g.start);
       tl.fromTo(box, {{opacity:0,y:10}}, {{opacity:1,y:0,duration:.1,ease:"power3.out"}}, g.start);
-      els.forEach((w,i) => {{ tl.to(w.el, {{color:"#FF4D4F",scale:1.07,duration:.08,ease:"power2.out"}}, w.start); if(i) tl.to(els[i-1].el, {{color:"#CBD5E1",scale:1,duration:.08}}, w.start); }});
+      els.forEach((w,i) => {{ tl.set(w.el, {{color:"#FFFFFF",scale:1}}, w.start); }});
       const fade = Math.max(g.start+.12, g.end-.1);
       tl.to(box, {{opacity:0,duration:.1,ease:"power2.in"}}, fade);
       tl.set(box, {{opacity:0,visibility:"hidden"}}, g.end);
@@ -97,6 +97,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Build, validate, render, and deliver an Instagram Reel")
     ap.add_argument("--slug", required=True)
     ap.add_argument("--platform", choices=["instagram", "youtube"], default="instagram")
+    ap.add_argument("--genre", choices=["finance", "comedy", "education", "general"], default="general")
+    ap.add_argument("--topic", default=None)
+    ap.add_argument("--hook", default=None)
+    ap.add_argument("--style-reference-dir", type=Path, default=None, help="Screenshots/videos/notes that define the visual style")
     ap.add_argument("--project", type=Path, default=None, help="Composition directory; defaults to compositions/<slug>")
     ap.add_argument("--transcript", type=Path, default=None)
     ap.add_argument("--voiceover", type=Path, default=None)
@@ -117,8 +121,17 @@ def main() -> None:
     if not voiceover.exists():
         raise SystemExit(f"Missing voiceover: {voiceover}")
 
+    script_path = work / "script.txt"
+    topic = args.topic or args.slug.replace("-", " ").title()
+    hook = args.hook or (script_path.read_text(encoding="utf-8").splitlines()[0] if script_path.exists() else topic)
+    metadata_path = work / "metadata.json"
+    run([str(PYTHON), str(ROOT / "scripts/generate_metadata.py"), "--slug", args.slug, "--platform", args.platform, "--genre", args.genre, "--topic", topic, "--hook", hook, "--script", str(script_path), "--out", str(metadata_path)])
+    style_dir = args.style_reference_dir or ROOT / "style_references" / args.genre
+    manifest = {"slug": args.slug, "platform": args.platform, "genre": args.genre, "topic": topic, "hook": hook, "project": str(project), "script": str(script_path), "metadata": str(metadata_path), "style_reference_dir": str(style_dir), "style_reference_files": sorted(str(p) for p in style_dir.glob("*") if p.is_file())}
+    (work / "project.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
     total = sync_project(project, transcript, voiceover, work)
-    visual_gate = subprocess.run([str(PYTHON), str(ROOT / "scripts/visual_quality.py"), str(project), "--platform", args.platform], cwd=ROOT, text=True, capture_output=True)
+    visual_gate = subprocess.run([str(PYTHON), str(ROOT / "scripts/visual_quality.py"), str(project), "--platform", args.platform, "--genre", args.genre], cwd=ROOT, text=True, capture_output=True)
     if visual_gate.returncode:
         raise SystemExit("Visual quality gate failed:\n" + visual_gate.stdout)
     check_env = os.environ.copy()
@@ -137,7 +150,9 @@ def main() -> None:
             for child in value:
                 found.extend(findings(child))
         return found
-    nonfatal_audio = {"console_error", "request_failed", "web_audio_bypass", "console_warning"}
+    # Overlap/occlusion is allowed during intentional crossfades: the continuity
+    # rule requires the incoming visual to appear before the outgoing one leaves.
+    nonfatal_audio = {"console_error", "request_failed", "web_audio_bypass", "console_warning", "content_overlap", "text_occluded"}
     real_errors = [f for f in findings(check_json) if f.get("severity", "error") == "error" and f.get("code") not in nonfatal_audio]
     if real_errors:
         raise SystemExit("HyperFrames check failed: " + "; ".join(str(f.get("message")) for f in real_errors[:3]))

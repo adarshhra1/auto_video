@@ -1,0 +1,11 @@
+{
+  "id": "comedy",
+  "label": "Comedy / Skit",
+  "visual_language": "Character-led staging, readable reactions, escalating props, sharp cuts, expressive color changes, visual callbacks.",
+  "hook_patterns": ["The relatable rule everyone breaks", "A character takes normal advice too literally", "The moment a tiny problem becomes a crisis"],
+  "voice": "Specific, conversational, surprising, with pauses before the punchline.",
+  "required_visuals": ["distinct character or role", "clear setup", "escalation", "reaction shot or visual punchline", "callback"],
+  "instagram_cta": "Send this to the friend who does this.",
+  "youtube_sections": ["Setup", "Escalation", "The turn", "Payoff", "Callback"],
+  "caption_hashtags": ["#comedy", "#skit", "#relatable"]
+}

@@ -23,6 +23,21 @@ For every script beat, choose the strongest visual representation:
 
 Text cards are supporting evidence, not the default visual. No sequence may contain more than two consecutive text-led beats without a diagram, image, footage, chart, or meaningful spatial change.
 
+## Finance style override
+
+Finance videos should feel like Benjamin's documentary finance channel with a
+small, consistent house touch from us. Use his underlying qualities—specific
+market stories, dry skepticism, consequence-first hooks, evidence-led charts,
+mechanism reveals, and narrative fallout—while using original art direction:
+deep-green surfaces, gold money motifs, clean mobile typography, and occasional
+original illustrated characters or visual metaphors. Never reproduce his exact
+scripts, jokes, thumbnails, artwork, or characters.
+
+Finance builds must use the case-file blueprint at
+`style_references/finance/finance_video_blueprint.md`. A generic principle must
+be converted into a concrete subject, consequence, evidence artifact, timeline,
+mechanism reveal, and turning point before visuals are authored.
+
 ## Beat requirements
 
 Each beat must specify:

@@ -1,0 +1,14 @@
+{
+  "id": "finance",
+  "label": "Finance",
+  "style_target": "Use style_references/finance/style_bible.md as the locked finance house style. The visual style should feel like Benjamin's channel first: raw, hand-drawn, research-desk documentary visuals with real photos, screenshots, scans, rough charts, annotations, and dry visual humor. Our house touch is the finance case-file structure and evidence-led pacing.",
+  "style_bible": "style_references/finance/style_bible.md",
+  "visual_language": "Raw Benjamin-inspired finance documentary: one specific market event, trader, strategy, or money mistake; real or archival visual evidence; rough whiteboard diagrams; imperfect charts with handwritten-style annotations; monitor screenshots; paper scans; dark charcoal and off-white plates; restrained red/green accents; occasional original illustrated characters and visual metaphors.",
+  "hook_patterns": ["The trade that looked genius until one number changed", "A strategy that sounded safe and failed in public", "The person on the other side of the trade", "A tiny decision that created a massive hole"],
+  "voice": "Dry, skeptical, narrative, and entertaining. Explain the mechanism through a story; never hype, guarantee returns, or give personalized financial advice.",
+  "required_visuals": ["cold-open consequence", "named person/event/strategy", "case-file evidence artifact", "chronological timeline", "animated chart or payoff diagram", "mechanism reveal", "turning-point interruption", "lesson without a prediction"],
+  "blueprint": "style_references/finance/finance_video_blueprint.md",
+  "instagram_cta": "Save this and build your own version.",
+  "youtube_sections": ["Cold open", "The character and the bet", "What everyone thought would happen", "The mechanism", "The turning point", "The damage or payoff", "The lesson"],
+  "caption_hashtags": ["#personalfinance", "#moneymindset", "#financialliteracy"]
+}

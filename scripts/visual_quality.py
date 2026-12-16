@@ -12,6 +12,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("project", type=Path)
     ap.add_argument("--platform", choices=["instagram", "youtube"], default="instagram")
+    ap.add_argument("--genre", choices=["finance", "comedy", "education", "general"], default="general")
     args = ap.parse_args()
     html = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in args.project.rglob("*.html"))
     ids = re.findall(r'<(?:div|h1|h2|p|svg|img|video|audio)[^>]+id="([^"]+)"', html)
@@ -34,7 +35,22 @@ def main() -> None:
         issues.append("Beat density is too low for a Reel; add shorter, distinct visual beats.")
     if args.platform == "youtube" and total > 0 and len(scene_hosts) < 7:
         issues.append("Long-form project needs 5–8 meaningful sections, not one extended scene.")
-    result = {"ok": not issues, "platform": args.platform, "project": str(args.project), "scene_count": len(scene_hosts), "timed_element_count": timed_elements, "visual_signal_count": visual_types, "text_signal_count": text_nodes, "duration_s": total, "issues": issues}
+    if args.genre == "finance":
+        finance_signals = {
+            "case_file": html.lower().count("case-file") + html.lower().count("case file"),
+            "evidence": html.lower().count("evidence") + html.lower().count("source"),
+            "timeline": html.lower().count("timeline") + html.lower().count("data-start"),
+            "chart_or_diagram": html.lower().count("<svg") + html.lower().count("chart") + html.lower().count("path"),
+        }
+        if finance_signals["case_file"] < 1:
+            issues.append("Finance video needs a visible case-file or subject framing.")
+        if finance_signals["evidence"] < 1:
+            issues.append("Finance video needs an evidence/source treatment, not only abstract advice cards.")
+        if finance_signals["chart_or_diagram"] < 1:
+            issues.append("Finance video needs an explanatory chart or diagram.")
+        if text_nodes > visual_types * 6:
+            issues.append("Finance video is too text-led; replace cards with evidence artifacts, charts, or annotated objects.")
+    result = {"ok": not issues, "platform": args.platform, "genre": args.genre, "project": str(args.project), "scene_count": len(scene_hosts), "timed_element_count": timed_elements, "visual_signal_count": visual_types, "text_signal_count": text_nodes, "duration_s": total, "issues": issues}
     print(json.dumps(result, indent=2))
     raise SystemExit(0 if not issues else 1)
 

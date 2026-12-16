@@ -75,7 +75,13 @@ The agent now chooses between two explicit modes:
 
 ```bash
 # Vertical Instagram Reel: normally 15–45 seconds
-.venv/bin/python scripts/build_reel.py --slug topic-reel --platform instagram --render --deliver
+.venv/bin/python scripts/build_reel.py \
+  --slug topic-reel \
+  --platform instagram \
+  --genre education \
+  --topic "The topic in one sentence" \
+  --hook "The surprising opening claim" \
+  --render --deliver
 
 # YouTube long-form: target is 7 minutes / 420 seconds
 .venv/bin/python scripts/build_reel.py --slug topic-youtube --platform youtube --render
@@ -87,3 +93,15 @@ Platform specifications live in `platforms/instagram.json` and
 The visual-quality gate is run automatically before rendering and rejects
 projects with weak beat density, blank hooks, too little visual variety, or
 text-heavy compositions.
+
+Genre-specific profiles live in `content_profiles/` for finance, comedy,
+education, and general videos. Every build also writes `work/<slug>/project.json`
+and `work/<slug>/metadata.json`. Instagram metadata includes a caption, cover
+text, CTA, and hashtags. YouTube metadata includes a title, description,
+chapters, and tags. See `PROJECT_STRUCTURE.md` for the full content framework.
+
+Visual references live in `style_references/<genre>/`. You can place screenshots,
+short videos, contact sheets, and `notes.md` files there. Pass a different
+folder with `--style-reference-dir PATH` when a project needs a campaign- or
+brand-specific look. The selected reference directory and its files are saved
+in the project manifest.
