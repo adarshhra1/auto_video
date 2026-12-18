@@ -1,1 +1,95 @@
-<template><style>#root{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#1d3b2c,#07110e 67%)}.clip{inset:auto}.ey{position:absolute;left:120px;top:350px;color:#35d39a;font-size:28px;font-weight:900;letter-spacing:.1em}.title{position:absolute;left:120px;top:460px;width:768px;color:#f5f4ea;font-size:84px;line-height:1.04;font-weight:900}.green{color:#35d39a}.cta{position:absolute;left:120px;top:850px;padding:18px 30px;border:2px solid #315844;border-radius:18px;color:#f5f4ea;font-size:34px;font-weight:800;background:#102117;box-shadow:12px 12px 0 #06120b}.small{position:absolute;left:120px;top:1020px;color:#aab9af;font-size:27px}</style><div id="root" data-composition-id="lesson" data-width="1080" data-height="1920"><div class="ey clip" data-start="0" data-duration="6.5">THE LESSON</div><h2 class="title clip" data-start="0" data-duration="6.5">Give the system <span class="green">time.</span></h2><div class="cta clip" data-start="1.1" data-duration="5.4">Repeatable beats perfect →</div><div class="small clip" data-start="2.1" data-duration="4.4">Educational illustration, not financial advice.</div></div><script>const tl=gsap.timeline({paused:true});tl.fromTo('.title',{scale:.94,opacity:0},{scale:1,opacity:1,duration:.4,ease:'power4.out'},.1);tl.fromTo('.ey',{y:10,opacity:0},{y:0,opacity:1,duration:.25},0);tl.fromTo('.cta',{y:15,opacity:0},{y:0,opacity:1,duration:.3},1);tl.fromTo('.small',{opacity:0},{opacity:1,duration:.25},2);window.__timelines=window.__timelines||{};window.__timelines['lesson']=tl;</script></template>
+<template
+  ><style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 40%, #1d3b2c, #07110e 67%);
+    }
+    .clip {
+      inset: auto;
+    }
+    .ey {
+      position: absolute;
+      left: 120px;
+      top: 350px;
+      color: #35d39a;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+    }
+    .title {
+      position: absolute;
+      left: 120px;
+      top: 460px;
+      width: 768px;
+      color: #f5f4ea;
+      font-size: 84px;
+      line-height: 1.04;
+      font-weight: 900;
+    }
+    .green {
+      color: #35d39a;
+    }
+    .cta {
+      position: absolute;
+      left: 120px;
+      top: 850px;
+      padding: 18px 30px;
+      border: 2px solid #315844;
+      border-radius: 18px;
+      color: #f5f4ea;
+      font-size: 34px;
+      font-weight: 800;
+      background: #102117;
+      box-shadow: 12px 12px 0 #06120b;
+    }
+    .small {
+      position: absolute;
+      left: 120px;
+      top: 1020px;
+      color: #aab9af;
+      font-size: 27px;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="lesson"
+    data-width="1080"
+    data-height="1920"
+  >
+    <div class="ey clip" data-start="0" data-duration="6.5">THE LESSON</div>
+    <h2 class="title clip" data-start="0" data-duration="6.5">
+      Give the system <span class="green">time.</span>
+    </h2>
+    <div class="cta clip" data-start="1.1" data-duration="5.4">
+      Repeatable beats perfect →
+    </div>
+    <div class="small clip" data-start="2.1" data-duration="4.4">
+      Educational illustration, not financial advice.
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      ".title",
+      { scale: 0.94, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.4, ease: "power4.out" },
+      0.1,
+    );
+    tl.fromTo(
+      ".ey",
+      { y: 10, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.25 },
+      0,
+    );
+    tl.fromTo(
+      ".cta",
+      { y: 15, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.3 },
+      1,
+    );
+    tl.fromTo(".small", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 2);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["lesson"] = tl;
+  </script></template
+>

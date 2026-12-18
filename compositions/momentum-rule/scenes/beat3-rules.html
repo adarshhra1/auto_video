@@ -108,8 +108,15 @@
     }
   </style>
 
-  <div id="root" data-composition-id="beat3-rules" data-width="1080" data-height="1920">
-    <h2 id="b3-title" class="clip" data-start="0" data-duration="5.0">The 3-Part Fix</h2>
+  <div
+    id="root"
+    data-composition-id="beat3-rules"
+    data-width="1080"
+    data-height="1920"
+  >
+    <h2 id="b3-title" class="clip" data-start="0" data-duration="5.0">
+      The 3-Part Fix
+    </h2>
 
     <div id="b3-card1" class="clip" data-start="0" data-duration="5.0">
       <div class="b3-num">01 · LOWER THE BAR</div>
@@ -138,34 +145,39 @@
 
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#b3-title", { y: 12, opacity: 0.9 }, { y: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, 0);
+    tl.fromTo(
+      "#b3-title",
+      { y: 12, opacity: 0.9 },
+      { y: 0, opacity: 1, duration: 0.3, ease: "power3.out" },
+      0,
+    );
     // "So shrink day one to five minutes" (~0.22s local)
     tl.fromTo(
       "#b3-card1",
       { clipPath: "inset(0 100% 0 0)" },
       { clipPath: "inset(0 0% 0 0)", duration: 0.42, ease: "power3.out" },
-      0.15
+      0.15,
     );
     // "Track the streak visually" (~2.0s local)
     tl.fromTo(
       "#b3-card2",
       { x: 60, opacity: 0 },
       { x: 0, opacity: 1, duration: 0.35, ease: "power4.out" },
-      1.88
+      1.88,
     );
     // "And never miss twice" (~3.58s local)
     tl.fromTo(
       "#b3-card3",
       { scale: 0.9, opacity: 0 },
       { scale: 1, opacity: 1, duration: 0.32, ease: "back.out(1.5)" },
-      3.42
+      3.42,
     );
     // Crisp exit
     tl.fromTo(
       "#b3-title, #b3-card1, #b3-card2, #b3-card3",
       { opacity: 1 },
       { opacity: 0, duration: 0.16, ease: "power2.in" },
-      4.82
+      4.82,
     );
     window.__timelines = window.__timelines || {};
     window.__timelines["beat3-rules"] = tl;

@@ -1,1 +1,100 @@
-<template><style>#root{position:absolute;inset:0;background:#08120f}.clip{inset:auto}.head{position:absolute;left:120px;top:280px;width:760px;color:#f8fafc;font-size:60px;font-weight:900}.lane{position:absolute;left:120px;width:768px;height:165px;border-radius:28px;padding:36px 40px;color:#07110e;font-size:42px;font-weight:900;box-shadow:16px 16px 0 rgba(0,0,0,.3)}.now{top:510px;background:#fbbf24}.future{top:710px;background:#60a5fa}.free{top:910px;background:#34d399}.small{display:block;font-size:25px;margin-top:8px;font-weight:700;opacity:.72}</style><div id="root" data-composition-id="lanes" data-width="1080" data-height="1920"><h2 class="head clip" data-start="0" data-duration="6">When income arrives, split it into three lanes.</h2><div class="lane now clip" data-start=".7" data-duration="5.3">01 · LIFE NOW<span class="small">bills + basics</span></div><div class="lane future clip" data-start="1.6" data-duration="4.4">02 · FUTURE YOU<span class="small">automatic saving</span></div><div class="lane free clip" data-start="2.5" data-duration="3.5">03 · FREEDOM<span class="small">spend without guilt</span></div></div><script>const tl=gsap.timeline({paused:true});tl.fromTo('.head',{y:16,opacity:0},{y:0,opacity:1,duration:.35},0);tl.fromTo('.now',{x:-90,opacity:0},{x:0,opacity:1,duration:.4,ease:'power3.out'},.6);tl.fromTo('.future',{x:90,opacity:0},{x:0,opacity:1,duration:.4,ease:'power3.out'},1.5);tl.fromTo('.free',{x:-90,opacity:0},{x:0,opacity:1,duration:.4,ease:'power3.out'},2.4);window.__timelines=window.__timelines||{};window.__timelines['lanes']=tl;</script></template>
+<template
+  ><style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #08120f;
+    }
+    .clip {
+      inset: auto;
+    }
+    .head {
+      position: absolute;
+      left: 120px;
+      top: 280px;
+      width: 760px;
+      color: #f8fafc;
+      font-size: 60px;
+      font-weight: 900;
+    }
+    .lane {
+      position: absolute;
+      left: 120px;
+      width: 768px;
+      height: 165px;
+      border-radius: 28px;
+      padding: 36px 40px;
+      color: #07110e;
+      font-size: 42px;
+      font-weight: 900;
+      box-shadow: 16px 16px 0 rgba(0, 0, 0, 0.3);
+    }
+    .now {
+      top: 510px;
+      background: #fbbf24;
+    }
+    .future {
+      top: 710px;
+      background: #60a5fa;
+    }
+    .free {
+      top: 910px;
+      background: #34d399;
+    }
+    .small {
+      display: block;
+      font-size: 25px;
+      margin-top: 8px;
+      font-weight: 700;
+      opacity: 0.72;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="lanes"
+    data-width="1080"
+    data-height="1920"
+  >
+    <h2 class="head clip" data-start="0" data-duration="6">
+      When income arrives, split it into three lanes.
+    </h2>
+    <div class="lane now clip" data-start=".7" data-duration="5.3">
+      01 · LIFE NOW<span class="small">bills + basics</span>
+    </div>
+    <div class="lane future clip" data-start="1.6" data-duration="4.4">
+      02 · FUTURE YOU<span class="small">automatic saving</span>
+    </div>
+    <div class="lane free clip" data-start="2.5" data-duration="3.5">
+      03 · FREEDOM<span class="small">spend without guilt</span>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      ".head",
+      { y: 16, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.35 },
+      0,
+    );
+    tl.fromTo(
+      ".now",
+      { x: -90, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.4, ease: "power3.out" },
+      0.6,
+    );
+    tl.fromTo(
+      ".future",
+      { x: 90, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.4, ease: "power3.out" },
+      1.5,
+    );
+    tl.fromTo(
+      ".free",
+      { x: -90, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.4, ease: "power3.out" },
+      2.4,
+    );
+    window.__timelines = window.__timelines || {};
+    window.__timelines["lanes"] = tl;
+  </script></template
+>

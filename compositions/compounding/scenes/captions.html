@@ -1,26 +1,552 @@
 <template>
   <style>
-    #root { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
-    .cap-group { position:absolute; left:120px; top:1090px; width:768px; display:flex; justify-content:center; align-items:center; }
-    .cap-pill { display:inline-flex; flex-wrap:wrap; justify-content:center; gap:14px; padding:16px 28px; border-radius:20px; background:#111622; border:2px solid #263147; }
-    .cap-word { font-size:50px; font-weight:800; line-height:1.15; letter-spacing:-.02em; color:#CBD5E1; display:inline-block; }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .cap-group {
+      position: absolute;
+      left: 120px;
+      top: 1090px;
+      width: 768px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .cap-pill {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      padding: 16px 28px;
+      border-radius: 20px;
+      background: #111622;
+      border: 2px solid #263147;
+    }
+    .cap-word {
+      font-size: 50px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: #cbd5e1;
+      display: inline-block;
+    }
   </style>
-  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920"></div>
+  <div
+    id="root"
+    data-composition-id="captions"
+    data-width="1080"
+    data-height="1920"
+  ></div>
   <script>
-    const GROUPS = [{"id": "c0", "start": 0.0, "end": 0.56, "words": [{"text": "Case", "start": 0.0}, {"text": "file,", "start": 0.32}]}, {"id": "c1", "start": 0.96, "end": 1.64, "words": [{"text": "Ravi", "start": 0.96}, {"text": "starts", "start": 1.2}, {"text": "with", "start": 1.42}]}, {"id": "c2", "start": 1.64, "end": 2.3, "words": [{"text": "1000", "start": 1.64}, {"text": "Rs.", "start": 2.02}]}, {"id": "c3", "start": 3.16, "end": 3.8, "words": [{"text": "For", "start": 3.16}, {"text": "this", "start": 3.26}, {"text": "illustration,", "start": 3.4}]}, {"id": "c4", "start": 4.28, "end": 4.86, "words": [{"text": "his", "start": 4.28}, {"text": "ledger", "start": 4.34}, {"text": "grows", "start": 4.52}]}, {"id": "c5", "start": 4.86, "end": 5.4, "words": [{"text": "at", "start": 4.86}, {"text": "a", "start": 5.06}, {"text": "hypothetical", "start": 5.14}]}, {"id": "c6", "start": 5.4, "end": 6.34, "words": [{"text": "8", "start": 5.4}, {"text": "%", "start": 5.92}, {"text": "a", "start": 6.22}]}, {"id": "c7", "start": 6.34, "end": 6.58, "words": [{"text": "year.", "start": 6.34}]}, {"id": "c8", "start": 7.08, "end": 7.44, "words": [{"text": "Your", "start": 7.08}, {"text": "one", "start": 7.16}, {"text": "adds", "start": 7.3}]}, {"id": "c9", "start": 7.44, "end": 8.08, "words": [{"text": "only", "start": 7.44}, {"text": "a", "start": 7.74}, {"text": "small", "start": 7.86}]}, {"id": "c10", "start": 8.08, "end": 8.58, "words": [{"text": "line", "start": 8.08}, {"text": "to", "start": 8.38}, {"text": "the", "start": 8.52}]}, {"id": "c11", "start": 8.58, "end": 8.76, "words": [{"text": "page.", "start": 8.58}]}, {"id": "c12", "start": 9.4, "end": 9.86, "words": [{"text": "It", "start": 9.4}, {"text": "looks", "start": 9.5}, {"text": "almost", "start": 9.64}]}, {"id": "c13", "start": 9.86, "end": 10.22, "words": [{"text": "pointless.", "start": 9.86}]}, {"id": "c14", "start": 10.96, "end": 11.32, "words": [{"text": "But", "start": 10.96}, {"text": "the", "start": 11.06}, {"text": "next", "start": 11.16}]}, {"id": "c15", "start": 11.32, "end": 11.58, "words": [{"text": "year,", "start": 11.32}]}, {"id": "c16", "start": 11.92, "end": 12.76, "words": [{"text": "growth", "start": 11.92}, {"text": "is", "start": 12.14}, {"text": "calculated", "start": 12.44}]}, {"id": "c17", "start": 12.76, "end": 13.42, "words": [{"text": "on", "start": 12.76}, {"text": "the", "start": 13.2}, {"text": "original", "start": 13.3}]}, {"id": "c18", "start": 13.42, "end": 14.3, "words": [{"text": "money", "start": 13.42}, {"text": "and", "start": 13.98}, {"text": "the", "start": 14.22}]}, {"id": "c19", "start": 14.3, "end": 14.88, "words": [{"text": "earlier", "start": 14.3}, {"text": "growth.", "start": 14.54}]}, {"id": "c20", "start": 15.48, "end": 16.28, "words": [{"text": "Ravi's", "start": 15.48}, {"text": "money", "start": 15.88}, {"text": "is", "start": 16.04}]}, {"id": "c21", "start": 16.28, "end": 17.06, "words": [{"text": "no", "start": 16.28}, {"text": "longer", "start": 16.5}, {"text": "climbing", "start": 16.86}]}, {"id": "c22", "start": 17.06, "end": 17.42, "words": [{"text": "alone.", "start": 17.06}]}, {"id": "c23", "start": 17.94, "end": 18.38, "words": [{"text": "It", "start": 17.94}, {"text": "is", "start": 18.1}, {"text": "bringing", "start": 18.18}]}, {"id": "c24", "start": 18.38, "end": 19.38, "words": [{"text": "extra", "start": 18.38}, {"text": "climbers", "start": 18.72}, {"text": "with", "start": 19.06}]}, {"id": "c25", "start": 19.38, "end": 19.48, "words": [{"text": "it.", "start": 19.38}]}, {"id": "c26", "start": 19.88, "end": 20.24, "words": [{"text": "That", "start": 19.88}, {"text": "is", "start": 20.02}, {"text": "the", "start": 20.12}]}, {"id": "c27", "start": 20.24, "end": 21.7, "words": [{"text": "mechanism", "start": 20.24}, {"text": "behind", "start": 20.58}, {"text": "compounding.", "start": 21.08}]}, {"id": "c28", "start": 22.26, "end": 22.78, "words": [{"text": "The", "start": 22.26}, {"text": "early", "start": 22.34}, {"text": "years", "start": 22.54}]}, {"id": "c29", "start": 22.78, "end": 23.54, "words": [{"text": "look", "start": 22.78}, {"text": "flat", "start": 23.0}, {"text": "because", "start": 23.2}]}, {"id": "c30", "start": 23.54, "end": 24.24, "words": [{"text": "the", "start": 23.54}, {"text": "snowball", "start": 23.68}, {"text": "is", "start": 23.92}]}, {"id": "c31", "start": 24.24, "end": 24.74, "words": [{"text": "still", "start": 24.24}, {"text": "small.", "start": 24.46}]}, {"id": "c32", "start": 25.36, "end": 25.66, "words": [{"text": "Then", "start": 25.36}, {"text": "the", "start": 25.4}, {"text": "curve", "start": 25.48}]}, {"id": "c33", "start": 25.66, "end": 25.92, "words": [{"text": "bends,", "start": 25.66}]}, {"id": "c34", "start": 26.32, "end": 26.74, "words": [{"text": "and", "start": 26.32}, {"text": "the", "start": 26.46}, {"text": "same", "start": 26.56}]}, {"id": "c35", "start": 26.74, "end": 27.66, "words": [{"text": "system", "start": 26.74}, {"text": "starts", "start": 27.1}, {"text": "doing", "start": 27.32}]}, {"id": "c36", "start": 27.66, "end": 28.12, "words": [{"text": "more", "start": 27.66}, {"text": "of", "start": 27.9}, {"text": "the", "start": 28.06}]}, {"id": "c37", "start": 28.12, "end": 28.28, "words": [{"text": "work.", "start": 28.12}]}, {"id": "c38", "start": 28.28, "end": 29.34, "words": [{"text": "This", "start": 28.28}, {"text": "is", "start": 29.0}, {"text": "not", "start": 29.12}]}, {"id": "c39", "start": 29.34, "end": 29.94, "words": [{"text": "a", "start": 29.34}, {"text": "promise", "start": 29.42}, {"text": "of", "start": 29.74}]}, {"id": "c40", "start": 29.94, "end": 30.72, "words": [{"text": "returns", "start": 29.94}, {"text": "or", "start": 30.16}, {"text": "a", "start": 30.64}]}, {"id": "c41", "start": 30.72, "end": 31.1, "words": [{"text": "recommendation.", "start": 30.72}]}, {"id": "c42", "start": 31.96, "end": 32.18, "words": [{"text": "It", "start": 31.96}, {"text": "is", "start": 32.02}, {"text": "a", "start": 32.08}]}, {"id": "c43", "start": 32.18, "end": 33.26, "words": [{"text": "visual", "start": 32.18}, {"text": "explanation", "start": 32.4}, {"text": "of", "start": 32.96}]}, {"id": "c44", "start": 33.26, "end": 34.0, "words": [{"text": "gains", "start": 33.26}, {"text": "building", "start": 33.44}, {"text": "on", "start": 33.78}]}, {"id": "c45", "start": 34.0, "end": 34.2, "words": [{"text": "gains.", "start": 34.0}]}, {"id": "c46", "start": 34.9, "end": 35.34, "words": [{"text": "The", "start": 34.9}, {"text": "lesson", "start": 34.96}, {"text": "is", "start": 35.14}]}, {"id": "c47", "start": 35.34, "end": 35.56, "words": [{"text": "simple.", "start": 35.34}]}, {"id": "c48", "start": 36.08, "end": 36.88, "words": [{"text": "A", "start": 36.08}, {"text": "repeatable", "start": 36.1}, {"text": "plan", "start": 36.5}]}, {"id": "c49", "start": 36.88, "end": 37.78, "words": [{"text": "needs", "start": 36.88}, {"text": "time", "start": 37.12}, {"text": "before", "start": 37.48}]}, {"id": "c50", "start": 37.78, "end": 38.46, "words": [{"text": "it", "start": 37.78}, {"text": "looks", "start": 37.98}, {"text": "impressive.", "start": 38.1}]}];
+    const GROUPS = [
+      {
+        id: "c0",
+        start: 0.0,
+        end: 0.56,
+        words: [
+          { text: "Case", start: 0.0 },
+          { text: "file,", start: 0.32 },
+        ],
+      },
+      {
+        id: "c1",
+        start: 0.96,
+        end: 1.64,
+        words: [
+          { text: "Ravi", start: 0.96 },
+          { text: "starts", start: 1.2 },
+          { text: "with", start: 1.42 },
+        ],
+      },
+      {
+        id: "c2",
+        start: 1.64,
+        end: 2.3,
+        words: [
+          { text: "1000", start: 1.64 },
+          { text: "Rs.", start: 2.02 },
+        ],
+      },
+      {
+        id: "c3",
+        start: 3.16,
+        end: 3.8,
+        words: [
+          { text: "For", start: 3.16 },
+          { text: "this", start: 3.26 },
+          { text: "illustration,", start: 3.4 },
+        ],
+      },
+      {
+        id: "c4",
+        start: 4.28,
+        end: 4.86,
+        words: [
+          { text: "his", start: 4.28 },
+          { text: "ledger", start: 4.34 },
+          { text: "grows", start: 4.52 },
+        ],
+      },
+      {
+        id: "c5",
+        start: 4.86,
+        end: 5.4,
+        words: [
+          { text: "at", start: 4.86 },
+          { text: "a", start: 5.06 },
+          { text: "hypothetical", start: 5.14 },
+        ],
+      },
+      {
+        id: "c6",
+        start: 5.4,
+        end: 6.34,
+        words: [
+          { text: "8", start: 5.4 },
+          { text: "%", start: 5.92 },
+          { text: "a", start: 6.22 },
+        ],
+      },
+      {
+        id: "c7",
+        start: 6.34,
+        end: 6.58,
+        words: [{ text: "year.", start: 6.34 }],
+      },
+      {
+        id: "c8",
+        start: 7.08,
+        end: 7.44,
+        words: [
+          { text: "Your", start: 7.08 },
+          { text: "one", start: 7.16 },
+          { text: "adds", start: 7.3 },
+        ],
+      },
+      {
+        id: "c9",
+        start: 7.44,
+        end: 8.08,
+        words: [
+          { text: "only", start: 7.44 },
+          { text: "a", start: 7.74 },
+          { text: "small", start: 7.86 },
+        ],
+      },
+      {
+        id: "c10",
+        start: 8.08,
+        end: 8.58,
+        words: [
+          { text: "line", start: 8.08 },
+          { text: "to", start: 8.38 },
+          { text: "the", start: 8.52 },
+        ],
+      },
+      {
+        id: "c11",
+        start: 8.58,
+        end: 8.76,
+        words: [{ text: "page.", start: 8.58 }],
+      },
+      {
+        id: "c12",
+        start: 9.4,
+        end: 9.86,
+        words: [
+          { text: "It", start: 9.4 },
+          { text: "looks", start: 9.5 },
+          { text: "almost", start: 9.64 },
+        ],
+      },
+      {
+        id: "c13",
+        start: 9.86,
+        end: 10.22,
+        words: [{ text: "pointless.", start: 9.86 }],
+      },
+      {
+        id: "c14",
+        start: 10.96,
+        end: 11.32,
+        words: [
+          { text: "But", start: 10.96 },
+          { text: "the", start: 11.06 },
+          { text: "next", start: 11.16 },
+        ],
+      },
+      {
+        id: "c15",
+        start: 11.32,
+        end: 11.58,
+        words: [{ text: "year,", start: 11.32 }],
+      },
+      {
+        id: "c16",
+        start: 11.92,
+        end: 12.76,
+        words: [
+          { text: "growth", start: 11.92 },
+          { text: "is", start: 12.14 },
+          { text: "calculated", start: 12.44 },
+        ],
+      },
+      {
+        id: "c17",
+        start: 12.76,
+        end: 13.42,
+        words: [
+          { text: "on", start: 12.76 },
+          { text: "the", start: 13.2 },
+          { text: "original", start: 13.3 },
+        ],
+      },
+      {
+        id: "c18",
+        start: 13.42,
+        end: 14.3,
+        words: [
+          { text: "money", start: 13.42 },
+          { text: "and", start: 13.98 },
+          { text: "the", start: 14.22 },
+        ],
+      },
+      {
+        id: "c19",
+        start: 14.3,
+        end: 14.88,
+        words: [
+          { text: "earlier", start: 14.3 },
+          { text: "growth.", start: 14.54 },
+        ],
+      },
+      {
+        id: "c20",
+        start: 15.48,
+        end: 16.28,
+        words: [
+          { text: "Ravi's", start: 15.48 },
+          { text: "money", start: 15.88 },
+          { text: "is", start: 16.04 },
+        ],
+      },
+      {
+        id: "c21",
+        start: 16.28,
+        end: 17.06,
+        words: [
+          { text: "no", start: 16.28 },
+          { text: "longer", start: 16.5 },
+          { text: "climbing", start: 16.86 },
+        ],
+      },
+      {
+        id: "c22",
+        start: 17.06,
+        end: 17.42,
+        words: [{ text: "alone.", start: 17.06 }],
+      },
+      {
+        id: "c23",
+        start: 17.94,
+        end: 18.38,
+        words: [
+          { text: "It", start: 17.94 },
+          { text: "is", start: 18.1 },
+          { text: "bringing", start: 18.18 },
+        ],
+      },
+      {
+        id: "c24",
+        start: 18.38,
+        end: 19.38,
+        words: [
+          { text: "extra", start: 18.38 },
+          { text: "climbers", start: 18.72 },
+          { text: "with", start: 19.06 },
+        ],
+      },
+      {
+        id: "c25",
+        start: 19.38,
+        end: 19.48,
+        words: [{ text: "it.", start: 19.38 }],
+      },
+      {
+        id: "c26",
+        start: 19.88,
+        end: 20.24,
+        words: [
+          { text: "That", start: 19.88 },
+          { text: "is", start: 20.02 },
+          { text: "the", start: 20.12 },
+        ],
+      },
+      {
+        id: "c27",
+        start: 20.24,
+        end: 21.7,
+        words: [
+          { text: "mechanism", start: 20.24 },
+          { text: "behind", start: 20.58 },
+          { text: "compounding.", start: 21.08 },
+        ],
+      },
+      {
+        id: "c28",
+        start: 22.26,
+        end: 22.78,
+        words: [
+          { text: "The", start: 22.26 },
+          { text: "early", start: 22.34 },
+          { text: "years", start: 22.54 },
+        ],
+      },
+      {
+        id: "c29",
+        start: 22.78,
+        end: 23.54,
+        words: [
+          { text: "look", start: 22.78 },
+          { text: "flat", start: 23.0 },
+          { text: "because", start: 23.2 },
+        ],
+      },
+      {
+        id: "c30",
+        start: 23.54,
+        end: 24.24,
+        words: [
+          { text: "the", start: 23.54 },
+          { text: "snowball", start: 23.68 },
+          { text: "is", start: 23.92 },
+        ],
+      },
+      {
+        id: "c31",
+        start: 24.24,
+        end: 24.74,
+        words: [
+          { text: "still", start: 24.24 },
+          { text: "small.", start: 24.46 },
+        ],
+      },
+      {
+        id: "c32",
+        start: 25.36,
+        end: 25.66,
+        words: [
+          { text: "Then", start: 25.36 },
+          { text: "the", start: 25.4 },
+          { text: "curve", start: 25.48 },
+        ],
+      },
+      {
+        id: "c33",
+        start: 25.66,
+        end: 25.92,
+        words: [{ text: "bends,", start: 25.66 }],
+      },
+      {
+        id: "c34",
+        start: 26.32,
+        end: 26.74,
+        words: [
+          { text: "and", start: 26.32 },
+          { text: "the", start: 26.46 },
+          { text: "same", start: 26.56 },
+        ],
+      },
+      {
+        id: "c35",
+        start: 26.74,
+        end: 27.66,
+        words: [
+          { text: "system", start: 26.74 },
+          { text: "starts", start: 27.1 },
+          { text: "doing", start: 27.32 },
+        ],
+      },
+      {
+        id: "c36",
+        start: 27.66,
+        end: 28.12,
+        words: [
+          { text: "more", start: 27.66 },
+          { text: "of", start: 27.9 },
+          { text: "the", start: 28.06 },
+        ],
+      },
+      {
+        id: "c37",
+        start: 28.12,
+        end: 28.28,
+        words: [{ text: "work.", start: 28.12 }],
+      },
+      {
+        id: "c38",
+        start: 28.28,
+        end: 29.34,
+        words: [
+          { text: "This", start: 28.28 },
+          { text: "is", start: 29.0 },
+          { text: "not", start: 29.12 },
+        ],
+      },
+      {
+        id: "c39",
+        start: 29.34,
+        end: 29.94,
+        words: [
+          { text: "a", start: 29.34 },
+          { text: "promise", start: 29.42 },
+          { text: "of", start: 29.74 },
+        ],
+      },
+      {
+        id: "c40",
+        start: 29.94,
+        end: 30.72,
+        words: [
+          { text: "returns", start: 29.94 },
+          { text: "or", start: 30.16 },
+          { text: "a", start: 30.64 },
+        ],
+      },
+      {
+        id: "c41",
+        start: 30.72,
+        end: 31.1,
+        words: [{ text: "recommendation.", start: 30.72 }],
+      },
+      {
+        id: "c42",
+        start: 31.96,
+        end: 32.18,
+        words: [
+          { text: "It", start: 31.96 },
+          { text: "is", start: 32.02 },
+          { text: "a", start: 32.08 },
+        ],
+      },
+      {
+        id: "c43",
+        start: 32.18,
+        end: 33.26,
+        words: [
+          { text: "visual", start: 32.18 },
+          { text: "explanation", start: 32.4 },
+          { text: "of", start: 32.96 },
+        ],
+      },
+      {
+        id: "c44",
+        start: 33.26,
+        end: 34.0,
+        words: [
+          { text: "gains", start: 33.26 },
+          { text: "building", start: 33.44 },
+          { text: "on", start: 33.78 },
+        ],
+      },
+      {
+        id: "c45",
+        start: 34.0,
+        end: 34.2,
+        words: [{ text: "gains.", start: 34.0 }],
+      },
+      {
+        id: "c46",
+        start: 34.9,
+        end: 35.34,
+        words: [
+          { text: "The", start: 34.9 },
+          { text: "lesson", start: 34.96 },
+          { text: "is", start: 35.14 },
+        ],
+      },
+      {
+        id: "c47",
+        start: 35.34,
+        end: 35.56,
+        words: [{ text: "simple.", start: 35.34 }],
+      },
+      {
+        id: "c48",
+        start: 36.08,
+        end: 36.88,
+        words: [
+          { text: "A", start: 36.08 },
+          { text: "repeatable", start: 36.1 },
+          { text: "plan", start: 36.5 },
+        ],
+      },
+      {
+        id: "c49",
+        start: 36.88,
+        end: 37.78,
+        words: [
+          { text: "needs", start: 36.88 },
+          { text: "time", start: 37.12 },
+          { text: "before", start: 37.48 },
+        ],
+      },
+      {
+        id: "c50",
+        start: 37.78,
+        end: 38.46,
+        words: [
+          { text: "it", start: 37.78 },
+          { text: "looks", start: 37.98 },
+          { text: "impressive.", start: 38.1 },
+        ],
+      },
+    ];
     const root = document.getElementById("root");
-    const tl = gsap.timeline({ paused:true });
+    const tl = gsap.timeline({ paused: true });
     for (const g of GROUPS) {
-      const box = document.createElement("div"); box.id = "cap-" + g.id; box.className = "cap-group"; box.style.opacity = "0"; box.style.visibility = "hidden";
-      const pill = document.createElement("div"); pill.className = "cap-pill";
-      const els = g.words.map(w => { const s=document.createElement("span"); s.className="cap-word"; s.textContent=w.text; pill.appendChild(s); return {el:s,start:w.start}; });
-      box.appendChild(pill); root.appendChild(box);
-      tl.set(box, {visibility:"visible"}, g.start);
-      tl.fromTo(box, {opacity:0,y:10}, {opacity:1,y:0,duration:.1,ease:"power3.out"}, g.start);
-      els.forEach((w,i) => { tl.to(w.el, {color:"#FF4D4F",scale:1.07,duration:.08,ease:"power2.out"}, w.start); if(i) tl.to(els[i-1].el, {color:"#CBD5E1",scale:1,duration:.08}, w.start); });
-      const fade = Math.max(g.start+.12, g.end-.1);
-      tl.to(box, {opacity:0,duration:.1,ease:"power2.in"}, fade);
-      tl.set(box, {opacity:0,visibility:"hidden"}, g.end);
+      const box = document.createElement("div");
+      box.id = "cap-" + g.id;
+      box.className = "cap-group";
+      box.style.opacity = "0";
+      box.style.visibility = "hidden";
+      const pill = document.createElement("div");
+      pill.className = "cap-pill";
+      const els = g.words.map((w) => {
+        const s = document.createElement("span");
+        s.className = "cap-word";
+        s.textContent = w.text;
+        pill.appendChild(s);
+        return { el: s, start: w.start };
+      });
+      box.appendChild(pill);
+      root.appendChild(box);
+      tl.set(box, { visibility: "visible" }, g.start);
+      tl.fromTo(
+        box,
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.1, ease: "power3.out" },
+        g.start,
+      );
+      els.forEach((w, i) => {
+        tl.to(
+          w.el,
+          { color: "#FF4D4F", scale: 1.07, duration: 0.08, ease: "power2.out" },
+          w.start,
+        );
+        if (i)
+          tl.to(
+            els[i - 1].el,
+            { color: "#CBD5E1", scale: 1, duration: 0.08 },
+            w.start,
+          );
+      });
+      const fade = Math.max(g.start + 0.12, g.end - 0.1);
+      tl.to(box, { opacity: 0, duration: 0.1, ease: "power2.in" }, fade);
+      tl.set(box, { opacity: 0, visibility: "hidden" }, g.end);
     }
     window.__timelines = window.__timelines || {};
     window.__timelines["captions"] = tl;

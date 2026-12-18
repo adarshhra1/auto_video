@@ -1,1 +1,124 @@
-<template><style>#root{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 30%,#263a5b,#080b12 62%)}.clip{inset:auto}.ey{position:absolute;left:120px;top:300px;color:#38bdf8;font-size:30px;font-weight:800;letter-spacing:.1em}.title{position:absolute;left:120px;top:420px;width:590px;color:#f8fafc;font-size:82px;font-weight:900;line-height:1.02}.accent{color:#ff4d4f}.fox{position:absolute;left:650px;top:790px;width:300px;height:350px}.orbit{position:absolute;left:650px;top:610px;width:300px;height:300px;border:2px dashed #38bdf8;border-radius:50%;opacity:.4}</style><div id="root" data-composition-id="scene-hook" data-width="1080" data-height="1920"><div class="orbit clip" data-start="0" data-duration="4.1"></div><div class="ey clip" data-start="0" data-duration="4.1">FOCUS ISN'T BROKEN</div><h1 class="title clip" data-start="0" data-duration="4.1">Your phone isn't stealing your <span class="accent">focus.</span></h1><svg class="fox clip" data-start="0" data-duration="4.1" viewBox="0 0 300 350"><path d="M70 130 L55 35 L125 80 Q150 70 175 80 L245 35 L230 130 Q255 180 230 245 Q205 310 150 315 Q95 310 70 245 Q45 180 70 130Z" fill="#f97316"/><path d="M92 148 Q115 125 138 148 M162 148 Q185 125 208 148" fill="none" stroke="#111827" stroke-width="12" stroke-linecap="round"/><circle cx="112" cy="150" r="7" fill="#111827"/><circle cx="188" cy="150" r="7" fill="#111827"/><path d="M135 205 Q150 220 165 205" fill="none" stroke="#111827" stroke-width="8" stroke-linecap="round"/><path d="M108 250 Q150 275 192 250" fill="none" stroke="#fed7aa" stroke-width="12" stroke-linecap="round"/></svg></div><script>const tl=gsap.timeline({paused:true});tl.fromTo('.title',{y:22},{y:0,duration:.4,ease:'power4.out'},0);tl.fromTo('.ey',{opacity:0,y:10},{opacity:1,y:0,duration:.3},.1);tl.fromTo('.fox',{x:80,rotation:6,opacity:0},{x:0,rotation:0,opacity:1,duration:.6,ease:'back.out(1.4)'},.15);tl.to('.orbit',{rotation:35,duration:4,ease:'none'},0);window.__timelines=window.__timelines||{};window.__timelines['scene-hook']=tl;</script></template>
+<template
+  ><style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 30%, #263a5b, #080b12 62%);
+    }
+    .clip {
+      inset: auto;
+    }
+    .ey {
+      position: absolute;
+      left: 120px;
+      top: 300px;
+      color: #38bdf8;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+    }
+    .title {
+      position: absolute;
+      left: 120px;
+      top: 420px;
+      width: 590px;
+      color: #f8fafc;
+      font-size: 82px;
+      font-weight: 900;
+      line-height: 1.02;
+    }
+    .accent {
+      color: #ff4d4f;
+    }
+    .fox {
+      position: absolute;
+      left: 650px;
+      top: 790px;
+      width: 300px;
+      height: 350px;
+    }
+    .orbit {
+      position: absolute;
+      left: 650px;
+      top: 610px;
+      width: 300px;
+      height: 300px;
+      border: 2px dashed #38bdf8;
+      border-radius: 50%;
+      opacity: 0.4;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="scene-hook"
+    data-width="1080"
+    data-height="1920"
+  >
+    <div class="orbit clip" data-start="0" data-duration="4.1"></div>
+    <div class="ey clip" data-start="0" data-duration="4.1">
+      FOCUS ISN'T BROKEN
+    </div>
+    <h1 class="title clip" data-start="0" data-duration="4.1">
+      Your phone isn't stealing your <span class="accent">focus.</span>
+    </h1>
+    <svg
+      class="fox clip"
+      data-start="0"
+      data-duration="4.1"
+      viewBox="0 0 300 350"
+    >
+      <path
+        d="M70 130 L55 35 L125 80 Q150 70 175 80 L245 35 L230 130 Q255 180 230 245 Q205 310 150 315 Q95 310 70 245 Q45 180 70 130Z"
+        fill="#f97316"
+      />
+      <path
+        d="M92 148 Q115 125 138 148 M162 148 Q185 125 208 148"
+        fill="none"
+        stroke="#111827"
+        stroke-width="12"
+        stroke-linecap="round"
+      />
+      <circle cx="112" cy="150" r="7" fill="#111827" />
+      <circle cx="188" cy="150" r="7" fill="#111827" />
+      <path
+        d="M135 205 Q150 220 165 205"
+        fill="none"
+        stroke="#111827"
+        stroke-width="8"
+        stroke-linecap="round"
+      />
+      <path
+        d="M108 250 Q150 275 192 250"
+        fill="none"
+        stroke="#fed7aa"
+        stroke-width="12"
+        stroke-linecap="round"
+      />
+    </svg>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      ".title",
+      { y: 22 },
+      { y: 0, duration: 0.4, ease: "power4.out" },
+      0,
+    );
+    tl.fromTo(
+      ".ey",
+      { opacity: 0, y: 10 },
+      { opacity: 1, y: 0, duration: 0.3 },
+      0.1,
+    );
+    tl.fromTo(
+      ".fox",
+      { x: 80, rotation: 6, opacity: 0 },
+      { x: 0, rotation: 0, opacity: 1, duration: 0.6, ease: "back.out(1.4)" },
+      0.15,
+    );
+    tl.to(".orbit", { rotation: 35, duration: 4, ease: "none" }, 0);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene-hook"] = tl;
+  </script></template
+>

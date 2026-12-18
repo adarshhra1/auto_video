@@ -1,0 +1,23 @@
+{
+  "finance": {
+    "channel_id": "UC_REPLACE_WITH_FINANCE_CHANNEL_ID",
+    "client_id_env": "YOUTUBE_CLIENT_ID",
+    "client_secret_env": "YOUTUBE_CLIENT_SECRET",
+    "refresh_token_env": "YOUTUBE_FINANCE_REFRESH_TOKEN",
+    "default_privacy": "private"
+  },
+  "education": {
+    "channel_id": "UC_REPLACE_WITH_EDUCATION_CHANNEL_ID",
+    "client_id_env": "YOUTUBE_CLIENT_ID",
+    "client_secret_env": "YOUTUBE_CLIENT_SECRET",
+    "refresh_token_env": "YOUTUBE_EDUCATION_REFRESH_TOKEN",
+    "default_privacy": "private"
+  },
+  "general": {
+    "channel_id": "UC_REPLACE_WITH_GENERAL_CHANNEL_ID",
+    "client_id_env": "YOUTUBE_CLIENT_ID",
+    "client_secret_env": "YOUTUBE_CLIENT_SECRET",
+    "refresh_token_env": "YOUTUBE_REFRESH_TOKEN",
+    "default_privacy": "private"
+  }
+}

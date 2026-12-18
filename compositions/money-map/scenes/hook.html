@@ -1,1 +1,92 @@
-<template><style>#root{position:absolute;inset:0;background:radial-gradient(circle at 50% 32%,#1b3b2b,#07110e 65%)}.clip{inset:auto}.ey{position:absolute;left:120px;top:300px;color:#fbbf24;font-size:28px;font-weight:900;letter-spacing:.1em}.title{position:absolute;left:120px;top:410px;width:760px;color:#f8fafc;font-size:82px;line-height:1.04;font-weight:900}.gold{color:#fbbf24}.coin{position:absolute;left:650px;top:900px;width:230px;height:230px;border:14px solid #fbbf24;border-radius:50%;background:#d99b16;color:#fff1a8;font-size:110px;font-weight:900;text-align:center;line-height:200px;box-shadow:18px 18px 0 #76530c,0 0 50px #fbbf24}</style><div id="root" data-composition-id="hook" data-width="1080" data-height="1920"><div class="ey clip" data-start="0" data-duration="4.5">MONEY MAP</div><h1 class="title clip" data-start="0" data-duration="4.5">A budget is not a cage.<br/>It is a <span class="gold">map.</span></h1><div class="coin clip" data-start="0" data-duration="4.5">₹</div></div><script>const tl=gsap.timeline({paused:true});tl.fromTo('.title',{y:24},{y:0,duration:.4,ease:'power4.out'},0);tl.fromTo('.coin',{scale:.5,rotation:-30,opacity:0},{scale:1,rotation:0,opacity:1,duration:.55,ease:'back.out(1.5)'},.1);tl.to('.coin',{y:-18,duration:.7,yoyo:true,repeat:3,ease:'sine.inOut'},.7);window.__timelines=window.__timelines||{};window.__timelines['hook']=tl;</script></template>
+<template
+  ><style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 32%, #1b3b2b, #07110e 65%);
+    }
+    .clip {
+      inset: auto;
+    }
+    .ey {
+      position: absolute;
+      left: 120px;
+      top: 300px;
+      color: #fbbf24;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+    }
+    .title {
+      position: absolute;
+      left: 120px;
+      top: 410px;
+      width: 760px;
+      color: #f8fafc;
+      font-size: 82px;
+      line-height: 1.04;
+      font-weight: 900;
+    }
+    .gold {
+      color: #fbbf24;
+    }
+    .coin {
+      position: absolute;
+      left: 650px;
+      top: 900px;
+      width: 230px;
+      height: 230px;
+      border: 14px solid #fbbf24;
+      border-radius: 50%;
+      background: #d99b16;
+      color: #fff1a8;
+      font-size: 110px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 200px;
+      box-shadow:
+        18px 18px 0 #76530c,
+        0 0 50px #fbbf24;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="hook"
+    data-width="1080"
+    data-height="1920"
+  >
+    <div class="ey clip" data-start="0" data-duration="4.5">MONEY MAP</div>
+    <h1 class="title clip" data-start="0" data-duration="4.5">
+      A budget is not a cage.<br />It is a <span class="gold">map.</span>
+    </h1>
+    <div class="coin clip" data-start="0" data-duration="4.5">₹</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      ".title",
+      { y: 24 },
+      { y: 0, duration: 0.4, ease: "power4.out" },
+      0,
+    );
+    tl.fromTo(
+      ".coin",
+      { scale: 0.5, rotation: -30, opacity: 0 },
+      {
+        scale: 1,
+        rotation: 0,
+        opacity: 1,
+        duration: 0.55,
+        ease: "back.out(1.5)",
+      },
+      0.1,
+    );
+    tl.to(
+      ".coin",
+      { y: -18, duration: 0.7, yoyo: true, repeat: 3, ease: "sine.inOut" },
+      0.7,
+    );
+    window.__timelines = window.__timelines || {};
+    window.__timelines["hook"] = tl;
+  </script></template
+>

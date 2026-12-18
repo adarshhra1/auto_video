@@ -1,1 +1,80 @@
-<template><style>#root{position:absolute;inset:0;background:#0b1110}.k{position:absolute;left:120px;top:300px;color:#ff5a5f;font-size:27px;letter-spacing:.15em;font-weight:900}.big{position:absolute;left:120px;top:420px;color:#f7f4ea;font-size:160px;font-weight:900}.unit{position:absolute;left:135px;top:620px;color:#f4b942;font-size:42px;font-weight:900}.copy{position:absolute;left:120px;top:850px;color:#a9b6ad;font-size:36px;width:750px}.bar{position:absolute;left:120px;top:1280px;height:20px;width:0;background:#ff5a5f}</style><div id="root" data-composition-id="fallout"><div class="k clip" data-start="0" data-duration="4.2">FALLOUT / 26 FEBRUARY 1995</div><div class="big clip" data-start="0" data-duration="4.2">£827m</div><div class="unit clip" data-start="0" data-duration="4.2">CUMULATIVE LOSS</div><div class="copy clip" data-start="0" data-duration="4.2">Barings could not continue trading and went into administration.</div><div class="bar clip" data-start="0" data-duration="4.2"></div></div><script>const tl=gsap.timeline({paused:true});tl.fromTo('.big',{scale:.7,opacity:0},{scale:1,opacity:1,duration:.55,ease:'power3.out'});tl.fromTo('.copy',{opacity:0,y:20},{opacity:1,y:0,duration:.35},.5);tl.to('.bar',{width:'760px',duration:.8},.8);window.__timelines=window.__timelines||{};window.__timelines['fallout']=tl;</script></template>
+<template
+  ><style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b1110;
+    }
+    .k {
+      position: absolute;
+      left: 120px;
+      top: 300px;
+      color: #ff5a5f;
+      font-size: 27px;
+      letter-spacing: 0.15em;
+      font-weight: 900;
+    }
+    .big {
+      position: absolute;
+      left: 120px;
+      top: 420px;
+      color: #f7f4ea;
+      font-size: 160px;
+      font-weight: 900;
+    }
+    .unit {
+      position: absolute;
+      left: 135px;
+      top: 620px;
+      color: #f4b942;
+      font-size: 42px;
+      font-weight: 900;
+    }
+    .copy {
+      position: absolute;
+      left: 120px;
+      top: 850px;
+      color: #a9b6ad;
+      font-size: 36px;
+      width: 750px;
+    }
+    .bar {
+      position: absolute;
+      left: 120px;
+      top: 1280px;
+      height: 20px;
+      width: 0;
+      background: #ff5a5f;
+    }
+  </style>
+  <div id="root" data-composition-id="fallout">
+    <div class="k clip" data-start="0" data-duration="4.2">
+      FALLOUT / 26 FEBRUARY 1995
+    </div>
+    <div class="big clip" data-start="0" data-duration="4.2">£827m</div>
+    <div class="unit clip" data-start="0" data-duration="4.2">
+      CUMULATIVE LOSS
+    </div>
+    <div class="copy clip" data-start="0" data-duration="4.2">
+      Barings could not continue trading and went into administration.
+    </div>
+    <div class="bar clip" data-start="0" data-duration="4.2"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      ".big",
+      { scale: 0.7, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.55, ease: "power3.out" },
+    );
+    tl.fromTo(
+      ".copy",
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.35 },
+      0.5,
+    );
+    tl.to(".bar", { width: "760px", duration: 0.8 }, 0.8);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["fallout"] = tl;
+  </script></template
+>

@@ -18,7 +18,9 @@
         --ink: #f8fafc;
         --muted: #cbd5e1;
         --accent: #ff4d4f;
-        --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+        --font-display:
+          -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue",
+          Arial, sans-serif;
       }
       * {
         margin: 0;
@@ -72,8 +74,10 @@
     <script>
       if (window.__hyperframes && window.__hyperframes.getVariables) {
         const vars = window.__hyperframes.getVariables();
-        if (vars.accent) document.documentElement.style.setProperty("--accent", vars.accent);
-        if (vars.ground) document.documentElement.style.setProperty("--ground", vars.ground);
+        if (vars.accent)
+          document.documentElement.style.setProperty("--accent", vars.accent);
+        if (vars.ground)
+          document.documentElement.style.setProperty("--ground", vars.ground);
       }
       window.__timelines = window.__timelines || {};
       window.__timelines["reel"] = gsap.timeline({ paused: true });

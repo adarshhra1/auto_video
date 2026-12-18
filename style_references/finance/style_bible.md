@@ -188,3 +188,39 @@ The automated gate must also reject a finance scene when it looks like a clean
 web page, when a chart has no visible annotation or turning point, or when a
 visual plate contains only text and empty background. At least one raw image,
 scan, screenshot, or hand-drawn diagram should appear in every finance Reel.
+
+## 14. Locked visual recipe from the approved reference treatment
+
+Use this as the default implementation recipe for future finance videos. The
+Barings case render is the house-style benchmark: future work should feel like
+the same visual family, while changing the evidence and story for the topic.
+
+- Build a sequence of full-frame editorial plates, not a collection of HTML
+  cards. A plate is a paper sheet, charcoal monitor, photographed source, desk
+  surface, or rough whiteboard occupying the scene.
+- Alternate cream paper and charcoal monitor plates across the story. Use paper
+  for hooks, lessons, documents, and handwritten thinking; use the monitor for
+  ledgers, timelines, charts, and evidence under investigation.
+- Give every plate a physical frame: thin irregular outline, slight tilt,
+  shadow or offset, paper grain/grid, and small documentary metadata such as a
+  date, source label, or case-file heading.
+- Keep one large focal object per plate. Make it a document, chart, timeline,
+  handwritten note, character, or source crop. Do not stack several equal UI
+  panels or center a neat dashboard.
+- Use hand-drawn marks as meaning-bearing actions: circles, arrows, underlines,
+  crossed-out numbers, rough chart strokes, margin notes, and reaction figures.
+  Animate them being drawn, stamped, slid, magnified, or corrected.
+- Keep imperfections visible. Vary line weight, corner angles, spacing, crop,
+  shadow, and timing slightly. Do not use gradients, glassmorphism, glossy
+  rounded cards, perfect infographic geometry, or excessive alignment.
+- Use sparse conversational text on the plate. A label, one sentence, and a few
+  evidence values are enough. The narration should explain the story while the
+  plate gives the viewer something concrete to inspect.
+- Start with the strongest populated plate already visible at frame 0. Never
+  fade in from an empty root or reveal a blank plate before its evidence.
+- Preserve visual continuity during changes: keep the paper/monitor surface or
+  an incoming object visible while the previous object exits. Never replace a
+  visual with empty space while audio continues.
+- Use raw or licensed source imagery whenever available. If no source exists,
+  make an explicitly illustrative reconstruction with visible construction
+  marks; never make a fabricated source look authentic.

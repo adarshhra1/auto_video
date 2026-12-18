@@ -10,8 +10,16 @@
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+        linear-gradient(
+          to right,
+          rgba(255, 255, 255, 0.04) 1px,
+          transparent 1px
+        ),
+        linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.04) 1px,
+          transparent 1px
+        );
       background-size: 90px 90px;
     }
     #b1-eyebrow {
@@ -139,36 +147,79 @@
     }
   </style>
 
-  <div id="root" data-composition-id="beat1-hook" data-width="1080" data-height="1920">
+  <div
+    id="root"
+    data-composition-id="beat1-hook"
+    data-width="1080"
+    data-height="1920"
+  >
     <div id="b1-grid" class="clip" data-start="0" data-duration="3.7"></div>
-    <div id="b1-eyebrow" class="clip" data-start="0" data-duration="3.7">THE DAY-3 DROP</div>
+    <div id="b1-eyebrow" class="clip" data-start="0" data-duration="3.7">
+      THE DAY-3 DROP
+    </div>
     <div id="b1-stat" class="clip" data-start="0" data-duration="3.7">90%</div>
-    <h1 id="b1-headline" class="clip" data-start="0" data-duration="3.7">Quit before day three.</h1>
-    <div id="b1-day1" class="clip" data-start="0" data-duration="3.7"><span>DAY 1</span><span>✓</span></div>
-    <div id="b1-day2" class="clip" data-start="0" data-duration="3.7"><span>DAY 2</span><span>✓</span></div>
-    <div id="b1-day3" class="clip" data-start="0" data-duration="3.7"><span>DAY 3</span><span>✕ QUIT</span></div>
-    <div id="b1-not-lazy" class="clip" data-start="2.4" data-duration="1.3">It’s not laziness.</div>
+    <h1 id="b1-headline" class="clip" data-start="0" data-duration="3.7">
+      Quit before day three.
+    </h1>
+    <div id="b1-day1" class="clip" data-start="0" data-duration="3.7">
+      <span>DAY 1</span><span>✓</span>
+    </div>
+    <div id="b1-day2" class="clip" data-start="0" data-duration="3.7">
+      <span>DAY 2</span><span>✓</span>
+    </div>
+    <div id="b1-day3" class="clip" data-start="0" data-duration="3.7">
+      <span>DAY 3</span><span>✕ QUIT</span>
+    </div>
+    <div id="b1-not-lazy" class="clip" data-start="2.4" data-duration="1.3">
+      It’s not laziness.
+    </div>
   </div>
 
   <script>
     const tl = gsap.timeline({ paused: true });
     // Frame 0 already visible; crisp punch-in motion on speech beats
-    tl.fromTo("#b1-stat", { scale: 0.92 }, { scale: 1, duration: 0.4, ease: "power4.out" }, 0);
-    tl.fromTo("#b1-headline", { y: 12 }, { y: 0, duration: 0.35, ease: "power3.out" }, 0.05);
-    tl.fromTo("#b1-day3", { scale: 0.92 }, { scale: 1.06, duration: 0.25, ease: "back.out(1.6)" }, 1.56);
-    tl.fromTo("#b1-day3", { scale: 1.06 }, { scale: 1, duration: 0.2, ease: "power2.out" }, 1.85);
+    tl.fromTo(
+      "#b1-stat",
+      { scale: 0.92 },
+      { scale: 1, duration: 0.4, ease: "power4.out" },
+      0,
+    );
+    tl.fromTo(
+      "#b1-headline",
+      { y: 12 },
+      { y: 0, duration: 0.35, ease: "power3.out" },
+      0.05,
+    );
+    tl.fromTo(
+      "#b1-day3",
+      { scale: 0.92 },
+      { scale: 1.06, duration: 0.25, ease: "back.out(1.6)" },
+      1.56,
+    );
+    tl.fromTo(
+      "#b1-day3",
+      { scale: 1.06 },
+      { scale: 1, duration: 0.2, ease: "power2.out" },
+      1.85,
+    );
     tl.fromTo(
       "#b1-not-lazy",
       { opacity: 0, filter: "blur(8px)", y: 14 },
-      { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.22, ease: "power4.out" },
-      2.42
+      {
+        opacity: 1,
+        filter: "blur(0px)",
+        y: 0,
+        duration: 0.22,
+        ease: "power4.out",
+      },
+      2.42,
     );
     // Clean exit before cut at 3.7s
     tl.fromTo(
       "#b1-stat, #b1-headline, #b1-day1, #b1-day2, #b1-day3, #b1-not-lazy, #b1-eyebrow",
       { opacity: 1 },
       { opacity: 0, duration: 0.16, ease: "power2.in" },
-      3.52
+      3.52,
     );
     window.__timelines = window.__timelines || {};
     window.__timelines["beat1-hook"] = tl;

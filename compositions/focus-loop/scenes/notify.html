@@ -1,1 +1,127 @@
-<template><style>#root{position:absolute;inset:0;overflow:hidden;background:linear-gradient(135deg,#0b111d,#171329)}.clip{inset:auto}.head{position:absolute;left:120px;top:270px;width:600px;color:#f8fafc;font-size:58px;font-weight:800}.phone{position:absolute;left:360px;top:600px;width:360px;height:620px;border:12px solid #64748b;border-radius:52px;background:#111827;box-shadow:24px 28px 0 #05070b}.screen{position:absolute;left:392px;top:680px;width:296px;height:420px;background:linear-gradient(#18243b,#111827);border-radius:25px}.bell{position:absolute;left:475px;top:770px;color:#ff4d4f;font-size:100px}.bubble{position:absolute;left:405px;top:910px;padding:18px 28px;border-radius:20px;background:#ff4d4f;color:#fff;font-size:32px;font-weight:800;box-shadow:10px 10px 0 #7f1d1d}.spark{position:absolute;color:#fbbf24;font-size:50px}.s1{left:220px;top:760px}.s2{left:745px;top:620px}</style><div id="root" data-composition-id="scene-notify" data-width="1080" data-height="1920"><h2 class="head clip" data-start="0" data-duration="4.6">Every notification teaches your brain:</h2><div class="phone clip" data-start="0" data-duration="4.6"></div><div class="screen clip" data-start="0" data-duration="4.6"></div><div class="bell clip" data-start=".7" data-duration="3.5">◉</div><div class="bubble clip" data-start="1.3" data-duration="2.8">CHECK NOW</div><div class="spark s1 clip" data-start="1" data-duration="2.4">✦</div><div class="spark s2 clip" data-start="1.2" data-duration="2.4">✦</div></div><script>const tl=gsap.timeline({paused:true});tl.fromTo('.phone,.screen',{y:40,rotation:4,opacity:0},{y:0,rotation:0,opacity:1,duration:.5,ease:'power3.out'},0);tl.fromTo('.bell',{scale:.4,opacity:0},{scale:1,opacity:1,duration:.28,ease:'back.out(2)'},.65);tl.fromTo('.bubble',{y:20,opacity:0},{y:0,opacity:1,duration:.3},1.2);tl.fromTo('.spark',{scale:0,rotation:-30},{scale:1,rotation:0,duration:.3,stagger:.15,ease:'back.out(2)'},1);window.__timelines=window.__timelines||{};window.__timelines['scene-notify']=tl;</script></template>
+<template
+  ><style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0b111d, #171329);
+    }
+    .clip {
+      inset: auto;
+    }
+    .head {
+      position: absolute;
+      left: 120px;
+      top: 270px;
+      width: 600px;
+      color: #f8fafc;
+      font-size: 58px;
+      font-weight: 800;
+    }
+    .phone {
+      position: absolute;
+      left: 360px;
+      top: 600px;
+      width: 360px;
+      height: 620px;
+      border: 12px solid #64748b;
+      border-radius: 52px;
+      background: #111827;
+      box-shadow: 24px 28px 0 #05070b;
+    }
+    .screen {
+      position: absolute;
+      left: 392px;
+      top: 680px;
+      width: 296px;
+      height: 420px;
+      background: linear-gradient(#18243b, #111827);
+      border-radius: 25px;
+    }
+    .bell {
+      position: absolute;
+      left: 475px;
+      top: 770px;
+      color: #ff4d4f;
+      font-size: 100px;
+    }
+    .bubble {
+      position: absolute;
+      left: 405px;
+      top: 910px;
+      padding: 18px 28px;
+      border-radius: 20px;
+      background: #ff4d4f;
+      color: #fff;
+      font-size: 32px;
+      font-weight: 800;
+      box-shadow: 10px 10px 0 #7f1d1d;
+    }
+    .spark {
+      position: absolute;
+      color: #fbbf24;
+      font-size: 50px;
+    }
+    .s1 {
+      left: 220px;
+      top: 760px;
+    }
+    .s2 {
+      left: 745px;
+      top: 620px;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="scene-notify"
+    data-width="1080"
+    data-height="1920"
+  >
+    <h2 class="head clip" data-start="0" data-duration="4.6">
+      Every notification teaches your brain:
+    </h2>
+    <div class="phone clip" data-start="0" data-duration="4.6"></div>
+    <div class="screen clip" data-start="0" data-duration="4.6"></div>
+    <div class="bell clip" data-start=".7" data-duration="3.5">◉</div>
+    <div class="bubble clip" data-start="1.3" data-duration="2.8">
+      CHECK NOW
+    </div>
+    <div class="spark s1 clip" data-start="1" data-duration="2.4">✦</div>
+    <div class="spark s2 clip" data-start="1.2" data-duration="2.4">✦</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      ".phone,.screen",
+      { y: 40, rotation: 4, opacity: 0 },
+      { y: 0, rotation: 0, opacity: 1, duration: 0.5, ease: "power3.out" },
+      0,
+    );
+    tl.fromTo(
+      ".bell",
+      { scale: 0.4, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.28, ease: "back.out(2)" },
+      0.65,
+    );
+    tl.fromTo(
+      ".bubble",
+      { y: 20, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.3 },
+      1.2,
+    );
+    tl.fromTo(
+      ".spark",
+      { scale: 0, rotation: -30 },
+      {
+        scale: 1,
+        rotation: 0,
+        duration: 0.3,
+        stagger: 0.15,
+        ease: "back.out(2)",
+      },
+      1,
+    );
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene-notify"] = tl;
+  </script></template
+>

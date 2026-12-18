@@ -1,0 +1,670 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f4f1e8;
+      color: #171717;
+    }
+    .plate {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      overflow: hidden;
+    }
+    #root > .plate:first-child {
+      opacity: 1;
+    }
+    .paper {
+      background-color: #f4f1e8;
+      background-image:
+        linear-gradient(rgba(20, 20, 20, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(20, 20, 20, 0.07) 1px, transparent 1px);
+      background-size: 42px 42px;
+    }
+    .monitor {
+      background-color: #292929;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+      background-size: 42px 42px;
+      color: #f4f1e8;
+      border: 28px solid #171717;
+      box-shadow: inset 0 0 0 5px #686868;
+    }
+    .frame {
+      position: absolute;
+      inset: 85px 70px;
+      border: 4px solid currentColor;
+      transform: rotate(-0.8deg);
+      box-shadow: 9px 9px 0 rgba(0, 0, 0, 0.18);
+      pointer-events: none;
+    }
+    .window-bar {
+      position: absolute;
+      left: 55px;
+      top: 36px;
+      font: 22px monospace;
+      letter-spacing: 8px;
+      color: #f4b942;
+    }
+    .source {
+      position: absolute;
+      right: 58px;
+      top: 40px;
+      font: 19px monospace;
+      color: #aaa;
+    }
+    .label {
+      position: absolute;
+      left: 120px;
+      top: 285px;
+      font: 900 27px Arial;
+      letter-spacing: 0.14em;
+      text-decoration: underline;
+      text-decoration-style: wavy;
+    }
+    .headline {
+      position: absolute;
+      left: 120px;
+      top: 380px;
+      width: 780px;
+      font:
+        600 70px/1.04 "Comic Sans MS",
+        "Marker Felt",
+        cursive;
+    }
+    .scribble {
+      position: absolute;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+    .barings {
+      left: 120px;
+      top: 650px;
+      width: 760px;
+      transform: rotate(-4deg);
+    }
+    .loss {
+      left: 90px;
+      top: 460px;
+      width: 780px;
+      transform: rotate(-2deg);
+    }
+    .paper-card {
+      position: absolute;
+      left: 150px;
+      top: 820px;
+      width: 770px;
+      min-height: 350px;
+      padding: 36px;
+      background: #eee9dc;
+      color: #171717;
+      border: 4px solid #171717;
+      box-shadow: 10px 10px 0 #171717;
+      transform: rotate(-2deg);
+      font: 28px/1.55 monospace;
+    }
+    .paper-card strong {
+      font: 900 34px Arial;
+    }
+    .red {
+      color: #e24d4d;
+    }
+    .arrow {
+      position: absolute;
+      font: 900 110px Arial;
+      transform: rotate(-20deg);
+    }
+    .note {
+      position: absolute;
+      font:
+        30px "Comic Sans MS",
+        "Marker Felt",
+        cursive;
+      transform: rotate(-4deg);
+    }
+    .chart {
+      position: absolute;
+      left: 145px;
+      top: 900px;
+      width: 790px;
+      height: 410px;
+      border-left: 5px solid currentColor;
+      border-bottom: 5px solid currentColor;
+      transform: rotate(1deg);
+    }
+    .chart-line {
+      position: absolute;
+      left: 30px;
+      bottom: 85px;
+      width: 710px;
+      height: 8px;
+      background: #e24d4d;
+      transform: rotate(-24deg);
+      transform-origin: left;
+    }
+    .chart-line::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: -18px;
+      width: 32px;
+      height: 32px;
+      border-right: 8px solid #e24d4d;
+      border-top: 8px solid #e24d4d;
+      transform: rotate(20deg);
+    }
+    .chart .note {
+      z-index: 4;
+      background: #f4f1e8;
+      padding: 4px 10px;
+    }
+    .timeline {
+      position: absolute;
+      left: 150px;
+      top: 1030px;
+      width: 760px;
+      height: 10px;
+      background: #999;
+      transform: rotate(-1deg);
+    }
+    .dot {
+      position: absolute;
+      top: -22px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #f4b942;
+      border: 5px solid #171717;
+    }
+    .dot.one {
+      left: 0;
+    }
+    .dot.two {
+      left: 330px;
+    }
+    .dot.three {
+      left: 690px;
+    }
+    .date {
+      position: absolute;
+      top: 1100px;
+      font:
+        900 30px/1.1 "Comic Sans MS",
+        "Marker Felt",
+        cursive;
+    }
+    .date.one {
+      left: 120px;
+    }
+    .date.two {
+      left: 420px;
+    }
+    .date.three {
+      left: 760px;
+    }
+    .stick {
+      position: absolute;
+      left: 700px;
+      top: 760px;
+      width: 160px;
+      height: 250px;
+    }
+    .stick::before {
+      content: "";
+      position: absolute;
+      left: 35px;
+      top: 0;
+      width: 82px;
+      height: 82px;
+      border: 6px solid currentColor;
+      border-radius: 50%;
+    }
+    .stick::after {
+      content: "";
+      position: absolute;
+      left: 75px;
+      top: 78px;
+      width: 6px;
+      height: 120px;
+      background: currentColor;
+      box-shadow:
+        -55px 70px 0 -1px currentColor,
+        55px 70px 0 -1px currentColor;
+      transform: rotate(4deg);
+    }
+    .caption-note {
+      position: absolute;
+      left: 120px;
+      top: 1430px;
+      width: 760px;
+      font:
+        30px/1.25 "Comic Sans MS",
+        "Marker Felt",
+        cursive;
+      color: #555;
+    }
+    .rule {
+      position: absolute;
+      left: 120px;
+      top: 1060px;
+      width: 750px;
+      border-left: 9px solid currentColor;
+      padding: 18px 28px;
+      font: 36px/1.35 Arial;
+    }
+    .small {
+      position: absolute;
+      left: 120px;
+      top: 1570px;
+      font: 22px monospace;
+      color: #666;
+    }
+    .stamp {
+      position: absolute;
+      right: 120px;
+      top: 230px;
+      padding: 12px 18px;
+      border: 5px solid #e24d4d;
+      color: #e24d4d;
+      font: 900 26px/1 Arial;
+      letter-spacing: 0.08em;
+      transform: rotate(8deg);
+    }
+    .ledger-lines {
+      position: absolute;
+      left: 170px;
+      top: 1280px;
+      width: 740px;
+      height: 150px;
+      border-top: 2px solid rgba(255, 255, 255, 0.28);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.28);
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 48px,
+        rgba(255, 255, 255, 0.2) 49px,
+        transparent 51px
+      );
+      opacity: 0.7;
+    }
+    .crossout {
+      position: absolute;
+      width: 180px;
+      height: 18px;
+      background: #e24d4d;
+      transform: rotate(-9deg);
+      opacity: 0.9;
+    }
+    .evidence-strip {
+      position: absolute;
+      left: 120px;
+      top: 1240px;
+      width: 760px;
+      padding: 18px 24px;
+      border-top: 3px solid currentColor;
+      border-bottom: 3px solid currentColor;
+      font: 27px/1.2 monospace;
+      letter-spacing: 0.04em;
+    }
+    .map-box {
+      position: absolute;
+      left: 120px;
+      top: 760px;
+      width: 760px;
+      height: 330px;
+      border: 4px solid #f4f1e8;
+      transform: rotate(-1deg);
+      background:
+        linear-gradient(35deg, transparent 48%, rgba(244, 241, 232, 0.32) 49%, transparent 51%),
+        linear-gradient(-22deg, transparent 48%, rgba(244, 241, 232, 0.26) 49%, transparent 51%);
+    }
+    .map-route {
+      position: absolute;
+      left: 100px;
+      top: 168px;
+      width: 520px;
+      height: 8px;
+      background: #f4b942;
+      transform: rotate(-12deg);
+      transform-origin: left center;
+    }
+    .map-route::after {
+      content: "";
+      position: absolute;
+      right: -6px;
+      top: -13px;
+      width: 30px;
+      height: 30px;
+      border-top: 8px solid #f4b942;
+      border-right: 8px solid #f4b942;
+      transform: rotate(45deg);
+    }
+    .pin {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border: 6px solid #ff5a5f;
+      border-radius: 50%;
+    }
+    .contract-stack {
+      position: absolute;
+      left: 125px;
+      top: 810px;
+      width: 780px;
+      height: 300px;
+    }
+    .contract {
+      position: absolute;
+      width: 330px;
+      height: 220px;
+      padding: 24px;
+      border: 4px solid #f4f1e8;
+      background: #343434;
+      font: 25px/1.35 monospace;
+      box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.35);
+    }
+    .contract:nth-child(1) { left: 0; top: 20px; transform: rotate(-5deg); }
+    .contract:nth-child(2) { left: 220px; top: 0; transform: rotate(3deg); }
+    .contract:nth-child(3) { left: 440px; top: 35px; transform: rotate(-2deg); }
+    .split-board {
+      position: absolute;
+      left: 120px;
+      top: 820px;
+      width: 780px;
+      height: 390px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .split-board > div {
+      padding: 24px;
+      border: 4px solid #171717;
+      background: #eee9dc;
+      color: #171717;
+      font: 28px/1.3 monospace;
+    }
+    .split-board .bad {
+      background: #e8c9c7;
+      transform: rotate(2deg);
+    }
+    .split-board .good {
+      transform: rotate(-2deg);
+    }
+    .admin-file {
+      position: absolute;
+      left: 130px;
+      top: 1180px;
+      width: 760px;
+      min-height: 190px;
+      padding: 24px 30px;
+      background: #eee9dc;
+      color: #171717;
+      border: 4px solid #171717;
+      transform: rotate(-3deg);
+      font: 28px/1.35 monospace;
+      box-shadow: 12px 12px 0 #111;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="rough-case-visuals"
+    data-width="1080"
+    data-height="1920"
+    data-duration="54.3"
+    data-layout-allow-overlap
+    data-layout-allow-occlusion
+  >
+    <div class="plate paper" data-start="0" data-duration="9" data-layout-allow-occlusion>
+      <div class="frame"></div>
+      <div class="label">FINANCE CASE FILE / 1995</div>
+      <div class="headline">One hidden account. A 233-year-old bank.</div>
+      <div class="stamp">CASE OPEN</div>
+      <img
+        class="scribble barings"
+        src="assets/barings.png"
+        alt="handwritten Barings label"
+      />
+      <div class="paper-card">
+        <strong>BARINGS BANK</strong><br /><br />SINGAPORE / INTERNAL NOTE<br />ACCOUNT:
+        88888<br /><span class="red">STATUS: DO NOT LOOK HERE</span>
+      </div>
+      <div class="evidence-strip">AGE OF BANK / 233 YEARS &nbsp;&nbsp; STATUS / FRAGILE</div>
+      <div class="arrow" style="left: 760px; top: 1280px; color: #e24d4d">
+        ↘
+      </div>
+      <div class="note" style="left: 700px; top: 1370px">this is fine.</div>
+    </div>
+    <div class="plate monitor" data-start="8" data-duration="11" data-layout-allow-occlusion>
+      <div class="window-bar">● ● ●</div>
+      <div class="source">FIELD RECORDING / 1995</div>
+      <div class="label" style="color: #35d39a">EVIDENCE / SOURCE TRAIL</div>
+      <div class="headline">The losses had a place to hide.</div>
+      <div class="ledger-lines"></div>
+      <div class="paper-card">
+        <strong>BARINGS / SINGAPORE</strong><br />ACCOUNT 88888<br />1994 LOSS
+        <span class="red">£208m</span><br />STATUS: ERROR<br />
+        <hr />
+        BOE INQUIRY / 1995
+      </div>
+      <img
+        class="scribble"
+        src="assets/handwritten-88888.png"
+        alt="handwritten account annotation"
+        style="left: 650px; top: 1100px; width: 260px; transform: rotate(-8deg)"
+      />
+      <div class="arrow" style="left: 180px; top: 1240px; color: #e24d4d">
+        ↗
+      </div>
+      <div class="note" style="left: 280px; top: 1370px; color: #f4f1e8">
+        labelled “error”<br />used as a hiding place.
+      </div>
+    </div>
+    <div class="plate monitor" data-start="18" data-duration="11" data-layout-allow-occlusion>
+      <div class="window-bar">● ● ●</div>
+      <div class="source">POSITION LOG / 1992—95</div>
+      <div class="label" style="color: #35d39a">THE POSITION BUILDS</div>
+      <div class="headline">A small hole became a huge position.</div>
+      <div class="timeline">
+        <i class="dot one"></i><i class="dot two"></i><i class="dot three"></i>
+      </div>
+      <div class="date one">1992<br />Singapore</div>
+      <div class="date two">1994<br />£208m</div>
+      <div class="date three">1995<br />£827m</div>
+      <div class="caption-note" style="color: #ddd">
+        Nikkei. JGB. Euroyen.<br />The same hidden bet, repeated.
+      </div>
+      <div class="stick" style="color: #f4b942"></div>
+      <div class="contract-stack">
+        <div class="contract">NIKKEI<br /><span class="red">LOSS</span><br />ROLL AGAIN?</div>
+        <div class="contract">JGB<br /><span class="red">LOSS</span><br />ROLL AGAIN?</div>
+        <div class="contract">EUROYEN<br /><span class="red">LOSS</span><br />ROLL AGAIN?</div>
+      </div>
+      <div class="note" style="left: 700px; top: 1320px; color: #f4b942">
+        again?
+      </div>
+    </div>
+    <div class="plate paper" data-start="28" data-duration="10" data-layout-allow-occlusion>
+      <div class="frame"></div>
+      <div class="label">TURNING POINT / MARKET MOVE</div>
+      <div class="headline">Then the market stopped cooperating.</div>
+      <div class="crossout" style="left: 220px; top: 820px"></div>
+      <div class="chart">
+        <div class="chart-line"></div>
+        <span class="note" style="left: 20px; top: 40px">Nikkei</span
+        ><span class="note" style="left: 460px; top: 320px; color: #e24d4d"
+          >the hole</span
+        >
+      </div>
+      <div class="stick" style="left: 720px; top: 690px"></div>
+      <div class="caption-note">
+        A position can hide from a ledger.<br />It cannot hide from a market move.
+      </div>
+    </div>
+    <div class="plate monitor" data-start="37" data-duration="9" data-layout-allow-occlusion>
+      <div class="window-bar">● ● ●</div>
+      <div class="source">FINAL LEDGER / 26 FEB 1995</div>
+      <div class="label" style="color: #35d39a">FALLOUT</div>
+      <img
+        class="scribble loss"
+        src="assets/loss.png"
+        alt="handwritten cumulative loss"
+      />
+      <div class="headline" style="top: 700px">£827 million.</div>
+      <div class="stamp" style="top: 420px; right: 120px">TOO LATE</div>
+      <div class="paper-card" style="top: 930px; min-height: 240px">
+        Barings could not continue trading.<br /><span class="red"
+          >Administration.</span
+        >
+      </div>
+      <div class="admin-file">FINAL ENTRY / 26 FEB 1995<br /><span class="red">ACCOUNTING STORY ENDS HERE.</span></div>
+      <div class="arrow" style="left: 740px; top: 1340px; color: #e24d4d">
+        ↓
+      </div>
+      <div class="note" style="left: 580px; top: 1480px; color: #f4f1e8">
+        not a glitch.
+      </div>
+    </div>
+    <div class="plate paper" data-start="45" data-duration="9.3" data-layout-allow-occlusion>
+      <div class="frame"></div>
+      <div class="label">THE LESSON</div>
+      <div class="headline">Invisible risk compounds fastest.</div>
+      <div class="rule">
+        Separate the trader.<br />Reconcile the ledger.<br />Challenge the story.
+      </div>
+      <div class="evidence-strip">THE FIX IS BORING. THAT IS WHY IT WORKS.</div>
+      <div class="stick" style="left: 720px; top: 760px"></div>
+      <div class="note" style="left: 650px; top: 1020px">look closer.</div>
+      <div class="small">HISTORICAL CASE STUDY / NOT INVESTMENT ADVICE</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const enter = (selector, at) =>
+      tl.fromTo(
+        selector,
+        { opacity: 0, y: 28 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+        at,
+      );
+    tl.set(".plate:nth-child(1)", { opacity: 1, y: 0 }, 0);
+    tl.set(".plate:nth-child(1)", { opacity: 0 }, 8.35);
+    enter(".plate:nth-child(2)", 8);
+    tl.set(".plate:nth-child(2)", { opacity: 0 }, 18.35);
+    enter(".plate:nth-child(3)", 18);
+    tl.set(".plate:nth-child(3)", { opacity: 0 }, 28.35);
+    enter(".plate:nth-child(4)", 28);
+    tl.set(".plate:nth-child(4)", { opacity: 0 }, 37.35);
+    enter(".plate:nth-child(5)", 37);
+    tl.set(".plate:nth-child(5)", { opacity: 0 }, 45.35);
+    enter(".plate:nth-child(6)", 45);
+    tl.fromTo(
+      ".plate:nth-child(1) .paper-card",
+      { x: 120 },
+      { x: 0, duration: 0.7, ease: "power3.out" },
+      0.3,
+    );
+    tl.fromTo(
+      ".plate:nth-child(2) .paper-card",
+      { x: 120 },
+      { x: 0, duration: 0.7, ease: "power3.out" },
+      8.35,
+    );
+    tl.fromTo(
+      ".plate:nth-child(5) .paper-card",
+      { x: 120 },
+      { x: 0, duration: 0.7, ease: "power3.out" },
+      37.35,
+    );
+    tl.fromTo(
+      ".timeline",
+      { scaleX: 0, transformOrigin: "left center" },
+      { scaleX: 1, duration: 1.1 },
+      18.3,
+    );
+    tl.fromTo(
+      ".plate:nth-child(3) .dot",
+      { scale: 0 },
+      { scale: 1, duration: 0.3, stagger: 0.2, ease: "back.out(2)" },
+      18.6,
+    );
+    tl.fromTo(
+      ".chart-line",
+      { scaleX: 0 },
+      { scaleX: 1, duration: 1.2, ease: "power2.inOut" },
+      28.5,
+    );
+    tl.fromTo(
+      ".plate:nth-child(4) .arrow",
+      { opacity: 0, scale: 0.5 },
+      { opacity: 1, scale: 1, duration: 0.35, stagger: 0.4 },
+      29,
+    );
+    tl.fromTo(
+      ".plate:nth-child(1) .stamp",
+      { opacity: 0, scale: 1.35, rotation: 18 },
+      { opacity: 1, scale: 1, rotation: 8, duration: 0.45, ease: "back.out(1.8)", stagger: 0.5 },
+      0.9,
+    );
+    tl.fromTo(
+      ".plate:nth-child(5) .stamp",
+      { opacity: 0, scale: 1.35, rotation: 18 },
+      { opacity: 1, scale: 1, rotation: 8, duration: 0.45, ease: "back.out(1.8)" },
+      37.9,
+    );
+    tl.fromTo(
+      ".ledger-lines",
+      { opacity: 0, scaleX: 0, transformOrigin: "left center" },
+      { opacity: 0.7, scaleX: 1, duration: 0.8, ease: "power2.out" },
+      8.7,
+    );
+    tl.fromTo(
+      ".crossout",
+      { scaleX: 0, transformOrigin: "left center" },
+      { scaleX: 1, duration: 0.35, ease: "power2.inOut" },
+      30.2,
+    );
+    tl.fromTo(
+      ".plate:nth-child(1) .note",
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: 0.35, stagger: 0.25, ease: "power2.out" },
+      1.2,
+    );
+    [2, 3, 4, 5, 6].forEach((plate, index) => {
+      tl.fromTo(
+        `.plate:nth-child(${plate}) .note`,
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" },
+        [8.8, 18.8, 28.8, 37.8, 45.8][index],
+      );
+    });
+    tl.fromTo(
+      ".plate:nth-child(1) .evidence-strip",
+      { opacity: 0, x: -60 },
+      { opacity: 1, x: 0, duration: 0.45, ease: "power3.out", stagger: 0.35 },
+      2.2,
+    );
+    tl.fromTo(
+      ".plate:nth-child(6) .evidence-strip",
+      { opacity: 0, x: -60 },
+      { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" },
+      47.2,
+    );
+    tl.fromTo(
+      ".plate:nth-child(3) .contract",
+      { opacity: 0, y: 40, rotation: 0 },
+      { opacity: 1, y: 0, duration: 0.45, stagger: 0.22, ease: "back.out(1.5)" },
+      19.2,
+    );
+    tl.fromTo(
+      ".admin-file",
+      { opacity: 0, y: 55, rotation: -8 },
+      { opacity: 1, y: 0, rotation: -3, duration: 0.55, ease: "back.out(1.3)" },
+      38.3,
+    );
+    window.__timelines = window.__timelines || {};
+    window.__timelines["rough-case-visuals"] = tl;
+  </script>
+</template>

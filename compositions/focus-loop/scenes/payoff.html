@@ -1,1 +1,82 @@
-<template><style>#root{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#123326,#080b12 65%)}.ey{position:absolute;left:120px;top:390px;color:#34d399;font-size:30px;font-weight:800;letter-spacing:.1em}.title{position:absolute;left:120px;top:500px;width:768px;color:#f8fafc;font-size:88px;font-weight:900;line-height:1.04}.green{color:#34d399}.cta{position:absolute;left:120px;top:850px;padding:18px 30px;border:2px solid #315844;border-radius:18px;color:#f8fafc;font-size:36px;font-weight:800;background:#102117}</style><div id="root" data-composition-id="scene-payoff" data-width="1080" data-height="1920"><div class="ey clip" data-start="0" data-duration="4.3">CHANGE THE LOOP</div><h2 class="title clip" data-start="0" data-duration="4.3">Focus comes <span class="green">back.</span></h2><div class="cta clip" data-start="1" data-duration="3.3">Save this for deep work →</div></div><script>const tl=gsap.timeline({paused:true});tl.fromTo('.title',{scale:.94,opacity:0},{scale:1,opacity:1,duration:.4,ease:'power4.out'},.1);tl.fromTo('.ey',{y:10,opacity:0},{y:0,opacity:1,duration:.25},0);tl.fromTo('.cta',{y:15,opacity:0},{y:0,opacity:1,duration:.3},1);window.__timelines=window.__timelines||{};window.__timelines['scene-payoff']=tl;</script></template>
+<template
+  ><style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 38%, #123326, #080b12 65%);
+    }
+    .ey {
+      position: absolute;
+      left: 120px;
+      top: 390px;
+      color: #34d399;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+    }
+    .title {
+      position: absolute;
+      left: 120px;
+      top: 500px;
+      width: 768px;
+      color: #f8fafc;
+      font-size: 88px;
+      font-weight: 900;
+      line-height: 1.04;
+    }
+    .green {
+      color: #34d399;
+    }
+    .cta {
+      position: absolute;
+      left: 120px;
+      top: 850px;
+      padding: 18px 30px;
+      border: 2px solid #315844;
+      border-radius: 18px;
+      color: #f8fafc;
+      font-size: 36px;
+      font-weight: 800;
+      background: #102117;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="scene-payoff"
+    data-width="1080"
+    data-height="1920"
+  >
+    <div class="ey clip" data-start="0" data-duration="4.3">
+      CHANGE THE LOOP
+    </div>
+    <h2 class="title clip" data-start="0" data-duration="4.3">
+      Focus comes <span class="green">back.</span>
+    </h2>
+    <div class="cta clip" data-start="1" data-duration="3.3">
+      Save this for deep work →
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      ".title",
+      { scale: 0.94, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.4, ease: "power4.out" },
+      0.1,
+    );
+    tl.fromTo(
+      ".ey",
+      { y: 10, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.25 },
+      0,
+    );
+    tl.fromTo(
+      ".cta",
+      { y: 15, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.3 },
+      1,
+    );
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene-payoff"] = tl;
+  </script></template
+>

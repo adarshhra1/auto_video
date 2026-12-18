@@ -1,1 +1,104 @@
-<template><style>#root{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 45%,#172c39,#090d16 66%)}.clip{inset:auto}.head{position:absolute;left:120px;top:300px;width:768px;color:#f8fafc;font-size:56px;font-weight:800}.track{position:absolute;left:150px;top:700px;width:700px;height:14px;background:#243045;border-radius:10px;box-shadow:0 0 30px #172c39}.dot{position:absolute;top:655px;width:100px;height:100px;border-radius:50%;background:#34d399;box-shadow:0 0 35px #34d399}.label{position:absolute;left:120px;top:850px;color:#aab6c8;font-size:38px}.hit{color:#34d399;font-weight:900}.ring{position:absolute;left:335px;top:590px;width:260px;height:260px;border:2px solid #38bdf8;border-radius:50%;opacity:.35}</style><div id="root" data-composition-id="scene-reward" data-width="1080" data-height="1920"><h2 class="head clip" data-start="0" data-duration="4.8">The reward stays <span class="hit">unpredictable.</span></h2><div class="ring clip" data-start="0" data-duration="4.8"></div><div class="track clip" data-start="0" data-duration="4.8"></div><div class="dot clip" data-start=".5" data-duration="3.8" style="left:170px"></div><div class="label clip" data-start="1.4" data-duration="3.1">Maybe this swipe pays off…<br/><span class="hit">Maybe the next one.</span></div></div><script>const tl=gsap.timeline({paused:true});tl.fromTo('.dot',{x:0,opacity:0},{x:520,opacity:1,duration:2.4,ease:'power1.inOut'},.4);tl.to('.dot',{x:120,duration:.7,ease:'power2.inOut'},3.05);tl.to('.ring',{rotation:90,duration:4.5,ease:'none'},0);tl.fromTo('.label',{opacity:0,y:15},{opacity:1,y:0,duration:.3},1.35);window.__timelines=window.__timelines||{};window.__timelines['scene-reward']=tl;</script></template>
+<template
+  ><style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #172c39, #090d16 66%);
+    }
+    .clip {
+      inset: auto;
+    }
+    .head {
+      position: absolute;
+      left: 120px;
+      top: 300px;
+      width: 768px;
+      color: #f8fafc;
+      font-size: 56px;
+      font-weight: 800;
+    }
+    .track {
+      position: absolute;
+      left: 150px;
+      top: 700px;
+      width: 700px;
+      height: 14px;
+      background: #243045;
+      border-radius: 10px;
+      box-shadow: 0 0 30px #172c39;
+    }
+    .dot {
+      position: absolute;
+      top: 655px;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 35px #34d399;
+    }
+    .label {
+      position: absolute;
+      left: 120px;
+      top: 850px;
+      color: #aab6c8;
+      font-size: 38px;
+    }
+    .hit {
+      color: #34d399;
+      font-weight: 900;
+    }
+    .ring {
+      position: absolute;
+      left: 335px;
+      top: 590px;
+      width: 260px;
+      height: 260px;
+      border: 2px solid #38bdf8;
+      border-radius: 50%;
+      opacity: 0.35;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="scene-reward"
+    data-width="1080"
+    data-height="1920"
+  >
+    <h2 class="head clip" data-start="0" data-duration="4.8">
+      The reward stays <span class="hit">unpredictable.</span>
+    </h2>
+    <div class="ring clip" data-start="0" data-duration="4.8"></div>
+    <div class="track clip" data-start="0" data-duration="4.8"></div>
+    <div
+      class="dot clip"
+      data-start=".5"
+      data-duration="3.8"
+      style="left: 170px"
+    ></div>
+    <div class="label clip" data-start="1.4" data-duration="3.1">
+      Maybe this swipe pays off…<br /><span class="hit"
+        >Maybe the next one.</span
+      >
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      ".dot",
+      { x: 0, opacity: 0 },
+      { x: 520, opacity: 1, duration: 2.4, ease: "power1.inOut" },
+      0.4,
+    );
+    tl.to(".dot", { x: 120, duration: 0.7, ease: "power2.inOut" }, 3.05);
+    tl.to(".ring", { rotation: 90, duration: 4.5, ease: "none" }, 0);
+    tl.fromTo(
+      ".label",
+      { opacity: 0, y: 15 },
+      { opacity: 1, y: 0, duration: 0.3 },
+      1.35,
+    );
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene-reward"] = tl;
+  </script></template
+>

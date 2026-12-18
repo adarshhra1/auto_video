@@ -1,1 +1,120 @@
-<template><style>#root{position:absolute;inset:0;background:#0a111c}.clip{inset:auto}.head{position:absolute;left:120px;top:270px;width:760px;color:#f8fafc;font-size:58px;font-weight:900}.calendar{position:absolute;left:160px;top:570px;width:300px;height:300px;border-radius:30px;background:#f8fafc;color:#0a111c;text-align:center;font-size:100px;font-weight:900;padding-top:72px;box-shadow:18px 18px 0 #263b55}.cal-label{position:absolute;left:184px;top:610px;color:#ff4d4f;font-size:24px;font-weight:900}.path{position:absolute;left:520px;top:600px;width:310px;height:260px;border-left:8px dashed #34d399;border-bottom:8px dashed #34d399;border-radius:0 0 0 30px}.coin{position:absolute;width:90px;height:90px;border-radius:50%;background:#fbbf24;color:#76530c;text-align:center;line-height:90px;font-weight:900;font-size:30px}.c1{left:650px;top:560px}.c2{left:760px;top:790px}</style><div id="root" data-composition-id="payday" data-width="1080" data-height="1920"><h2 class="head clip" data-start="0" data-duration="7">Set the transfers for <span style="color:#fbbf24">payday</span>, not for motivation.</h2><div class="calendar clip" data-start=".5" data-duration="6.5">15</div><div class="cal-label clip" data-start=".5" data-duration="6.5">PAYDAY</div><div class="path clip" data-start="1" data-duration="6"></div><div class="coin c1 clip" data-start="1.5" data-duration="5">₹</div><div class="coin c2 clip" data-start="2.4" data-duration="4.1">₹</div></div><script>const tl=gsap.timeline({paused:true});tl.fromTo('.head',{opacity:0,y:18},{opacity:1,y:0,duration:.35},0);tl.fromTo('.calendar',{scale:.8,opacity:0},{scale:1,opacity:1,duration:.4,ease:'back.out(1.5)'},.4);tl.fromTo('.path',{opacity:0},{opacity:1,duration:.4},.9);tl.fromTo('.c1',{x:-80,y:-40,opacity:0},{x:0,y:0,opacity:1,duration:.6,ease:'power2.out'},1.4);tl.fromTo('.c2',{x:-80,y:-40,opacity:0},{x:0,y:0,opacity:1,duration:.6,ease:'power2.out'},2.3);window.__timelines=window.__timelines||{};window.__timelines['payday']=tl;</script></template>
+<template
+  ><style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0a111c;
+    }
+    .clip {
+      inset: auto;
+    }
+    .head {
+      position: absolute;
+      left: 120px;
+      top: 270px;
+      width: 760px;
+      color: #f8fafc;
+      font-size: 58px;
+      font-weight: 900;
+    }
+    .calendar {
+      position: absolute;
+      left: 160px;
+      top: 570px;
+      width: 300px;
+      height: 300px;
+      border-radius: 30px;
+      background: #f8fafc;
+      color: #0a111c;
+      text-align: center;
+      font-size: 100px;
+      font-weight: 900;
+      padding-top: 72px;
+      box-shadow: 18px 18px 0 #263b55;
+    }
+    .cal-label {
+      position: absolute;
+      left: 184px;
+      top: 610px;
+      color: #ff4d4f;
+      font-size: 24px;
+      font-weight: 900;
+    }
+    .path {
+      position: absolute;
+      left: 520px;
+      top: 600px;
+      width: 310px;
+      height: 260px;
+      border-left: 8px dashed #34d399;
+      border-bottom: 8px dashed #34d399;
+      border-radius: 0 0 0 30px;
+    }
+    .coin {
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: #fbbf24;
+      color: #76530c;
+      text-align: center;
+      line-height: 90px;
+      font-weight: 900;
+      font-size: 30px;
+    }
+    .c1 {
+      left: 650px;
+      top: 560px;
+    }
+    .c2 {
+      left: 760px;
+      top: 790px;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="payday"
+    data-width="1080"
+    data-height="1920"
+  >
+    <h2 class="head clip" data-start="0" data-duration="7">
+      Set the transfers for <span style="color: #fbbf24">payday</span>, not for
+      motivation.
+    </h2>
+    <div class="calendar clip" data-start=".5" data-duration="6.5">15</div>
+    <div class="cal-label clip" data-start=".5" data-duration="6.5">PAYDAY</div>
+    <div class="path clip" data-start="1" data-duration="6"></div>
+    <div class="coin c1 clip" data-start="1.5" data-duration="5">₹</div>
+    <div class="coin c2 clip" data-start="2.4" data-duration="4.1">₹</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      ".head",
+      { opacity: 0, y: 18 },
+      { opacity: 1, y: 0, duration: 0.35 },
+      0,
+    );
+    tl.fromTo(
+      ".calendar",
+      { scale: 0.8, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.5)" },
+      0.4,
+    );
+    tl.fromTo(".path", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.9);
+    tl.fromTo(
+      ".c1",
+      { x: -80, y: -40, opacity: 0 },
+      { x: 0, y: 0, opacity: 1, duration: 0.6, ease: "power2.out" },
+      1.4,
+    );
+    tl.fromTo(
+      ".c2",
+      { x: -80, y: -40, opacity: 0 },
+      { x: 0, y: 0, opacity: 1, duration: 0.6, ease: "power2.out" },
+      2.3,
+    );
+    window.__timelines = window.__timelines || {};
+    window.__timelines["payday"] = tl;
+  </script></template
+>

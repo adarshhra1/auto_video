@@ -1,19 +1,571 @@
-<template><style>
-#root{position:absolute;inset:0;background:radial-gradient(circle at 50% 28%,#244a35,#07110e 72%);overflow:hidden;color:#f7f4ea}
-.grain{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 8px);opacity:.35}
-.ey{position:absolute;left:120px;top:285px;color:#f4b942;font-size:27px;font-weight:900;letter-spacing:.14em}.title{position:absolute;left:120px;top:390px;width:790px;font-size:78px;line-height:1.02;font-weight:900}.red{color:#ff5a5f}.muted{color:#a9b6ad}
-.file{position:absolute;left:150px;top:900px;width:780px;height:390px;background:#e8e2d2;color:#17231c;padding:38px;font-family:monospace;font-size:29px;box-shadow:18px 18px 0 #17251d;transform:rotate(-3deg)}.file b{font-family:Arial;font-size:36px}.stamp{position:absolute;left:620px;top:1240px;color:#ff5a5f;border:5px solid #ff5a5f;padding:11px;font-weight:900;transform:rotate(-10deg)}
-.section{position:absolute;left:120px;top:285px;color:#35d39a;font-size:27px;letter-spacing:.14em;font-weight:900}.headline{position:absolute;left:120px;top:380px;width:800px;font-size:65px;line-height:1.05;font-weight:900}.ledger{position:absolute;left:120px;top:820px;width:800px;background:#e8e2d2;color:#17231c;padding:35px;font-family:monospace;font-size:28px;line-height:1.6;box-shadow:15px 15px 0 #263b2d}.ledger .loss{color:#ff5a5f}.underline{height:4px;background:#ff5a5f;width:0}
-.rail{position:absolute;left:160px;top:1030px;width:760px;height:8px;background:#385342}.dot{position:absolute;top:1004px;width:55px;height:55px;border-radius:50%;background:#f4b942;box-shadow:0 0 0 10px #163322}.d1{left:160px}.d2{left:480px}.d3{left:865px}.lab{position:absolute;top:1120px;font-size:29px;font-weight:800}.l1{left:120px}.l2{left:415px}.l3{left:760px}.contracts{position:absolute;left:120px;top:1310px;font-size:32px;color:#a9b6ad}
-.chart{position:absolute;left:150px;top:950px;width:760px;height:350px;border-left:5px solid #e8e2d2;border-bottom:5px solid #e8e2d2}.chartline{position:absolute;left:30px;top:270px;width:680px;height:7px;background:#ff5a5f;transform:rotate(-25deg);transform-origin:left}.arrow{position:absolute;left:720px;top:900px;color:#ff5a5f;font-size:120px;transform:rotate(-30deg)}
-.amount{position:absolute;left:120px;top:440px;font-size:160px;font-weight:900}.unit{position:absolute;left:135px;top:650px;color:#f4b942;font-size:42px;font-weight:900}.fallout{position:absolute;left:120px;top:860px;width:780px;font-size:38px;color:#a9b6ad}.bar{position:absolute;left:120px;top:1280px;height:20px;background:#ff5a5f;width:0}
-.lesson{position:absolute;left:120px;top:410px;width:800px;font-size:70px;line-height:1.04;font-weight:900}.rules{position:absolute;left:120px;top:1040px;border-left:9px solid #f4b942;padding:20px 28px;font-size:38px;width:770px}.source{position:absolute;left:120px;top:1510px;color:#a9b6ad;font-size:24px}
-.case,.turning,.end{inset:0;background:#f7f5ed;color:#202020;padding-top:1px}.case .ey,.turning .section,.end .section{color:#202020;text-decoration:underline;text-decoration-style:wavy;text-decoration-thickness:2px}.case .title,.turning .headline,.end .lesson{font-family:"Comic Sans MS","Marker Felt",cursive;font-weight:600}.case .file{border:3px solid #202020;box-shadow:8px 8px 0 #202020}.turning .chart{border-color:#202020}.turning .chartline{background:#202020}.turning .arrow{color:#202020}.end .rules{border-color:#202020}.end .source{color:#555}.evidence,.timeline,.fall{inset:0;background:#242424}.evidence .headline,.timeline .headline{font-family:"Comic Sans MS","Marker Felt",cursive;font-weight:600}.evidence .ledger{border:3px solid #202020;box-shadow:8px 8px 0 #111}.timeline .rail{background:#777}.timeline .dot{box-shadow:0 0 0 6px #242424}.fall .amount{font-family:"Comic Sans MS","Marker Felt",cursive;font-weight:600}.fall .bar{background:#ff5a5f}
-</style><div id="root" data-composition-id="continuous-visuals" data-width="1080" data-height="1920" data-duration="54.3"><div class="grain" data-layout-ignore="true" data-start="0" data-duration="54.3"></div>
-<div class="case clip" data-start="0" data-duration="9"><div class="ey">FINANCE CASE FILE / 1995</div><div class="title">The hidden account that broke a <span class="red">bank.</span></div><div class="file"><b>BARINGS BANK</b><br><br>INTERNAL LEDGER<br>ACCOUNT: 88888<br>STATUS: UNRECONCILED</div><div class="stamp">RISK HIDDEN</div></div>
-<div class="evidence clip" data-start="8" data-duration="11"><div class="section">EVIDENCE / SOURCE TRAIL</div><div class="headline">The losses had a place to hide.</div><div class="ledger">BARINGS / SINGAPORE<br>ACCOUNT 88888<br>1994 LOSS <span class="loss">£208m</span><br>STATUS ERROR<div class="underline"></div><small>BOE INQUIRY / 1995</small></div></div>
-<div class="timeline clip" data-start="18" data-duration="11"><div class="section">TIMELINE / POSITION BUILDS</div><div class="headline">A small hole became a huge position.</div><div class="rail"></div><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><div class="lab l1">1992<br>Singapore</div><div class="lab l2">1994<br>£208m</div><div class="lab l3">1995<br>£827m</div><div class="contracts">Nikkei • JGB • Euroyen contracts stack on the same hidden risk.</div></div>
-<div class="turning clip" data-start="28" data-duration="10"><div class="section">TURNING POINT / MARKET MOVE</div><div class="headline">When the market moved, the fiction ended.</div><div class="chart"><div class="chartline"></div></div><div class="arrow">↘</div></div>
-<div class="fall clip" data-start="37" data-duration="9"><div class="section">FALLOUT / 26 FEBRUARY 1995</div><div class="amount">£827m</div><div class="unit">CUMULATIVE LOSS</div><div class="fallout">Barings could not continue trading and went into administration.</div><div class="bar"></div></div>
-<div class="end clip" data-start="45" data-duration="9.3"><div class="section">THE LESSON</div><div class="lesson">Risk compounds fastest when nobody can see it.</div><div class="rules">Separate the trader.<br>Reconcile the ledger.<br>Challenge the story.</div><div class="source">Historical case study • not investment advice</div></div></div>
-<script>const tl=gsap.timeline({paused:true});const show=(s,t)=>tl.fromTo(s,{opacity:0,y:24},{opacity:1,y:0,duration:.45,ease:'power3.out'},t);tl.set('.case',{opacity:1,y:0},0);tl.fromTo('.file',{x:220,opacity:0},{x:0,opacity:1,duration:.7,ease:'power3.out'},.3);tl.fromTo('.stamp',{scale:1.8,opacity:0},{scale:1,opacity:1,duration:.35,ease:'back.out(2)'},1.2);show('.evidence',8);tl.fromTo('.ledger',{x:180,opacity:0},{x:0,opacity:1,duration:.6},8.3);tl.to('.underline',{width:'700px',duration:1},8.8);show('.timeline',18);tl.fromTo('.rail',{scaleX:0,transformOrigin:'left center'},{scaleX:1,duration:1},18.2);tl.fromTo('.dot',{scale:0},{scale:1,stagger:.25,duration:.35,ease:'back.out(2)'},18.5);show('.turning',28);tl.fromTo('.chart',{opacity:0,scale:.8},{opacity:1,scale:1,duration:.6},28.3);tl.fromTo('.arrow',{x:-45,opacity:0},{x:0,opacity:1,duration:.45},29);show('.fall',37);tl.fromTo('.amount',{scale:.7,opacity:0},{scale:1,opacity:1,duration:.6,ease:'power3.out'},37.3);tl.to('.bar',{width:'760px',duration:1},38);show('.end',45);tl.fromTo('.rules',{x:-30,opacity:0},{x:0,opacity:1,duration:.5},45.4);window.__timelines=window.__timelines||{};window.__timelines['continuous-visuals']=tl;</script></template>
+<template
+  ><style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 28%, #244a35, #07110e 72%);
+      overflow: hidden;
+      color: #f7f4ea;
+    }
+    .grain {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.025) 0 1px,
+        transparent 1px 8px
+      );
+      opacity: 0.35;
+    }
+    .ey {
+      position: absolute;
+      left: 120px;
+      top: 285px;
+      color: #f4b942;
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+    }
+    .title {
+      position: absolute;
+      left: 120px;
+      top: 390px;
+      width: 790px;
+      font-size: 78px;
+      line-height: 1.02;
+      font-weight: 900;
+    }
+    .red {
+      color: #ff5a5f;
+    }
+    .muted {
+      color: #a9b6ad;
+    }
+    .file {
+      position: absolute;
+      left: 150px;
+      top: 900px;
+      width: 780px;
+      height: 390px;
+      background: #e8e2d2;
+      color: #17231c;
+      padding: 38px;
+      font-family: monospace;
+      font-size: 29px;
+      box-shadow: 18px 18px 0 #17251d;
+      transform: rotate(-3deg);
+    }
+    .file b {
+      font-family: Arial;
+      font-size: 36px;
+    }
+    .stamp {
+      position: absolute;
+      left: 620px;
+      top: 1240px;
+      color: #ff5a5f;
+      border: 5px solid #ff5a5f;
+      padding: 11px;
+      font-weight: 900;
+      transform: rotate(-10deg);
+    }
+    .section {
+      position: absolute;
+      left: 120px;
+      top: 285px;
+      color: #35d39a;
+      font-size: 27px;
+      letter-spacing: 0.14em;
+      font-weight: 900;
+    }
+    .headline {
+      position: absolute;
+      left: 120px;
+      top: 380px;
+      width: 800px;
+      font-size: 65px;
+      line-height: 1.05;
+      font-weight: 900;
+    }
+    .ledger {
+      position: absolute;
+      left: 120px;
+      top: 820px;
+      width: 800px;
+      background: #e8e2d2;
+      color: #17231c;
+      padding: 35px;
+      font-family: monospace;
+      font-size: 28px;
+      line-height: 1.6;
+      box-shadow: 15px 15px 0 #263b2d;
+    }
+    .ledger .loss {
+      color: #ff5a5f;
+    }
+    .underline {
+      height: 4px;
+      background: #ff5a5f;
+      width: 0;
+    }
+    .rail {
+      position: absolute;
+      left: 160px;
+      top: 1030px;
+      width: 760px;
+      height: 8px;
+      background: #385342;
+    }
+    .dot {
+      position: absolute;
+      top: 1004px;
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      background: #f4b942;
+      box-shadow: 0 0 0 10px #163322;
+    }
+    .d1 {
+      left: 160px;
+    }
+    .d2 {
+      left: 480px;
+    }
+    .d3 {
+      left: 865px;
+    }
+    .lab {
+      position: absolute;
+      top: 1120px;
+      font-size: 29px;
+      font-weight: 800;
+    }
+    .l1 {
+      left: 120px;
+    }
+    .l2 {
+      left: 415px;
+    }
+    .l3 {
+      left: 760px;
+    }
+    .contracts {
+      position: absolute;
+      left: 120px;
+      top: 1310px;
+      font-size: 32px;
+      color: #a9b6ad;
+    }
+    .chart {
+      position: absolute;
+      left: 150px;
+      top: 950px;
+      width: 760px;
+      height: 350px;
+      border-left: 5px solid #e8e2d2;
+      border-bottom: 5px solid #e8e2d2;
+    }
+    .chartline {
+      position: absolute;
+      left: 30px;
+      top: 270px;
+      width: 680px;
+      height: 7px;
+      background: #ff5a5f;
+      transform: rotate(-25deg);
+      transform-origin: left;
+    }
+    .arrow {
+      position: absolute;
+      left: 720px;
+      top: 900px;
+      color: #ff5a5f;
+      font-size: 120px;
+      transform: rotate(-30deg);
+    }
+    .amount {
+      position: absolute;
+      left: 120px;
+      top: 440px;
+      font-size: 160px;
+      font-weight: 900;
+    }
+    .unit {
+      position: absolute;
+      left: 135px;
+      top: 650px;
+      color: #f4b942;
+      font-size: 42px;
+      font-weight: 900;
+    }
+    .fallout {
+      position: absolute;
+      left: 120px;
+      top: 860px;
+      width: 780px;
+      font-size: 38px;
+      color: #a9b6ad;
+    }
+    .bar {
+      position: absolute;
+      left: 120px;
+      top: 1280px;
+      height: 20px;
+      background: #ff5a5f;
+      width: 0;
+    }
+    .lesson {
+      position: absolute;
+      left: 120px;
+      top: 410px;
+      width: 800px;
+      font-size: 70px;
+      line-height: 1.04;
+      font-weight: 900;
+    }
+    .rules {
+      position: absolute;
+      left: 120px;
+      top: 1040px;
+      border-left: 9px solid #f4b942;
+      padding: 20px 28px;
+      font-size: 38px;
+      width: 770px;
+    }
+    .source {
+      position: absolute;
+      left: 120px;
+      top: 1510px;
+      color: #a9b6ad;
+      font-size: 24px;
+    }
+    .case,
+    .turning,
+    .end {
+      inset: 0;
+      background-color: #f7f5ed;
+      background-image:
+        linear-gradient(rgba(30, 30, 30, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30, 30, 30, 0.06) 1px, transparent 1px);
+      background-size: 46px 46px;
+      color: #202020;
+      padding-top: 1px;
+    }
+    .case:before,
+    .turning:before,
+    .end:before {
+      content: "";
+      position: absolute;
+      inset: 80px 70px;
+      border: 4px solid #202020;
+      transform: rotate(-0.8deg);
+      box-shadow: 9px 9px 0 rgba(20, 20, 20, 0.18);
+      pointer-events: none;
+    }
+    .case:after,
+    .turning:after,
+    .end:after {
+      content: "// RESEARCH NOTE";
+      position: absolute;
+      right: 100px;
+      top: 1550px;
+      font: 24px monospace;
+      color: #555;
+      transform: rotate(4deg);
+    }
+    .case .ey,
+    .turning .section,
+    .end .section {
+      color: #202020;
+      text-decoration: underline;
+      text-decoration-style: wavy;
+      text-decoration-thickness: 2px;
+    }
+    .case .title,
+    .turning .headline,
+    .end .lesson {
+      font-family: "Comic Sans MS", "Marker Felt", cursive;
+      font-weight: 600;
+    }
+    .case .file {
+      border: 3px solid #202020;
+      box-shadow: 8px 8px 0 #202020;
+      transform: rotate(-3deg);
+    }
+    .turning .chart {
+      border-color: #202020;
+      border-style: dashed;
+      transform: rotate(1deg);
+    }
+    .turning .chartline {
+      background: #202020;
+    }
+    .turning .arrow {
+      color: #202020;
+    }
+    .end .rules {
+      border-color: #202020;
+      transform: rotate(-1deg);
+    }
+    .end .source {
+      color: #555;
+    }
+    .evidence,
+    .timeline,
+    .fall {
+      inset: 0;
+      background-color: #242424;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 46px 46px;
+      border: 28px solid #171717;
+      box-shadow: inset 0 0 0 5px #555;
+    }
+    .evidence:before,
+    .timeline:before,
+    .fall:before {
+      content: "●  ●  ●";
+      position: absolute;
+      left: 55px;
+      top: 35px;
+      color: #f4b942;
+      font: 24px monospace;
+      letter-spacing: 8px;
+    }
+    .evidence:after,
+    .timeline:after,
+    .fall:after {
+      content: "FIELD RECORDING / 1995";
+      position: absolute;
+      right: 65px;
+      top: 38px;
+      color: #aaa;
+      font: 20px monospace;
+    }
+    .evidence .headline,
+    .timeline .headline {
+      font-family: "Comic Sans MS", "Marker Felt", cursive;
+      font-weight: 600;
+    }
+    .evidence .ledger {
+      border: 3px solid #202020;
+      box-shadow: 8px 8px 0 #111;
+      transform: rotate(-2deg);
+    }
+    .timeline .rail {
+      background: #777;
+      transform: rotate(-1deg);
+    }
+    .timeline .dot {
+      box-shadow: 0 0 0 6px #242424;
+    }
+    .timeline .contracts {
+      font-family: "Comic Sans MS", "Marker Felt", cursive;
+      transform: rotate(-2deg);
+    }
+    .fall .amount {
+      font-family: "Comic Sans MS", "Marker Felt", cursive;
+      font-weight: 600;
+    }
+    .fall .bar {
+      background: #ff5a5f;
+      transform: rotate(-2deg);
+    }
+    .scribble {
+      position: absolute;
+      left: 650px;
+      top: 1040px;
+      width: 260px;
+      opacity: 0.95;
+      mix-blend-mode: screen;
+      transform: rotate(-8deg);
+    }
+    .paint {
+      position: absolute;
+      object-fit: contain;
+      filter: contrast(1.12);
+      mix-blend-mode: multiply;
+    }
+    .paint-barings {
+      left: 90px;
+      top: 570px;
+      width: 760px;
+      transform: rotate(-4deg);
+    }
+    .paint-loss {
+      left: 80px;
+      top: 470px;
+      width: 760px;
+      transform: rotate(-3deg);
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="continuous-visuals"
+    data-width="1080"
+    data-height="1920"
+    data-duration="54.3"
+  >
+    <div
+      class="grain"
+      data-layout-ignore="true"
+      data-start="0"
+      data-duration="54.3"
+    ></div>
+    <div class="case clip" data-start="0" data-duration="9">
+      <div class="ey">FINANCE CASE FILE / 1995</div>
+      <div class="title">
+        The hidden account that broke a <span class="red">bank.</span>
+      </div>
+      <img
+        class="paint paint-barings"
+        src="assets/barings.png"
+        alt="hand-drawn Barings label"
+        data-start="0"
+        data-duration="9"
+      />
+      <div class="file">
+        <b>BARINGS BANK</b><br /><br />INTERNAL LEDGER<br />ACCOUNT: 88888<br />STATUS:
+        UNRECONCILED
+      </div>
+      <div class="stamp">RISK HIDDEN</div>
+    </div>
+    <div class="evidence clip" data-start="8" data-duration="11">
+      <div class="section">EVIDENCE / SOURCE TRAIL</div>
+      <div class="headline">The losses had a place to hide.</div>
+      <div class="ledger">
+        BARINGS / SINGAPORE<br />ACCOUNT 88888<br />1994 LOSS
+        <span class="loss">£208m</span><br />STATUS ERROR
+        <div class="underline"></div>
+        <small>BOE INQUIRY / 1995</small>
+      </div>
+      <img
+        class="scribble"
+        src="assets/handwritten-88888.png"
+        alt="handwritten annotation"
+        data-start="8"
+        data-duration="11"
+      />
+    </div>
+    <div class="timeline clip" data-start="18" data-duration="11">
+      <div class="section">TIMELINE / POSITION BUILDS</div>
+      <div class="headline">A small hole became a huge position.</div>
+      <div class="rail"></div>
+      <div class="dot d1"></div>
+      <div class="dot d2"></div>
+      <div class="dot d3"></div>
+      <div class="lab l1">1992<br />Singapore</div>
+      <div class="lab l2">1994<br />£208m</div>
+      <div class="lab l3">1995<br />£827m</div>
+      <div class="contracts">
+        Nikkei • JGB • Euroyen contracts stack on the same hidden risk.
+      </div>
+    </div>
+    <div class="turning clip" data-start="28" data-duration="10">
+      <div class="section">TURNING POINT / MARKET MOVE</div>
+      <div class="headline">When the market moved, the fiction ended.</div>
+      <div class="chart"><div class="chartline"></div></div>
+      <div class="arrow">↘</div>
+    </div>
+    <div class="fall clip" data-start="37" data-duration="9">
+      <div class="section">FALLOUT / 26 FEBRUARY 1995</div>
+      <img
+        class="paint paint-loss"
+        src="assets/loss.png"
+        alt="hand-drawn loss amount"
+        data-start="37"
+        data-duration="9"
+      />
+      <div class="amount">£827m</div>
+      <div class="unit">CUMULATIVE LOSS</div>
+      <div class="fallout">
+        Barings could not continue trading and went into administration.
+      </div>
+      <div class="bar"></div>
+    </div>
+    <div class="end clip" data-start="45" data-duration="9.3">
+      <div class="section">THE LESSON</div>
+      <div class="lesson">Risk compounds fastest when nobody can see it.</div>
+      <div class="rules">
+        Separate the trader.<br />Reconcile the ledger.<br />Challenge the
+        story.
+      </div>
+      <div class="source">Historical case study • not investment advice</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const show = (s, t) =>
+      tl.fromTo(
+        s,
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+        t,
+      );
+    tl.set(".case", { opacity: 1, y: 0 }, 0);
+    tl.fromTo(
+      ".file",
+      { x: 220, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.7, ease: "power3.out" },
+      0.3,
+    );
+    tl.fromTo(
+      ".stamp",
+      { scale: 1.8, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2)" },
+      1.2,
+    );
+    show(".evidence", 8);
+    tl.fromTo(
+      ".ledger",
+      { x: 180, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.6 },
+      8.3,
+    );
+    tl.to(".underline", { width: "700px", duration: 1 }, 8.8);
+    show(".timeline", 18);
+    tl.fromTo(
+      ".rail",
+      { scaleX: 0, transformOrigin: "left center" },
+      { scaleX: 1, duration: 1 },
+      18.2,
+    );
+    tl.fromTo(
+      ".dot",
+      { scale: 0 },
+      { scale: 1, stagger: 0.25, duration: 0.35, ease: "back.out(2)" },
+      18.5,
+    );
+    show(".turning", 28);
+    tl.fromTo(
+      ".chart",
+      { opacity: 0, scale: 0.8 },
+      { opacity: 1, scale: 1, duration: 0.6 },
+      28.3,
+    );
+    tl.fromTo(
+      ".arrow",
+      { x: -45, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.45 },
+      29,
+    );
+    show(".fall", 37);
+    tl.fromTo(
+      ".amount",
+      { scale: 0.7, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.6, ease: "power3.out" },
+      37.3,
+    );
+    tl.to(".bar", { width: "760px", duration: 1 }, 38);
+    show(".end", 45);
+    tl.fromTo(
+      ".rules",
+      { x: -30, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.5 },
+      45.4,
+    );
+    window.__timelines = window.__timelines || {};
+    window.__timelines["continuous-visuals"] = tl;
+  </script></template
+>

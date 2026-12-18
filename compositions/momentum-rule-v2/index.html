@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #141618;
+        --paper: #f4f1e8;
+        --ink: #171717;
+        --gold: #f4b942;
+        --red: #d93b3b;
+        --green: #1f8a5b;
+        --blue: #58a6ff;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body,
+      #root {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bg);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      }
+
+      #root {
+        position: relative;
+      }
+
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="momentum-rule-v2"
+      data-start="0"
+      data-duration="17.5"
+      data-width="1080"
+      data-height="1920"
+      data-fps="30"
+    >
+      <div
+        id="momentum-board-host"
+        class="clip"
+        data-composition-id="momentum-board"
+        data-composition-src="scenes/momentum_board.html"
+        data-start="0"
+        data-duration="17.5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <div
+        id="captions-overlay"
+        class="clip"
+        style="z-index: 20"
+        data-composition-id="captions"
+        data-composition-src="scenes/captions.html"
+        data-start="0"
+        data-duration="17.5"
+        data-track-index="1"
+        data-track-kind="captions"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <audio
+        id="vo"
+        src="assets/voiceover.mp3"
+        data-start="0"
+        data-duration="16.152"
+        data-volume="1"
+        data-track-index="2"
+      ></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["momentum-rule-v2"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "genre": "finance",
+  "purpose": "Raw, hand-drawn finance documentary style references supplied by the user.",
+  "do_not_copy_content": true,
+  "references": [
+    {"file": "examples/rough-monitor.jpg", "use_for": ["rough monitor framing", "imperfect chart panels", "source-screen composition"]},
+    {"file": "examples/rough-chart.jpg", "use_for": ["messy chart treatment", "handwritten annotations", "visible price labels"]},
+    {"file": "examples/whiteboard-character.jpg", "use_for": ["white space", "simple drawn character", "short conversational text"]},
+    {"file": "examples/dark-explainer.jpg", "use_for": ["charcoal explainer plate", "centered definition", "small desk silhouette"]},
+    {"file": "examples/rough-map.jpg", "use_for": ["rough arrows", "hand-drawn concept map", "asymmetrical annotation"]}
+  ],
+  "required_adaptation": "Use real or licensed source imagery for the topic when available; otherwise create an original rough reconstruction with visible linework and annotations. Never present a reconstruction as a real source."
+}

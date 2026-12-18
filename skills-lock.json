@@ -1,0 +1,47 @@
+{
+  "skills": {
+    "p5-paint-animation": {
+      "commit": "ba7a0bb6d3567d124c51f6074625043bfe0b32eb",
+      "computedHash": "8c87b039621913853f1677cbfb0356679774a99552b8437fe0788cb71778cb9e",
+      "skillPath": "skills/p5-paint-animation/SKILL.md",
+      "source": "heygen-com/hyperframes-community-skills",
+      "sourceType": "github"
+    },
+    "reverse-any-video": {
+      "commit": "d7a34dcb74ee5625ac976ea6ca76dabce8307357",
+      "computedHash": "7caabe833b4754547172f08c37654a237212b8fa91852f68c722c8c9aee4914b",
+      "skillPath": "skills/reverse-any-video/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "style-sampling": {
+      "commit": "d7a34dcb74ee5625ac976ea6ca76dabce8307357",
+      "computedHash": "363a54cf4d4dc30dc50864405f97267b9d3460fcdf34638149b244d3157f928c",
+      "skillPath": "skills/style-sampling/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "video-illustrator": {
+      "commit": "f02ecf4d0627df01432cb25cb9ef1807061a8342",
+      "computedHash": "1221983dfc1a1edafb1cc5c04ab8f730be96baa052dd95af8ac647080d6fc30e",
+      "skillPath": "SKILL.md",
+      "source": "axtonliu/video-illustrator",
+      "sourceType": "github"
+    },
+    "video-polish-qa": {
+      "commit": "6a17e1a82cfdc75e17bf1326bf3523b778790277",
+      "computedHash": "8187a9d42d00b990ec3a9db8af493307ac6b268c70ccc36ffcb4c478b3338c74",
+      "skillPath": "SKILL.md",
+      "source": "rocksstarcode/hyperframes-video-polish",
+      "sourceType": "github"
+    },
+    "vox-explainer": {
+      "commit": "ba7a0bb6d3567d124c51f6074625043bfe0b32eb",
+      "computedHash": "17ad8c663721dbe69347d6413a4d4a2f4e951ae6991f7e529ecbd73e76b9010a",
+      "skillPath": "skills/vox-explainer/SKILL.md",
+      "source": "heygen-com/hyperframes-community-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

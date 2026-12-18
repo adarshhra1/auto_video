@@ -1,1 +1,92 @@
-<template><style>#root{position:absolute;inset:0;background:#0b1712}.k{position:absolute;left:120px;top:280px;color:#f4b942;font-size:26px;letter-spacing:.15em;font-weight:900}.h{position:absolute;left:120px;top:360px;color:#f7f4ea;font-size:64px;line-height:1.04;font-weight:900;width:780px}.ledger{position:absolute;left:120px;top:720px;width:800px;background:#e8e2d2;color:#17231c;padding:34px 38px;font-family:monospace;font-size:27px;line-height:1.65;box-shadow:14px 14px 0 #263b2d}.line{height:3px;background:#ff5a5f;width:0}.note{position:absolute;left:150px;top:1300px;color:#a9b6ad;font-size:29px;width:700px}</style><div id="root" data-composition-id="evidence"><div class="k clip" data-start="0" data-duration="6.3">EVIDENCE / SOURCE TRAIL</div><h2 class="h clip" data-start="0" data-duration="6.3">The losses had a place to hide.</h2><div class="ledger clip" data-start="0" data-duration="6.3">BARINGS / SINGAPORE<br>ACCOUNT 88888<br>1994 LOSS&nbsp;&nbsp;£208m<br>STATUS&nbsp;&nbsp;&nbsp;&nbsp;ERROR<br><div class="line"></div><small>BOE INQUIRY / 1995</small></div><div class="note clip" data-start="0" data-duration="6.3">An “error” account became a shadow balance sheet.</div></div><script>const tl=gsap.timeline({paused:true});tl.fromTo('.h',{y:25,opacity:0},{y:0,opacity:1,duration:.45});tl.fromTo('.ledger',{y:60,opacity:0},{y:0,opacity:1,duration:.5},.2);tl.to('.line',{width:'680px',duration:1.1,ease:'power2.inOut'},.7);tl.fromTo('.note',{opacity:0},{opacity:1,duration:.3},1.6);window.__timelines=window.__timelines||{};window.__timelines['evidence']=tl;</script></template>
+<template
+  ><style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b1712;
+    }
+    .k {
+      position: absolute;
+      left: 120px;
+      top: 280px;
+      color: #f4b942;
+      font-size: 26px;
+      letter-spacing: 0.15em;
+      font-weight: 900;
+    }
+    .h {
+      position: absolute;
+      left: 120px;
+      top: 360px;
+      color: #f7f4ea;
+      font-size: 64px;
+      line-height: 1.04;
+      font-weight: 900;
+      width: 780px;
+    }
+    .ledger {
+      position: absolute;
+      left: 120px;
+      top: 720px;
+      width: 800px;
+      background: #e8e2d2;
+      color: #17231c;
+      padding: 34px 38px;
+      font-family: monospace;
+      font-size: 27px;
+      line-height: 1.65;
+      box-shadow: 14px 14px 0 #263b2d;
+    }
+    .line {
+      height: 3px;
+      background: #ff5a5f;
+      width: 0;
+    }
+    .note {
+      position: absolute;
+      left: 150px;
+      top: 1300px;
+      color: #a9b6ad;
+      font-size: 29px;
+      width: 700px;
+    }
+  </style>
+  <div id="root" data-composition-id="evidence">
+    <div class="k clip" data-start="0" data-duration="6.3">
+      EVIDENCE / SOURCE TRAIL
+    </div>
+    <h2 class="h clip" data-start="0" data-duration="6.3">
+      The losses had a place to hide.
+    </h2>
+    <div class="ledger clip" data-start="0" data-duration="6.3">
+      BARINGS / SINGAPORE<br />ACCOUNT 88888<br />1994 LOSS&nbsp;&nbsp;£208m<br />STATUS&nbsp;&nbsp;&nbsp;&nbsp;ERROR<br />
+      <div class="line"></div>
+      <small>BOE INQUIRY / 1995</small>
+    </div>
+    <div class="note clip" data-start="0" data-duration="6.3">
+      An “error” account became a shadow balance sheet.
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      ".h",
+      { y: 25, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.45 },
+    );
+    tl.fromTo(
+      ".ledger",
+      { y: 60, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.5 },
+      0.2,
+    );
+    tl.to(
+      ".line",
+      { width: "680px", duration: 1.1, ease: "power2.inOut" },
+      0.7,
+    );
+    tl.fromTo(".note", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.6);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["evidence"] = tl;
+  </script></template
+>

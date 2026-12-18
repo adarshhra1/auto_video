@@ -1,1 +1,93 @@
-<template><style>#root{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#1d3b2c,#07110e 65%)}.clip{inset:auto}.ey{position:absolute;left:120px;top:300px;color:#f4b942;font-size:28px;font-weight:900;letter-spacing:.1em}.title{position:absolute;left:120px;top:410px;width:760px;color:#f5f4ea;font-size:84px;line-height:1.03;font-weight:900}.green{color:#35d39a}.coin{position:absolute;left:650px;top:900px;width:220px;height:220px;border:14px solid #f4b942;border-radius:50%;background:#b77a0e;color:#fff0b0;font-size:92px;font-weight:900;text-align:center;line-height:190px;box-shadow:18px 18px 0 #5e410a,0 0 55px #f4b942}</style><div id="root" data-composition-id="hook" data-width="1080" data-height="1920"><div class="ey clip" data-start="0" data-duration="4.5">COMPOUNDING</div><h1 class="title clip" data-start="0" data-duration="4.5">It looks <span class="green">boring</span> right before it becomes obvious.</h1><div class="coin clip" data-start="0" data-duration="4.5">₹</div></div><script>const tl=gsap.timeline({paused:true});tl.fromTo('.title',{y:24},{y:0,duration:.4,ease:'power4.out'},0);tl.fromTo('.coin',{scale:.45,rotation:-25,opacity:0},{scale:1,rotation:0,opacity:1,duration:.55,ease:'back.out(1.5)'},.1);tl.to('.coin',{y:-16,duration:.7,yoyo:true,repeat:3,ease:'sine.inOut'},.7);window.__timelines=window.__timelines||{};window.__timelines['hook']=tl;</script></template>
+<template
+  ><style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 35%, #1d3b2c, #07110e 65%);
+    }
+    .clip {
+      inset: auto;
+    }
+    .ey {
+      position: absolute;
+      left: 120px;
+      top: 300px;
+      color: #f4b942;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+    }
+    .title {
+      position: absolute;
+      left: 120px;
+      top: 410px;
+      width: 760px;
+      color: #f5f4ea;
+      font-size: 84px;
+      line-height: 1.03;
+      font-weight: 900;
+    }
+    .green {
+      color: #35d39a;
+    }
+    .coin {
+      position: absolute;
+      left: 650px;
+      top: 900px;
+      width: 220px;
+      height: 220px;
+      border: 14px solid #f4b942;
+      border-radius: 50%;
+      background: #b77a0e;
+      color: #fff0b0;
+      font-size: 92px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 190px;
+      box-shadow:
+        18px 18px 0 #5e410a,
+        0 0 55px #f4b942;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="hook"
+    data-width="1080"
+    data-height="1920"
+  >
+    <div class="ey clip" data-start="0" data-duration="4.5">COMPOUNDING</div>
+    <h1 class="title clip" data-start="0" data-duration="4.5">
+      It looks <span class="green">boring</span> right before it becomes
+      obvious.
+    </h1>
+    <div class="coin clip" data-start="0" data-duration="4.5">₹</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      ".title",
+      { y: 24 },
+      { y: 0, duration: 0.4, ease: "power4.out" },
+      0,
+    );
+    tl.fromTo(
+      ".coin",
+      { scale: 0.45, rotation: -25, opacity: 0 },
+      {
+        scale: 1,
+        rotation: 0,
+        opacity: 1,
+        duration: 0.55,
+        ease: "back.out(1.5)",
+      },
+      0.1,
+    );
+    tl.to(
+      ".coin",
+      { y: -16, duration: 0.7, yoyo: true, repeat: 3, ease: "sine.inOut" },
+      0.7,
+    );
+    window.__timelines = window.__timelines || {};
+    window.__timelines["hook"] = tl;
+  </script></template
+>

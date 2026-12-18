@@ -14,6 +14,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
+config/youtube_channels.json
 
 # Project working outputs & generated assets
 projects/

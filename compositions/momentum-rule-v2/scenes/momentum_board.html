@@ -1,0 +1,1055 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f4f1e8;
+      color: #171717;
+    }
+
+    .plate {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      opacity: 0;
+    }
+
+    #plate-hook {
+      opacity: 1;
+      z-index: 1;
+    }
+
+    #plate-curve {
+      z-index: 2;
+    }
+
+    #plate-rules {
+      z-index: 3;
+    }
+
+    #plate-payoff {
+      z-index: 4;
+    }
+
+    .paper-surface {
+      background-color: #f4f1e8;
+      background-image:
+        linear-gradient(rgba(23, 23, 23, 0.065) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(23, 23, 23, 0.065) 1px, transparent 1px);
+      background-size: 42px 42px;
+      color: #171717;
+    }
+
+    .monitor-surface {
+      background-color: #202427;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+      background-size: 42px 42px;
+      color: #f4f1e8;
+      border: 24px solid #121416;
+      box-shadow: inset 0 0 0 4px #52585e;
+    }
+
+    .caption-desk-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 1080px;
+      height: 300px;
+      background: #171a1c;
+      border-top: 6px solid #171717;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .paper-frame {
+      position: absolute;
+      left: 62px;
+      top: 78px;
+      width: 956px;
+      height: 1500px;
+      border: 4px solid #171717;
+      transform: rotate(-0.6deg);
+      box-shadow: 10px 10px 0 rgba(23, 23, 23, 0.14);
+      pointer-events: none;
+    }
+
+    .meta-top-left {
+      position: absolute;
+      left: 108px;
+      top: 118px;
+      font: 700 22px monospace;
+      letter-spacing: 0.14em;
+      color: #4b5563;
+    }
+
+    .meta-top-right {
+      position: absolute;
+      right: 108px;
+      top: 118px;
+      font: 700 22px monospace;
+      letter-spacing: 0.08em;
+      color: #6b7280;
+    }
+
+    .monitor-dots {
+      position: absolute;
+      left: 64px;
+      top: 44px;
+      font: 700 26px monospace;
+      letter-spacing: 12px;
+      color: #f4b942;
+    }
+
+    .monitor-meta {
+      position: absolute;
+      right: 64px;
+      top: 50px;
+      font: 700 20px monospace;
+      letter-spacing: 0.08em;
+      color: #a3abb2;
+    }
+
+    .carrier-dot {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: #ffe619;
+      border: 3px solid #171717;
+      z-index: 9;
+    }
+
+    /* Plate 1: Hook */
+    #p1-eyebrow {
+      position: absolute;
+      left: 120px;
+      top: 290px;
+      font: 900 28px Arial, sans-serif;
+      letter-spacing: 0.16em;
+      color: #171717;
+      text-decoration: underline;
+      text-decoration-color: #d93b3b;
+      text-decoration-style: wavy;
+      text-underline-offset: 8px;
+    }
+
+    #p1-stat-wrap {
+      position: absolute;
+      left: 120px;
+      top: 350px;
+      width: 480px;
+      height: 220px;
+    }
+
+    #p1-stat {
+      position: relative;
+      font: 900 186px/0.95 "Arial Black", Arial, sans-serif;
+      letter-spacing: -0.04em;
+      color: #171717;
+    }
+
+    #p1-circle-svg {
+      position: absolute;
+      left: -46px;
+      top: -32px;
+      width: 556px;
+      height: 272px;
+      pointer-events: none;
+    }
+
+    #p1-quit-word {
+      position: absolute;
+      left: 124px;
+      top: 560px;
+      font: 800 64px/1.06 Arial, sans-serif;
+      letter-spacing: -0.03em;
+      color: #171717;
+    }
+
+    #p1-hand-day3 {
+      position: absolute;
+      left: 112px;
+      top: 632px;
+      width: 720px;
+      height: 195px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      filter: brightness(1.09) contrast(1.25);
+      transform: rotate(-2deg);
+    }
+
+    #p1-calendar-row {
+      position: absolute;
+      left: 120px;
+      top: 865px;
+      width: 768px;
+      height: 158px;
+      display: flex;
+      gap: 24px;
+    }
+
+    .p1-day-slip {
+      flex: 1;
+      background: #fffdf7;
+      border: 4px solid #171717;
+      box-shadow: 7px 7px 0 #171717;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: monospace;
+    }
+
+    .p1-day-label {
+      font-size: 28px;
+      font-weight: 800;
+      color: #374151;
+    }
+
+    .p1-day-mark {
+      font-size: 40px;
+      font-weight: 900;
+      color: #1f8a5b;
+    }
+
+    #p1-day-3 {
+      background: #ffe3e3;
+      border-color: #c92a2a;
+      box-shadow: 8px 8px 0 #c92a2a;
+      transform: rotate(2.5deg);
+    }
+
+    #p1-day-3 .p1-day-label {
+      color: #7f1d1d;
+    }
+
+    #p1-day-3 .p1-day-mark {
+      color: #c92a2a;
+    }
+
+    #p1-note-card {
+      position: absolute;
+      left: 136px;
+      top: 1068px;
+      width: 736px;
+      padding: 24px 32px;
+      background: #fff3a1;
+      border: 4px solid #171717;
+      box-shadow: 9px 9px 0 #171717;
+      transform: rotate(-1.6deg);
+      font: 700 40px/1.2 "Marker Felt", "Comic Sans MS", Arial, sans-serif;
+      color: #171717;
+      text-align: center;
+      opacity: 0;
+    }
+
+    #p1-tape {
+      position: absolute;
+      left: 446px;
+      top: 1044px;
+      width: 118px;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 2px solid rgba(23, 23, 23, 0.25);
+      transform: rotate(-4deg);
+      opacity: 0;
+    }
+
+    /* Plate 2: Monitor Curve */
+    #p2-eyebrow {
+      position: absolute;
+      left: 120px;
+      top: 290px;
+      font: 800 26px monospace;
+      letter-spacing: 0.14em;
+      color: #f4b942;
+    }
+
+    #p2-title {
+      position: absolute;
+      left: 120px;
+      top: 344px;
+      width: 768px;
+      font: 800 62px/1.05 Arial, sans-serif;
+      letter-spacing: -0.03em;
+      color: #f8fafc;
+    }
+
+    #p2-board {
+      position: absolute;
+      left: 120px;
+      top: 500px;
+      width: 768px;
+      height: 500px;
+      background: #171a1c;
+      border: 4px solid #e5e7eb;
+      box-shadow: 12px 12px 0 rgba(0, 0, 0, 0.45);
+      transform: rotate(-0.8deg);
+    }
+
+    #p2-svg {
+      position: absolute;
+      left: 140px;
+      top: 525px;
+      width: 728px;
+      height: 440px;
+      transform: rotate(-0.8deg);
+    }
+
+    #p2-tag-exp {
+      position: absolute;
+      left: 168px;
+      top: 528px;
+      padding: 8px 18px;
+      background: #1e3a5f;
+      border: 2px solid #60a5fa;
+      color: #dbeafe;
+      font: 700 28px monospace;
+      transform: rotate(-1.5deg);
+      opacity: 0;
+    }
+
+    #p2-tag-real {
+      position: absolute;
+      left: 486px;
+      top: 528px;
+      padding: 8px 18px;
+      background: #064e3b;
+      border: 2px solid #34d399;
+      color: #d1fae5;
+      font: 700 28px monospace;
+      transform: rotate(1.2deg);
+      opacity: 0;
+    }
+
+    #p2-tag-valley {
+      position: absolute;
+      left: 170px;
+      top: 1036px;
+      padding: 12px 22px;
+      background: #450a0a;
+      border: 3px solid #ff5a5f;
+      color: #fecaca;
+      font: 800 30px monospace;
+      transform: rotate(-1.5deg);
+      opacity: 0;
+    }
+
+    #p2-tag-breakout {
+      position: absolute;
+      left: 552px;
+      top: 1036px;
+      padding: 12px 22px;
+      background: #052e16;
+      border: 3px solid #34d399;
+      color: #bbf7d0;
+      font: 800 30px monospace;
+      transform: rotate(1.8deg);
+      opacity: 0;
+    }
+
+    /* Plate 3: Physical Index Card Stack */
+    #p3-eyebrow {
+      position: absolute;
+      left: 120px;
+      top: 290px;
+      font: 900 26px monospace;
+      letter-spacing: 0.14em;
+      color: #1f8a5b;
+    }
+
+    #p3-title {
+      position: absolute;
+      left: 120px;
+      top: 340px;
+      width: 768px;
+      font: 900 66px/1.05 Arial, sans-serif;
+      letter-spacing: -0.03em;
+      color: #171717;
+    }
+
+    #p3-card-1 {
+      position: absolute;
+      left: 120px;
+      top: 472px;
+      width: 768px;
+      height: 196px;
+      padding: 28px 34px;
+      background: #fffdf7;
+      border: 4px solid #171717;
+      box-shadow: 10px 10px 0 #171717;
+      transform: rotate(-1.1deg);
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      opacity: 0;
+    }
+
+    #p3-card-2 {
+      position: absolute;
+      left: 124px;
+      top: 706px;
+      width: 764px;
+      height: 218px;
+      padding: 28px 34px;
+      background: #fff3a1;
+      border: 4px solid #171717;
+      box-shadow: 10px 10px 0 #171717;
+      transform: rotate(0.9deg);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+      opacity: 0;
+    }
+
+    #p3-card-3 {
+      position: absolute;
+      left: 120px;
+      top: 960px;
+      width: 768px;
+      height: 196px;
+      padding: 28px 34px;
+      background: #ffe3e3;
+      border: 4px solid #c92a2a;
+      box-shadow: 10px 10px 0 #c92a2a;
+      transform: rotate(-1.3deg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+    }
+
+    .p3-step-num {
+      font: 900 28px monospace;
+      color: #2563eb;
+      letter-spacing: 0.08em;
+    }
+
+    .p3-step-title {
+      font: 800 42px/1.12 Arial, sans-serif;
+      color: #171717;
+      letter-spacing: -0.02em;
+    }
+
+    .p3-streak-row {
+      display: flex;
+      gap: 14px;
+    }
+
+    .p3-streak-box {
+      width: 56px;
+      height: 56px;
+      border: 3px solid #171717;
+      background: #fffdf7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: 900 32px Arial, sans-serif;
+      color: #14532d;
+    }
+
+    .p3-streak-box.checked {
+      background: #bbf7d0;
+    }
+
+    .p3-stamp {
+      padding: 12px 22px;
+      border: 5px solid #c92a2a;
+      color: #c92a2a;
+      font: 900 32px monospace;
+      letter-spacing: 0.08em;
+      transform: rotate(-8deg);
+    }
+
+    /* Plate 4: Payoff & Action */
+    #p4-eyebrow {
+      position: absolute;
+      left: 120px;
+      top: 320px;
+      font: 900 28px monospace;
+      letter-spacing: 0.14em;
+      color: #14532d;
+    }
+
+    #p4-line1 {
+      position: absolute;
+      left: 120px;
+      top: 390px;
+      width: 768px;
+      font: 900 78px/1.05 Arial, sans-serif;
+      letter-spacing: -0.03em;
+      color: #171717;
+    }
+
+    #p4-hand-momentum {
+      position: absolute;
+      left: 110px;
+      top: 492px;
+      width: 760px;
+      height: 210px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      filter: brightness(1.09) contrast(1.25);
+      transform: rotate(-1.5deg);
+    }
+
+    #p4-meter-wrap {
+      position: absolute;
+      left: 120px;
+      top: 748px;
+      width: 768px;
+      height: 44px;
+      background: #e5e1d5;
+      border: 4px solid #171717;
+      box-shadow: 7px 7px 0 #171717;
+      overflow: hidden;
+    }
+
+    #p4-meter-fill {
+      width: 100%;
+      height: 100%;
+      background: #1f8a5b;
+      transform-origin: left center;
+      transform: scaleX(0.08);
+    }
+
+    #p4-meter-caption {
+      position: absolute;
+      left: 120px;
+      top: 814px;
+      width: 768px;
+      display: flex;
+      justify-content: space-between;
+      font: 700 28px monospace;
+      color: #374151;
+    }
+
+    #p4-cta-note {
+      position: absolute;
+      left: 120px;
+      top: 930px;
+      width: 768px;
+      padding: 30px 36px;
+      background: #fff3a1;
+      border: 4px solid #171717;
+      box-shadow: 11px 11px 0 #171717;
+      transform: rotate(-1deg);
+      font: 800 42px/1.2 Arial, sans-serif;
+      color: #171717;
+      text-align: center;
+      opacity: 0;
+    }
+  </style>
+
+  <div
+    id="root"
+    data-composition-id="momentum-board"
+    data-width="1080"
+    data-height="1920"
+  >
+    <!-- Recurring yellow carrier circle (vox-explainer visual continuity anchor) -->
+    <div id="carrier-circle" class="carrier-dot" style="left: 910px; top: 190px"></div>
+
+    <!-- Dedicated dark desk lane at y=1620..1920 so white captions always pass high contrast -->
+    <div class="caption-desk-bar"></div>
+
+    <!-- PLATE 1: Warm Graph Paper — Hook (0.0s to 3.95s) -->
+    <section
+      id="plate-hook"
+      class="plate paper-surface"
+      data-start="0"
+      data-duration="3.95"
+      data-layout-allow-occlusion="true"
+    >
+      <div class="paper-frame"></div>
+      <div class="meta-top-left">CASE NOTE // 01</div>
+      <div class="meta-top-right">DAYS 01–03</div>
+
+      <div id="p1-eyebrow">THE DAY-3 DROP</div>
+
+      <div id="p1-stat-wrap">
+        <div id="p1-stat">90%</div>
+        <svg id="p1-circle-svg" viewBox="0 0 556 272">
+          <path
+            id="p1-circle-path"
+            d="M 52 140 C 30 34, 472 16, 514 118 C 542 204, 290 258, 72 226 C 14 214, 18 102, 102 68"
+            fill="none"
+            stroke="#d93b3b"
+            stroke-width="10"
+            stroke-linecap="round"
+            stroke-dasharray="1450"
+            stroke-dashoffset="1450"
+            opacity="0"
+          />
+        </svg>
+      </div>
+
+      <h1 id="p1-quit-word">of people quit on</h1>
+      <img
+        id="p1-hand-day3"
+        src="assets/hand_day3.png"
+        alt="day three handwritten in red crayon"
+      />
+
+      <div id="p1-calendar-row">
+        <div id="p1-day-1" class="p1-day-slip">
+          <span class="p1-day-label">DAY 1</span>
+          <span class="p1-day-mark">✓</span>
+        </div>
+        <div id="p1-day-2" class="p1-day-slip">
+          <span class="p1-day-label">DAY 2</span>
+          <span class="p1-day-mark">✓</span>
+        </div>
+        <div id="p1-day-3" class="p1-day-slip">
+          <span class="p1-day-label">DAY 3</span>
+          <span class="p1-day-mark">✕ QUIT</span>
+        </div>
+      </div>
+
+      <div id="p1-tape" data-start="2.4" data-duration="1.55"></div>
+      <div id="p1-note-card" data-start="2.4" data-duration="1.55">Not because you’re lazy.</div>
+    </section>
+
+    <!-- PLATE 2: Dark Charcoal Monitor — Linear vs Compound Curve (3.65s to 9.30s) -->
+    <section
+      id="plate-curve"
+      class="plate monitor-surface"
+      data-start="3.65"
+      data-duration="5.65"
+      data-layout-allow-occlusion="true"
+    >
+      <div class="monitor-dots">● ● ●</div>
+      <div class="monitor-meta">CURVE_MODEL // 02</div>
+
+      <div id="p2-eyebrow">WHY YOUR BRAIN QUITS</div>
+      <h2 id="p2-title">Expectation vs. Reality</h2>
+
+      <div id="p2-board"></div>
+
+      <svg id="p2-svg" viewBox="0 0 728 440">
+        <!-- Axes revealed origin-first -->
+        <line
+          id="p2-axis-y"
+          x1="64"
+          y1="380"
+          x2="64"
+          y2="48"
+          stroke="#e5e7eb"
+          stroke-width="6"
+          stroke-linecap="round"
+        />
+        <line
+          id="p2-axis-x"
+          x1="64"
+          y1="380"
+          x2="684"
+          y2="380"
+          stroke="#e5e7eb"
+          stroke-width="6"
+          stroke-linecap="round"
+        />
+        <line
+          x1="64"
+          y1="268"
+          x2="684"
+          y2="268"
+          stroke="#374151"
+          stroke-width="2"
+          stroke-dasharray="10 10"
+        />
+        <line
+          x1="64"
+          y1="158"
+          x2="684"
+          y2="158"
+          stroke="#374151"
+          stroke-width="2"
+          stroke-dasharray="10 10"
+        />
+
+        <!-- Linear expectation curve (dashed blue) -->
+        <path
+          id="p2-line-exp"
+          d="M 64 378 L 664 78"
+          fill="none"
+          stroke="#60a5fa"
+          stroke-width="8"
+          stroke-dasharray="720"
+          stroke-dashoffset="720"
+          stroke-linecap="round"
+          opacity="0"
+        />
+
+        <!-- Compound reality curve (emerald green) -->
+        <path
+          id="p2-line-real"
+          d="M 64 378 C 225 376, 388 370, 480 302 C 562 240, 622 140, 670 42"
+          fill="none"
+          stroke="#34d399"
+          stroke-width="11"
+          stroke-dasharray="860"
+          stroke-dashoffset="860"
+          stroke-linecap="round"
+          opacity="0"
+        />
+
+        <circle
+          id="p2-origin-dot"
+          cx="64"
+          cy="378"
+          r="11"
+          fill="#ffe619"
+          stroke="#121416"
+          stroke-width="3"
+        />
+      </svg>
+
+      <div id="p2-tag-exp" data-start="4.45" data-duration="4.85">EXPECTED: LINEAR</div>
+      <div id="p2-tag-real" data-start="6.2" data-duration="3.1">REAL: COMPOUND</div>
+      <div id="p2-tag-valley" data-start="6.95" data-duration="2.35">FLAT VALLEY (QUIT)</div>
+      <div id="p2-tag-breakout" data-start="7.9" data-duration="1.4">BREAKOUT ↑</div>
+    </section>
+
+    <!-- PLATE 3: Warm Graph Paper — The 3-Part Fix (8.95s to 14.30s) -->
+    <section
+      id="plate-rules"
+      class="plate paper-surface"
+      data-start="8.95"
+      data-duration="5.35"
+      data-layout-allow-occlusion="true"
+    >
+      <div class="paper-frame"></div>
+      <div class="meta-top-left">FIELD PROTOCOL // 03</div>
+      <div class="meta-top-right">3 STEPS</div>
+
+      <div id="p3-eyebrow">HOW TO BEAT DAY THREE</div>
+      <h2 id="p3-title">The 3-Part Fix</h2>
+
+      <div id="p3-card-1" data-start="9.2" data-duration="5.1">
+        <svg width="84" height="84" viewBox="0 0 84 84">
+          <circle
+            cx="42"
+            cy="46"
+            r="30"
+            fill="#dbeafe"
+            stroke="#171717"
+            stroke-width="5"
+          />
+          <line
+            x1="42"
+            y1="46"
+            x2="42"
+            y2="28"
+            stroke="#171717"
+            stroke-width="5"
+            stroke-linecap="round"
+          />
+          <line
+            x1="42"
+            y1="46"
+            x2="58"
+            y2="46"
+            stroke="#d93b3b"
+            stroke-width="5"
+            stroke-linecap="round"
+          />
+          <rect
+            x="32"
+            y="8"
+            width="20"
+            height="8"
+            fill="#171717"
+          />
+        </svg>
+        <div>
+          <div class="p3-step-num">01 · LOWER THE BAR</div>
+          <div class="p3-step-title">Shrink day 1 to 5 minutes</div>
+        </div>
+      </div>
+
+      <div id="p3-card-2" data-start="10.9" data-duration="3.4">
+        <div>
+          <div class="p3-step-num" style="color: #14532d">02 · VISUAL PROOF</div>
+          <div class="p3-step-title">Track the streak visually</div>
+        </div>
+        <div class="p3-streak-row">
+          <div class="p3-streak-box checked">✓</div>
+          <div class="p3-streak-box checked">✓</div>
+          <div class="p3-streak-box checked">✓</div>
+          <div class="p3-streak-box checked">✓</div>
+          <div class="p3-streak-box checked">✓</div>
+          <div class="p3-streak-box">·</div>
+          <div class="p3-streak-box">·</div>
+        </div>
+      </div>
+
+      <div id="p3-card-3" data-start="12.48" data-duration="1.82">
+        <div>
+          <div class="p3-step-num" style="color: #991b1b">03 · GOLDEN RULE</div>
+          <div class="p3-step-title">Never miss twice</div>
+        </div>
+        <div id="p3-stamp-badge" class="p3-stamp">RULE #1</div>
+      </div>
+    </section>
+
+    <!-- PLATE 4: Warm Graph Paper — Payoff (13.95s to 17.50s) -->
+    <section
+      id="plate-payoff"
+      class="plate paper-surface"
+      data-start="13.95"
+      data-duration="3.55"
+      data-layout-allow-occlusion="true"
+    >
+      <div class="paper-frame"></div>
+      <div class="meta-top-left">TAKEAWAY // 04</div>
+      <div class="meta-top-right">END NOTE</div>
+
+      <div id="p4-eyebrow">THE COMPOUND EFFECT</div>
+      <h2 id="p4-line1">Small reps build</h2>
+      <img
+        id="p4-hand-momentum"
+        src="assets/hand_momentum.png"
+        alt="momentum handwritten in green crayon"
+      />
+
+      <div id="p4-meter-wrap">
+        <div id="p4-meter-fill"></div>
+      </div>
+      <div id="p4-meter-caption">
+        <span>DAY 1 (5 MIN)</span>
+        <span>DAY 30 (AUTOMATIC)</span>
+      </div>
+
+      <div id="p4-cta-note" data-start="14.95" data-duration="2.55">Save this for Day 3 →</div>
+    </section>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    /* Recurring carrier circle movement across plates */
+    tl.fromTo(
+      "#carrier-circle",
+      { x: 0, y: 0, scale: 1 },
+      { x: -16, y: 40, scale: 0.9, duration: 3.4, ease: "sine.inOut" },
+      0.2,
+    );
+    tl.fromTo(
+      "#carrier-circle",
+      { x: -16, y: 40, scale: 0.9 },
+      { x: 0, y: 12, scale: 1.05, duration: 2.0, ease: "power2.inOut" },
+      3.7,
+    );
+    tl.fromTo(
+      "#carrier-circle",
+      { x: 0, y: 12, scale: 1.05 },
+      { x: -14, y: 26, scale: 0.95, duration: 4.5, ease: "sine.inOut" },
+      9.0,
+    );
+
+    /* ---- PLATE 1: Hook (0.0s -> 3.95s) ---- */
+    tl.set("#p1-circle-path", { opacity: 1 }, 0.15);
+    tl.fromTo(
+      "#p1-circle-path",
+      { attr: { "stroke-dashoffset": 1450 } },
+      {
+        attr: { "stroke-dashoffset": 0 },
+        duration: 0.85,
+        ease: "power2.out",
+      },
+      0.15,
+    );
+    tl.fromTo(
+      "#p1-day-3",
+      { scale: 1, rotation: 2.5 },
+      { scale: 1.09, rotation: 4, duration: 0.22, ease: "back.out(1.7)" },
+      1.55,
+    );
+    tl.fromTo(
+      "#p1-day-3",
+      { scale: 1.09, rotation: 4 },
+      { scale: 1, rotation: 2.5, duration: 0.2, ease: "power2.out" },
+      1.82,
+    );
+    tl.fromTo(
+      "#p1-note-card",
+      { opacity: 0, y: 24, rotation: -3 },
+      {
+        opacity: 1,
+        y: 0,
+        rotation: -1.6,
+        duration: 0.28,
+        ease: "power4.out",
+      },
+      2.4,
+    );
+    tl.fromTo(
+      "#p1-tape",
+      { opacity: 0, scale: 0.9 },
+      { opacity: 1, scale: 1, duration: 0.2, ease: "power2.out" },
+      2.42,
+    );
+
+    /* Crossfade Plate 1 -> Plate 2 (overlap 3.65s..3.95s) */
+    tl.fromTo(
+      "#plate-curve",
+      { opacity: 0, x: 36 },
+      { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" },
+      3.65,
+    );
+    tl.fromTo(
+      "#plate-hook",
+      { opacity: 1 },
+      { opacity: 0, duration: 0.28, ease: "power2.in" },
+      3.78,
+    );
+
+    /* ---- PLATE 2: Curve Monitor (3.65s -> 9.30s) ---- */
+    tl.fromTo(
+      "#p2-tag-exp",
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: 0.26, ease: "power3.out" },
+      4.45,
+    );
+    tl.set("#p2-line-exp", { opacity: 1 }, 4.55);
+    tl.fromTo(
+      "#p2-line-exp",
+      { attr: { "stroke-dashoffset": 720 } },
+      { attr: { "stroke-dashoffset": 0 }, duration: 1.1, ease: "power2.out" },
+      4.55,
+    );
+
+    tl.fromTo(
+      "#p2-tag-real",
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: 0.26, ease: "power3.out" },
+      6.2,
+    );
+    tl.set("#p2-line-real", { opacity: 1 }, 6.3);
+    tl.fromTo(
+      "#p2-line-real",
+      { attr: { "stroke-dashoffset": 860 } },
+      { attr: { "stroke-dashoffset": 0 }, duration: 1.65, ease: "power2.inOut" },
+      6.3,
+    );
+
+    tl.fromTo(
+      "#p2-tag-valley",
+      { opacity: 0, scale: 0.88 },
+      { opacity: 1, scale: 1, duration: 0.26, ease: "back.out(1.4)" },
+      6.95,
+    );
+    tl.fromTo(
+      "#p2-tag-breakout",
+      { opacity: 0, scale: 0.88 },
+      { opacity: 1, scale: 1, duration: 0.28, ease: "back.out(1.5)" },
+      7.9,
+    );
+
+    /* Crossfade Plate 2 -> Plate 3 (overlap 8.95s..9.30s) */
+    tl.fromTo(
+      "#plate-rules",
+      { opacity: 0, y: 28 },
+      { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" },
+      8.95,
+    );
+    tl.fromTo(
+      "#plate-curve",
+      { opacity: 1 },
+      { opacity: 0, duration: 0.28, ease: "power2.in" },
+      9.08,
+    );
+
+    /* ---- PLATE 3: 3-Part Fix (8.95s -> 14.30s) ---- */
+    tl.fromTo(
+      "#p3-card-1",
+      { opacity: 0, x: -48, rotation: -2.2 },
+      {
+        opacity: 1,
+        x: 0,
+        rotation: -1.1,
+        duration: 0.36,
+        ease: "power4.out",
+      },
+      9.2,
+    );
+    tl.fromTo(
+      "#p3-card-2",
+      { opacity: 0, x: 48, rotation: 2.0 },
+      {
+        opacity: 1,
+        x: 0,
+        rotation: 0.9,
+        duration: 0.36,
+        ease: "power4.out",
+      },
+      10.9,
+    );
+    tl.fromTo(
+      "#p3-card-3",
+      { opacity: 0, scale: 0.92, rotation: -2.5 },
+      {
+        opacity: 1,
+        scale: 1,
+        rotation: -1.3,
+        duration: 0.32,
+        ease: "back.out(1.5)",
+      },
+      12.48,
+    );
+    tl.fromTo(
+      "#p3-stamp-badge",
+      { scale: 1.5, opacity: 0, rotation: -18 },
+      {
+        scale: 1,
+        opacity: 1,
+        rotation: -8,
+        duration: 0.24,
+        ease: "power4.out",
+      },
+      12.75,
+    );
+
+    /* Crossfade Plate 3 -> Plate 4 (overlap 13.95s..14.30s) */
+    tl.fromTo(
+      "#plate-payoff",
+      { opacity: 0, scale: 1.02 },
+      { opacity: 1, scale: 1, duration: 0.35, ease: "power3.out" },
+      13.95,
+    );
+    tl.fromTo(
+      "#plate-rules",
+      { opacity: 1 },
+      { opacity: 0, duration: 0.28, ease: "power2.in" },
+      14.08,
+    );
+
+    /* ---- PLATE 4: Payoff (13.95s -> 17.50s) ---- */
+    tl.fromTo(
+      "#p4-meter-fill",
+      { scaleX: 0.08 },
+      { scaleX: 1, duration: 1.05, ease: "power3.out" },
+      14.25,
+    );
+    tl.fromTo(
+      "#p4-cta-note",
+      { opacity: 0, y: 18, rotation: -2.5 },
+      {
+        opacity: 1,
+        y: 0,
+        rotation: -1,
+        duration: 0.32,
+        ease: "power4.out",
+      },
+      14.95,
+    );
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["momentum-board"] = tl;
+  </script>
+</template>

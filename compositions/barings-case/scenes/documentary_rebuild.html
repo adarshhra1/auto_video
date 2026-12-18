@@ -1,0 +1,72 @@
+<template>
+  <style>
+    #root { position:absolute; inset:0; overflow:hidden; background:#1c1917; color:#f7f0df; }
+    .desk { position:absolute; inset:0; opacity:0; overflow:hidden; }
+    #root > .desk:first-of-type { opacity:1; }
+    .desk.paper { background:#d8d0bd; color:#191817; }
+    .desk.black { background:#1c1917; color:#f7f0df; }
+    .desk.blue { background:#23313a; color:#f7f0df; }
+    .desk::before { content:""; position:absolute; inset:0; opacity:.18; background:repeating-linear-gradient(0deg,transparent 0 7px,rgba(255,255,255,.12) 8px),repeating-linear-gradient(90deg,transparent 0 11px,rgba(0,0,0,.1) 12px); }
+    .border { position:absolute; inset:74px 66px; border:3px solid currentColor; transform:rotate(-.7deg); box-shadow:10px 12px 0 rgba(0,0,0,.25); }
+    .tag { position:absolute; left:120px; top:210px; font:900 26px Arial; letter-spacing:.16em; text-decoration:underline; text-decoration-style:wavy; }
+    .title { position:absolute; left:120px; top:300px; width:790px; font:700 76px/1.02 "Comic Sans MS","Marker Felt",cursive; letter-spacing:-.03em; }
+    .meta { position:absolute; right:118px; top:120px; font:22px monospace; opacity:.7; }
+    .hand { position:absolute; font:32px "Comic Sans MS","Marker Felt",cursive; transform:rotate(-5deg); }
+    .paper-slip { position:absolute; background:#efe8d6; color:#171717; border:4px solid #171717; box-shadow:12px 12px 0 #171717; padding:28px; font:25px/1.45 monospace; }
+    .red { color:#e0524d; } .gold { color:#f4b942; } .green { color:#43c79a; }
+    .case-file { left:150px; top:760px; width:760px; min-height:360px; transform:rotate(-3deg); }
+    .case-file strong { font:900 34px Arial; }
+    .stamp { position:absolute; padding:14px 18px; border:5px solid #e0524d; color:#e0524d; font:900 28px Arial; transform:rotate(9deg); }
+    .map { position:absolute; left:120px; top:700px; width:800px; height:620px; border:4px solid currentColor; transform:rotate(1.5deg); background:linear-gradient(28deg,transparent 47%,rgba(255,255,255,.28) 48% 49%,transparent 50%),linear-gradient(-16deg,transparent 48%,rgba(255,255,255,.22) 49%,transparent 50%); }
+    .route { position:absolute; left:110px; top:270px; width:570px; height:8px; background:#f4b942; transform:rotate(-18deg); transform-origin:left; }
+    .route::after { content:""; position:absolute; right:-8px; top:-12px; width:28px; height:28px; border-top:8px solid #f4b942; border-right:8px solid #f4b942; transform:rotate(45deg); }
+    .pin { position:absolute; width:32px; height:32px; border:7px solid #e0524d; border-radius:50%; }
+    .ledger { left:120px; top:760px; width:790px; min-height:430px; transform:rotate(-2deg); }
+    .ledger .line { border-bottom:2px solid #aaa; padding:10px 0; }
+    .magnify { position:absolute; left:600px; top:1080px; width:210px; height:210px; border:12px solid #f4b942; border-radius:50%; box-shadow:0 0 0 900px rgba(0,0,0,.18); }
+    .magnify::after { content:""; position:absolute; width:24px; height:160px; background:#f4b942; right:-75px; bottom:-100px; transform:rotate(-42deg); }
+    .slips { position:absolute; left:120px; top:760px; width:820px; height:560px; }
+    .trade { position:absolute; width:340px; height:230px; padding:28px; background:#ebe3d2; color:#171717; border:4px solid #171717; box-shadow:10px 10px 0 #111; font:27px/1.4 monospace; }
+    .trade.a { left:0; top:70px; transform:rotate(-7deg); } .trade.b { left:230px; top:0; transform:rotate(3deg); } .trade.c { left:470px; top:110px; transform:rotate(-2deg); }
+    .meter { position:absolute; left:130px; top:850px; width:780px; height:180px; border:4px solid #f7f0df; }
+    .meter-fill { position:absolute; left:0; top:0; bottom:0; width:12%; background:#e0524d; }
+    .meter-label { position:absolute; left:28px; top:55px; font:900 58px Arial; z-index:2; }
+    .meter-ticks { position:absolute; left:30px; right:30px; bottom:24px; display:flex; justify-content:space-between; font:22px monospace; }
+    .crash { position:absolute; left:130px; top:760px; width:800px; height:560px; border-left:5px solid currentColor; border-bottom:5px solid currentColor; }
+    .crash-line { position:absolute; left:30px; bottom:110px; width:720px; height:10px; background:#43c79a; transform:rotate(-8deg); transform-origin:left; }
+    .crash-line::after { content:""; position:absolute; left:470px; top:4px; width:250px; height:10px; background:#e0524d; transform:rotate(37deg); transform-origin:left; }
+    .note-card { left:130px; top:1160px; width:780px; min-height:180px; transform:rotate(2deg); }
+    .rule-board { position:absolute; left:120px; top:720px; width:800px; min-height:520px; border:4px solid #171717; padding:48px; background:#eee8d7; color:#171717; transform:rotate(-1deg); font:34px/1.55 Arial; }
+    .rule-board::before { content:"CONTROL CHECKLIST"; display:block; margin-bottom:35px; font:900 25px Arial; letter-spacing:.14em; text-decoration:underline; }
+  </style>
+  <div id="root" data-composition-id="documentary-rebuild" data-width="1080" data-height="1920" data-duration="54.3" data-layout-allow-overlap data-layout-allow-occlusion>
+    <div id="open-case" class="desk paper" data-start="0" data-duration="7"><div class="border"></div><div class="tag">OPEN CASE / 1995</div><div class="meta">FILE 88888 / BARINGS</div><div class="title">A bank did not see the hole until the hole was the bank.</div><div class="stamp" style="left:720px;top:610px">233 YEARS</div><div class="paper-slip case-file"><strong>BARINGS BANK</strong><br /><br />ONE HIDDEN ACCOUNT<br />ONE VERY OLD INSTITUTION<br /><span class="red">DO NOT LOOK HERE</span></div><div class="hand" style="left:700px;top:1410px">look closer.</div></div>
+    <div class="desk blue" data-start="7" data-duration="7"><div class="meta">SINGAPORE / FUTURES DESK</div><div class="tag green">WHERE IT STARTED</div><div class="title">The trade was far away from the people checking the books.</div><div class="map"><div class="route"></div><div class="pin" style="left:90px;top:390px"></div><div class="pin" style="right:90px;top:120px"></div><div class="hand" style="left:34px;top:35px;color:#f4b942">Singapore</div><div class="hand" style="right:35px;bottom:35px">London</div></div></div>
+    <div class="desk black" data-start="14" data-duration="7"><div class="meta">LEDGER / INTERNAL</div><div class="tag green">THE HIDING PLACE</div><div class="title">88888 was called an error account.</div><div class="paper-slip ledger"><strong>BARINGS / SINGAPORE</strong><div class="line">ACCOUNT &nbsp; 88888</div><div class="line">1994 LOSS &nbsp; <span class="red">£208m</span></div><div class="line">STATUS &nbsp; ERROR</div><div class="line">BOE INQUIRY / 1995</div></div><div class="magnify"></div><div class="hand" style="left:170px;top:1370px;color:#f4b942">the label looked harmless.</div></div>
+    <div class="desk paper" data-start="21" data-duration="7"><div class="border"></div><div class="tag">THE ESCALATION</div><div class="title">But every loss got another chance to become a bigger loss.</div><div class="slips"><div class="trade a">NIKKEI<br /><span class="red">LOSS</span><br />ROLL AGAIN?</div><div class="trade b">JGB<br /><span class="red">LOSS</span><br />ROLL AGAIN?</div><div class="trade c">EUROYEN<br /><span class="red">LOSS</span><br />ROLL AGAIN?</div></div><div class="hand" style="left:720px;top:1380px;color:#e0524d">again is a strategy.</div></div>
+    <div class="desk black" data-start="28" data-duration="7"><div class="meta">POSITION SIZE / 1992—95</div><div class="tag gold">THE NUMBER MOVES</div><div class="title">The account stayed quiet. The position did not.</div><div class="meter"><div class="meter-fill"></div><div class="meter-label">£208m → £827m</div><div class="meter-ticks"><span>1992</span><span>1994</span><span>26 FEB 1995</span></div></div><div class="hand" style="left:160px;top:1190px;color:#e0524d">quiet ledger / loud risk</div></div>
+    <div class="desk blue" data-start="35" data-duration="7"><div class="meta">MARKET MOVE / TURNING POINT</div><div class="tag" style="color:#e0524d">THE COVER BREAKS</div><div class="title">Then the market moved against the story.</div><div class="crash"><div class="crash-line"></div><div class="hand" style="left:470px;top:120px;color:#e0524d">there it is.</div></div><div class="paper-slip note-card">A position can hide from a ledger.<br /><span class="red">It cannot hide from a market move.</span></div></div>
+    <div class="desk black" data-start="42" data-duration="6"><div class="meta">FINAL LEDGER / 26 FEB 1995</div><div class="tag" style="color:#e0524d">FALLOUT</div><div class="title" style="top:330px">£827 million.</div><div class="paper-slip note-card">BARINGS COULD NOT CONTINUE TRADING.<br /><span class="red">ADMINISTRATION.</span></div><div class="stamp" style="left:700px;top:820px">TOO LATE</div><div class="hand" style="left:180px;top:1380px;color:#f4b942">not a glitch.</div></div>
+    <div class="desk paper" data-start="48" data-duration="6.3"><div class="border"></div><div class="tag">THE LESSON</div><div class="title">Invisible risk compounds fastest when nobody can see it.</div><div class="rule-board">Separate the trader.<br />Reconcile the ledger.<br />Challenge the story.<br /><span class="red">Make the hidden number visible.</span></div><div class="hand" style="left:730px;top:1370px">boring controls save banks.</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const scene = (selector, at) => tl.fromTo(selector, { opacity: 0 }, { opacity: 1, duration: .28, ease: "power2.out" }, at);
+    for (const [n, at] of [[2,7],[3,14],[4,21],[5,28],[6,35],[7,42],[8,48]]) scene(`.desk:nth-child(${n})`,at);
+    tl.fromTo("#open-case .case-file", { y:80, rotation:-8, opacity:0 }, { y:0, rotation:-3, opacity:1, duration:.65, ease:"back.out(1.4)" }, .35);
+    tl.fromTo("#open-case .stamp", { scale:1.5, opacity:0, rotation:-8 }, { scale:1, opacity:1, rotation:9, duration:.45, ease:"back.out(1.7)" }, 1.2);
+    tl.fromTo(".desk:nth-child(2) .map", { x:-120, opacity:0 }, { x:0, opacity:1, duration:.65, ease:"power3.out" }, 7.35);
+    tl.fromTo(".desk:nth-child(2) .route", { scaleX:0, transformOrigin:"left" }, { scaleX:1, duration:.8, ease:"power2.inOut" }, 8.1);
+    tl.fromTo(".desk:nth-child(3) .ledger", { x:140, rotation:4, opacity:0 }, { x:0, rotation:-2, opacity:1, duration:.65, ease:"back.out(1.2)" }, 14.3);
+    tl.fromTo(".desk:nth-child(3) .magnify", { scale:0, opacity:0 }, { scale:1, opacity:1, duration:.5, ease:"back.out(1.7)" }, 15.1);
+    tl.fromTo(".desk:nth-child(4) .trade", { y:100, opacity:0 }, { y:0, opacity:1, duration:.5, stagger:.2, ease:"back.out(1.3)" }, 21.3);
+    tl.fromTo(".desk:nth-child(5) .meter-fill", { width:"12%" }, { width:"88%", duration:1.4, ease:"power2.inOut" }, 28.4);
+    tl.fromTo(".desk:nth-child(6) .crash-line", { scaleX:0, transformOrigin:"left" }, { scaleX:1, duration:1.2, ease:"power2.inOut" }, 35.4);
+    tl.fromTo(".desk:nth-child(6) .note-card", { y:80, opacity:0 }, { y:0, opacity:1, duration:.5, ease:"back.out(1.2)" }, 36.3);
+    tl.fromTo(".desk:nth-child(7) .note-card", { y:100, rotation:8, opacity:0 }, { y:0, rotation:2, opacity:1, duration:.6, ease:"back.out(1.3)" }, 42.4);
+    tl.fromTo(".desk:nth-child(7) .stamp", { scale:1.4, opacity:0 }, { scale:1, opacity:1, duration:.45, ease:"back.out(1.7)" }, 43.2);
+    tl.fromTo(".desk:nth-child(8) .rule-board", { y:100, opacity:0, rotation:4 }, { y:0, opacity:1, rotation:-1, duration:.7, ease:"back.out(1.2)" }, 48.4);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["documentary-rebuild"] = tl;
+  </script>
+</template>

@@ -1,1 +1,98 @@
-<template><style>#root{position:absolute;inset:0;background:#241718}.k{position:absolute;left:120px;top:280px;color:#ff5a5f;font-size:26px;letter-spacing:.15em;font-weight:900}.h{position:absolute;left:120px;top:370px;color:#f7f4ea;font-size:72px;line-height:1.02;font-weight:900;width:800px}.chart{position:absolute;left:150px;top:900px;width:760px;height:340px;border-left:5px solid #e8e2d2;border-bottom:5px solid #e8e2d2}.chart:after{content:'';position:absolute;left:30px;top:230px;width:680px;height:6px;background:#ff5a5f;transform:rotate(-25deg);transform-origin:left}.arrow{position:absolute;left:670px;top:920px;color:#ff5a5f;font-size:110px;transform:rotate(-30deg)}.src{position:absolute;left:120px;top:1370px;color:#a9b6ad;font-size:27px}</style><div id="root" data-composition-id="turning"><div class="k clip" data-start="0" data-duration="5.2">TURNING POINT / MARKET MOVE</div><div class="h clip" data-start="0" data-duration="5.2">When the market moved, the fiction ended.</div><div class="chart clip" data-start="0" data-duration="5.2"></div><div class="arrow clip" data-start="0" data-duration="5.2">↘</div><div class="src clip" data-start="0" data-duration="5.2">The position could no longer be financed.</div></div><script>const tl=gsap.timeline({paused:true});tl.fromTo('.h',{x:35,opacity:0},{x:0,opacity:1,duration:.45});tl.fromTo('.chart',{opacity:0,scale:.8},{opacity:1,scale:1,duration:.5},.2);tl.fromTo('.arrow',{x:-40,opacity:0},{x:0,opacity:1,duration:.4,ease:'power3.out'},.7);window.__timelines=window.__timelines||{};window.__timelines['turning']=tl;</script></template>
+<template
+  ><style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #241718;
+    }
+    .k {
+      position: absolute;
+      left: 120px;
+      top: 280px;
+      color: #ff5a5f;
+      font-size: 26px;
+      letter-spacing: 0.15em;
+      font-weight: 900;
+    }
+    .h {
+      position: absolute;
+      left: 120px;
+      top: 370px;
+      color: #f7f4ea;
+      font-size: 72px;
+      line-height: 1.02;
+      font-weight: 900;
+      width: 800px;
+    }
+    .chart {
+      position: absolute;
+      left: 150px;
+      top: 900px;
+      width: 760px;
+      height: 340px;
+      border-left: 5px solid #e8e2d2;
+      border-bottom: 5px solid #e8e2d2;
+    }
+    .chart:after {
+      content: "";
+      position: absolute;
+      left: 30px;
+      top: 230px;
+      width: 680px;
+      height: 6px;
+      background: #ff5a5f;
+      transform: rotate(-25deg);
+      transform-origin: left;
+    }
+    .arrow {
+      position: absolute;
+      left: 670px;
+      top: 920px;
+      color: #ff5a5f;
+      font-size: 110px;
+      transform: rotate(-30deg);
+    }
+    .src {
+      position: absolute;
+      left: 120px;
+      top: 1370px;
+      color: #a9b6ad;
+      font-size: 27px;
+    }
+  </style>
+  <div id="root" data-composition-id="turning">
+    <div class="k clip" data-start="0" data-duration="5.2">
+      TURNING POINT / MARKET MOVE
+    </div>
+    <div class="h clip" data-start="0" data-duration="5.2">
+      When the market moved, the fiction ended.
+    </div>
+    <div class="chart clip" data-start="0" data-duration="5.2"></div>
+    <div class="arrow clip" data-start="0" data-duration="5.2">↘</div>
+    <div class="src clip" data-start="0" data-duration="5.2">
+      The position could no longer be financed.
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      ".h",
+      { x: 35, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.45 },
+    );
+    tl.fromTo(
+      ".chart",
+      { opacity: 0, scale: 0.8 },
+      { opacity: 1, scale: 1, duration: 0.5 },
+      0.2,
+    );
+    tl.fromTo(
+      ".arrow",
+      { x: -40, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.4, ease: "power3.out" },
+      0.7,
+    );
+    window.__timelines = window.__timelines || {};
+    window.__timelines["turning"] = tl;
+  </script></template
+>

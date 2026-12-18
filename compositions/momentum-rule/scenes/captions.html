@@ -1,26 +1,261 @@
 <template>
   <style>
-    #root { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
-    .cap-group { position:absolute; left:120px; top:1090px; width:768px; display:flex; justify-content:center; align-items:center; }
-    .cap-pill { display:inline-flex; flex-wrap:wrap; justify-content:center; gap:14px; padding:16px 28px; border-radius:20px; background:#111622; border:2px solid #263147; }
-    .cap-word { font-size:50px; font-weight:800; line-height:1.15; letter-spacing:-.02em; color:#CBD5E1; display:inline-block; }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .cap-group {
+      position: absolute;
+      left: 120px;
+      top: 1090px;
+      width: 768px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .cap-pill {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      padding: 16px 28px;
+      border-radius: 20px;
+      background: #111622;
+      border: 2px solid #263147;
+    }
+    .cap-word {
+      font-size: 50px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: #cbd5e1;
+      display: inline-block;
+    }
   </style>
-  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920"></div>
+  <div
+    id="root"
+    data-composition-id="captions"
+    data-width="1080"
+    data-height="1920"
+  ></div>
   <script>
-    const GROUPS = [{"id": "c0", "start": 0.0, "end": 0.86, "words": [{"text": "90", "start": 0.0}, {"text": "%", "start": 0.42}, {"text": "of", "start": 0.72}]}, {"id": "c1", "start": 0.86, "end": 1.56, "words": [{"text": "people", "start": 0.86}, {"text": "quit", "start": 1.12}, {"text": "on", "start": 1.42}]}, {"id": "c2", "start": 1.56, "end": 2.02, "words": [{"text": "day", "start": 1.56}, {"text": "three,", "start": 1.7}]}, {"id": "c3", "start": 2.46, "end": 3.08, "words": [{"text": "not", "start": 2.46}, {"text": "because", "start": 2.66}, {"text": "they're", "start": 2.9}]}, {"id": "c4", "start": 3.08, "end": 3.34, "words": [{"text": "lazy,", "start": 3.08}]}, {"id": "c5", "start": 3.88, "end": 4.54, "words": [{"text": "because", "start": 3.88}, {"text": "your", "start": 4.1}, {"text": "brain", "start": 4.28}]}, {"id": "c6", "start": 4.54, "end": 5.64, "words": [{"text": "expects", "start": 4.54}, {"text": "linear", "start": 4.88}, {"text": "progress", "start": 5.22}]}, {"id": "c7", "start": 5.64, "end": 6.86, "words": [{"text": "while", "start": 5.64}, {"text": "real", "start": 6.32}, {"text": "results", "start": 6.52}]}, {"id": "c8", "start": 6.86, "end": 7.8, "words": [{"text": "stay", "start": 6.86}, {"text": "flat", "start": 7.18}, {"text": "before", "start": 7.44}]}, {"id": "c9", "start": 7.8, "end": 8.22, "words": [{"text": "they", "start": 7.8}, {"text": "compound.", "start": 8.0}]}, {"id": "c10", "start": 9.22, "end": 9.62, "words": [{"text": "So", "start": 9.22}, {"text": "shrink", "start": 9.24}, {"text": "day", "start": 9.4}]}, {"id": "c11", "start": 9.62, "end": 10.24, "words": [{"text": "one", "start": 9.62}, {"text": "to", "start": 9.9}, {"text": "five", "start": 10.0}]}, {"id": "c12", "start": 10.24, "end": 10.48, "words": [{"text": "minutes,", "start": 10.24}]}, {"id": "c13", "start": 11.0, "end": 11.64, "words": [{"text": "track", "start": 11.0}, {"text": "the", "start": 11.26}, {"text": "streak", "start": 11.46}]}, {"id": "c14", "start": 11.64, "end": 12.04, "words": [{"text": "visually,", "start": 11.64}]}, {"id": "c15", "start": 12.58, "end": 13.06, "words": [{"text": "and", "start": 12.58}, {"text": "never", "start": 12.72}, {"text": "miss", "start": 12.86}]}, {"id": "c16", "start": 13.06, "end": 13.3, "words": [{"text": "twice.", "start": 13.06}]}, {"id": "c17", "start": 14.22, "end": 14.66, "words": [{"text": "Small", "start": 14.22}, {"text": "reps", "start": 14.22}, {"text": "build", "start": 14.42}]}, {"id": "c18", "start": 14.66, "end": 15.58, "words": [{"text": "unstoppable", "start": 14.66}, {"text": "momentum.", "start": 15.02}]}];
+    const GROUPS = [
+      {
+        id: "c0",
+        start: 0.0,
+        end: 0.86,
+        words: [
+          { text: "90", start: 0.0 },
+          { text: "%", start: 0.42 },
+          { text: "of", start: 0.72 },
+        ],
+      },
+      {
+        id: "c1",
+        start: 0.86,
+        end: 1.56,
+        words: [
+          { text: "people", start: 0.86 },
+          { text: "quit", start: 1.12 },
+          { text: "on", start: 1.42 },
+        ],
+      },
+      {
+        id: "c2",
+        start: 1.56,
+        end: 2.02,
+        words: [
+          { text: "day", start: 1.56 },
+          { text: "three,", start: 1.7 },
+        ],
+      },
+      {
+        id: "c3",
+        start: 2.46,
+        end: 3.08,
+        words: [
+          { text: "not", start: 2.46 },
+          { text: "because", start: 2.66 },
+          { text: "they're", start: 2.9 },
+        ],
+      },
+      {
+        id: "c4",
+        start: 3.08,
+        end: 3.34,
+        words: [{ text: "lazy,", start: 3.08 }],
+      },
+      {
+        id: "c5",
+        start: 3.88,
+        end: 4.54,
+        words: [
+          { text: "because", start: 3.88 },
+          { text: "your", start: 4.1 },
+          { text: "brain", start: 4.28 },
+        ],
+      },
+      {
+        id: "c6",
+        start: 4.54,
+        end: 5.64,
+        words: [
+          { text: "expects", start: 4.54 },
+          { text: "linear", start: 4.88 },
+          { text: "progress", start: 5.22 },
+        ],
+      },
+      {
+        id: "c7",
+        start: 5.64,
+        end: 6.86,
+        words: [
+          { text: "while", start: 5.64 },
+          { text: "real", start: 6.32 },
+          { text: "results", start: 6.52 },
+        ],
+      },
+      {
+        id: "c8",
+        start: 6.86,
+        end: 7.8,
+        words: [
+          { text: "stay", start: 6.86 },
+          { text: "flat", start: 7.18 },
+          { text: "before", start: 7.44 },
+        ],
+      },
+      {
+        id: "c9",
+        start: 7.8,
+        end: 8.22,
+        words: [
+          { text: "they", start: 7.8 },
+          { text: "compound.", start: 8.0 },
+        ],
+      },
+      {
+        id: "c10",
+        start: 9.22,
+        end: 9.62,
+        words: [
+          { text: "So", start: 9.22 },
+          { text: "shrink", start: 9.24 },
+          { text: "day", start: 9.4 },
+        ],
+      },
+      {
+        id: "c11",
+        start: 9.62,
+        end: 10.24,
+        words: [
+          { text: "one", start: 9.62 },
+          { text: "to", start: 9.9 },
+          { text: "five", start: 10.0 },
+        ],
+      },
+      {
+        id: "c12",
+        start: 10.24,
+        end: 10.48,
+        words: [{ text: "minutes,", start: 10.24 }],
+      },
+      {
+        id: "c13",
+        start: 11.0,
+        end: 11.64,
+        words: [
+          { text: "track", start: 11.0 },
+          { text: "the", start: 11.26 },
+          { text: "streak", start: 11.46 },
+        ],
+      },
+      {
+        id: "c14",
+        start: 11.64,
+        end: 12.04,
+        words: [{ text: "visually,", start: 11.64 }],
+      },
+      {
+        id: "c15",
+        start: 12.58,
+        end: 13.06,
+        words: [
+          { text: "and", start: 12.58 },
+          { text: "never", start: 12.72 },
+          { text: "miss", start: 12.86 },
+        ],
+      },
+      {
+        id: "c16",
+        start: 13.06,
+        end: 13.3,
+        words: [{ text: "twice.", start: 13.06 }],
+      },
+      {
+        id: "c17",
+        start: 14.22,
+        end: 14.66,
+        words: [
+          { text: "Small", start: 14.22 },
+          { text: "reps", start: 14.22 },
+          { text: "build", start: 14.42 },
+        ],
+      },
+      {
+        id: "c18",
+        start: 14.66,
+        end: 15.58,
+        words: [
+          { text: "unstoppable", start: 14.66 },
+          { text: "momentum.", start: 15.02 },
+        ],
+      },
+    ];
     const root = document.getElementById("root");
-    const tl = gsap.timeline({ paused:true });
+    const tl = gsap.timeline({ paused: true });
     for (const g of GROUPS) {
-      const box = document.createElement("div"); box.id = "cap-" + g.id; box.className = "cap-group"; box.style.opacity = "0"; box.style.visibility = "hidden";
-      const pill = document.createElement("div"); pill.className = "cap-pill";
-      const els = g.words.map(w => { const s=document.createElement("span"); s.className="cap-word"; s.textContent=w.text; pill.appendChild(s); return {el:s,start:w.start}; });
-      box.appendChild(pill); root.appendChild(box);
-      tl.set(box, {visibility:"visible"}, g.start);
-      tl.fromTo(box, {opacity:0,y:10}, {opacity:1,y:0,duration:.1,ease:"power3.out"}, g.start);
-      els.forEach((w,i) => { tl.to(w.el, {color:"#FF4D4F",scale:1.07,duration:.08,ease:"power2.out"}, w.start); if(i) tl.to(els[i-1].el, {color:"#CBD5E1",scale:1,duration:.08}, w.start); });
-      const fade = Math.max(g.start+.12, g.end-.1);
-      tl.to(box, {opacity:0,duration:.1,ease:"power2.in"}, fade);
-      tl.set(box, {opacity:0,visibility:"hidden"}, g.end);
+      const box = document.createElement("div");
+      box.id = "cap-" + g.id;
+      box.className = "cap-group";
+      box.style.opacity = "0";
+      box.style.visibility = "hidden";
+      const pill = document.createElement("div");
+      pill.className = "cap-pill";
+      const els = g.words.map((w) => {
+        const s = document.createElement("span");
+        s.className = "cap-word";
+        s.textContent = w.text;
+        pill.appendChild(s);
+        return { el: s, start: w.start };
+      });
+      box.appendChild(pill);
+      root.appendChild(box);
+      tl.set(box, { visibility: "visible" }, g.start);
+      tl.fromTo(
+        box,
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.1, ease: "power3.out" },
+        g.start,
+      );
+      els.forEach((w, i) => {
+        tl.to(
+          w.el,
+          { color: "#FF4D4F", scale: 1.07, duration: 0.08, ease: "power2.out" },
+          w.start,
+        );
+        if (i)
+          tl.to(
+            els[i - 1].el,
+            { color: "#CBD5E1", scale: 1, duration: 0.08 },
+            w.start,
+          );
+      });
+      const fade = Math.max(g.start + 0.12, g.end - 0.1);
+      tl.to(box, { opacity: 0, duration: 0.1, ease: "power2.in" }, fade);
+      tl.set(box, { opacity: 0, visibility: "hidden" }, g.end);
     }
     window.__timelines = window.__timelines || {};
     window.__timelines["captions"] = tl;

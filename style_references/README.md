@@ -22,6 +22,10 @@ References are inspiration and style constraints, not content to copy. The
 agent should inspect them before creating a project and combine the reference
 style with the matching `content_profiles/<genre>.json` profile.
 
+For finance, the files in `examples/` are the supplied visual reference set.
+The agent must inspect them before planning a finance composition and record
+which reference treatment it used in the project manifest.
+
 To analyze videos in a genre folder:
 
 ```bash

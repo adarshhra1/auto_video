@@ -1,9 +1,9 @@
 <template>
   <style>
     #root { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
-    .cap-group { position:absolute; left:120px; top:1490px; width:768px; display:flex; justify-content:center; align-items:center; }
+    .cap-group { position:absolute; left:120px; top:1660px; width:768px; min-height:58px; display:flex; justify-content:center; align-items:center; }
     .cap-pill { display:inline-flex; flex-wrap:wrap; justify-content:center; gap:10px; padding:0; background:transparent; border:0; box-shadow:none; }
-    .cap-word { font-size:44px; font-weight:800; line-height:1.08; letter-spacing:-.02em; color:#FFFFFF; display:inline-block; text-shadow:0 3px 8px rgba(0,0,0,.78); }
+    .cap-word { font-size:44px; font-weight:800; line-height:1.08; letter-spacing:-.02em; color:#FFFFFF !important; display:inline-block; text-shadow:0 3px 8px rgba(0,0,0,.88); }
   </style>
   <div id="root" data-composition-id="captions" data-width="1080" data-height="1920"></div>
   <script>
@@ -15,11 +15,11 @@
       const pill = document.createElement("div"); pill.className = "cap-pill";
       const els = g.words.map(w => { const s=document.createElement("span"); s.className="cap-word"; s.textContent=w.text; pill.appendChild(s); return {el:s,start:w.start}; });
       box.appendChild(pill); root.appendChild(box);
+      // Each spoken group exclusively owns the caption lane.
+      tl.set(".cap-group", {opacity:0, visibility:"hidden"}, g.start);
       tl.set(box, {visibility:"visible"}, g.start);
       tl.fromTo(box, {opacity:0,y:10}, {opacity:1,y:0,duration:.1,ease:"power3.out"}, g.start);
       els.forEach((w,i) => { tl.set(w.el, {color:"#FFFFFF",scale:1}, w.start); });
-      const fade = Math.max(g.start+.12, g.end-.1);
-      tl.to(box, {opacity:0,duration:.1,ease:"power2.in"}, fade);
       tl.set(box, {opacity:0,visibility:"hidden"}, g.end);
     }
     window.__timelines = window.__timelines || {};

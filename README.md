@@ -105,3 +105,110 @@ short videos, contact sheets, and `notes.md` files there. Pass a different
 folder with `--style-reference-dir PATH` when a project needs a campaign- or
 brand-specific look. The selected reference directory and its files are saved
 in the project manifest.
+
+Finance videos additionally route through the project-local skills in
+`.agents/skills/`: style sampling, real-media selection, hand-drawn paint-on
+animation, collage seam planning, and final MP4 polish/QA. See `AGENTS.md` and
+`.agents/rules/skill_routing.md` for the required order.
+
+All composition source is intentionally kept human-readable. Do not create
+single-line HTML scenes; run the repository-local Prettier formatter after
+mechanical changes and then rerun HyperFrames validation.
+
+## YouTube publishing
+
+Publishing is channel-aware. Copy `config/youtube_channels.example.json` to
+`config/youtube_channels.json`, replace each `channel_id`, and set one OAuth
+refresh-token environment variable per channel in `.env`. The OAuth client must
+be a Google project with the YouTube Data API v3 enabled and the
+`https://www.googleapis.com/auth/youtube.upload` scope. Refresh tokens stay only
+in `.env` and are never written to the repository.
+
+After a verified build, upload with a safe private default:
+
+```bash
+.venv/bin/python scripts/youtube_upload.py \
+  --video output/topic-youtube.mp4 \
+  --metadata work/topic-youtube/metadata.json \
+  --channel finance \
+  --config config/youtube_channels.json \
+  --dry-run
+```
+
+Remove `--dry-run` only after checking the plan. Use `--privacy public|unlisted`
+when appropriate, `--publish-at 2026-12-20T10:00:00Z` for scheduled private
+uploads, and `--thumbnail PATH.jpg` for a custom thumbnail. The script verifies
+the OAuth token belongs to the configured channel, uses resumable upload, and
+writes `work/<slug>/youtube_upload.json` to prevent accidental duplicates. Use
+`--force` only when a second upload is intentional. Each format can route to a
+different channel by selecting its `--channel` key.
+
+### Human review gate
+
+Rendered YouTube videos are never uploadable immediately. A YouTube build
+creates `work/<slug>/youtube_review.json` with status `pending`. Start the local
+review queue:
+
+```bash
+.venv/bin/python scripts/youtube_review.py serve
+```
+
+Open `http://127.0.0.1:8765`, watch the video in the browser, inspect the
+generated title and description, approve it, or leave a change request. The
+command-line alternatives are:
+
+```bash
+.venv/bin/python scripts/youtube_review.py list
+.venv/bin/python scripts/youtube_review.py approve topic-youtube
+.venv/bin/python scripts/youtube_review.py comment topic-youtube "Tighten the hook"
+```
+
+`youtube_upload.py` refuses to upload unless the review status is explicitly
+`approved`. Comments remain in the review JSON for the agent to use on the next
+revision. Supply the finished thumbnail during upload with `--thumbnail
+PATH.jpg`; the generated YouTube metadata already provides the title,
+description, chapters, and tags.
+
+### Review from iCloud
+
+If you are away from the laptop, use the single `YOUTUBE_REVIEW.md` file in the
+`check_video` iCloud folder. Each video has its own `## Video: <slug>` section.
+Watch the matching MP4, edit that section's `Status: PENDING` to
+`Status: APPROVED`, and add feedback under `## Feedback`. On the next upload
+run, the agent imports that synced Markdown file automatically. `CHANGES_REQUESTED`
+or any missing/unknown status blocks upload. You can also export a packet
+manually with:
+
+```bash
+.venv/bin/python scripts/youtube_review.py export topic-youtube
+```
+
+The same approval queue covers Instagram Reels. Build with
+`--platform instagram`; the rendered Reel is added to the same
+`YOUTUBE_REVIEW.md` file with its caption/hook and feedback section. After
+changing that Reel's status to `APPROVED`, publish it with:
+
+```bash
+.venv/bin/python scripts/instagram_upload.py \
+  --video-url https://your-public-host.example/reel.mp4 \
+  --metadata work/topic-reel/metadata.json \
+  --dry-run
+```
+
+Remove `--dry-run` after setting `INSTAGRAM_USER_ID` and
+`INSTAGRAM_ACCESS_TOKEN`. Meta's Reel API requires a public HTTPS video URL;
+the iCloud copy is for review and approval, not a URL Meta can fetch. The
+publisher creates a Reel container, waits for processing, then publishes only
+after the shared approval file says `APPROVED`.
+
+Every rendered YouTube or Instagram video also gets `work/<slug>/thumbnails/`
+with `youtube_thumbnail.jpg` (1280×720) and `instagram_cover.jpg` (1080×1920).
+These are extracted from the finished MP4 and receive the generated title/hook
+as an overlay. YouTube upload refuses to proceed without its thumbnail;
+`--thumbnail PATH.jpg` can override it after a manual revision.
+Before delivery, `scripts/thumbnail_qa.py` checks both dimensions, file
+integrity/size, and title wrapping; a title that would require more than three
+lines fails the build instead of reaching the cloud review folder.
+The agent must also open and inspect both JPEGs after generation. If the crop,
+contrast, title placement, or hook is poor, it must regenerate and inspect
+again before copying anything to iCloud.
