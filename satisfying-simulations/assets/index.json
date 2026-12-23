@@ -1,0 +1,40 @@
+{
+  "index_version": 1,
+  "updated_at": "2026-12-23T03:11:37.780765+00:00",
+  "assets_dir": "assets/themes",
+  "assets": [
+    {
+      "asset_id": "astrolabe-reliquary",
+      "name": "The Astrolabe Reliquary",
+      "version": "1.0.0",
+      "status": "registered",
+      "description": "Nocturnal brass-and-glass astrolabe shrine: 160-segment riveted bronze armillary chamber, beveled ivory/brass sword needle, five-generation ember-glass beads, burst-only bronze shards and coral shock ring on near-black ink.",
+      "path": "assets/themes/astrolabe-reliquary",
+      "theme_module": "assets/themes/astrolabe-reliquary/theme.py",
+      "design_sheet": "assets/themes/astrolabe-reliquary/design_sheet.md",
+      "prototypes": [
+        "assets/themes/astrolabe-reliquary/prototypes/opening_scene.png",
+        "assets/themes/astrolabe-reliquary/prototypes/asset_sheet.png",
+        "assets/themes/astrolabe-reliquary/prototypes/representative_composition.png"
+      ],
+      "default_spec": "specs/approved/astrolabe-reliquary-001.json",
+      "source_run": "runs/2026-12-22_astrolabe-reliquary-001",
+      "tags": [
+        "astrolabe",
+        "bronze",
+        "glass",
+        "nocturnal",
+        "format-A",
+        "sword-splitter"
+      ],
+      "sha256": {
+        "assets/themes/astrolabe-reliquary/theme.py": "9f07f116760645d90cb12670591700aafbc9088800e6d3f5bd0f4e80f7010d3b",
+        "assets/themes/astrolabe-reliquary/design_sheet.md": "452ba4f45c2e50842cda12c7be9214084b38936874cb17bd6b2a490b07d5eed5",
+        "assets/themes/astrolabe-reliquary/make_design_prototypes.py": "18041c67c4f8533a7c4922605bcae2e53258943fe3c516b939f64fdcf04bbc3f",
+        "assets/themes/astrolabe-reliquary/prototypes/opening_scene.png": "a141405ba64f6a2dd5e628c4286a0a8934b439f183765a975fc0cae65d318ced",
+        "assets/themes/astrolabe-reliquary/prototypes/asset_sheet.png": "34c1489bc096249bdc8150bb8295479d197d575cf961457c6228e177afe46d15",
+        "assets/themes/astrolabe-reliquary/prototypes/representative_composition.png": "b6e552410d9656888c24182a38e03e05cb09928fe013bfb2c2b3a0d829024933"
+      }
+    }
+  ]
+}

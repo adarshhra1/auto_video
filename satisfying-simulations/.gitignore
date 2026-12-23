@@ -1,0 +1,14 @@
+# Generated render evidence and runs (recreate with the pipeline tools)
+outputs/
+tmp/
+runs/*
+!runs/.gitkeep
+
+# Python/test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# OS noise
+.DS_Store

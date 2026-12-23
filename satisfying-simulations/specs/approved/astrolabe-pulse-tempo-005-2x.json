@@ -1,0 +1,450 @@
+{
+  "spec_version": 2,
+  "video_id": "astrolabe-pulse-tempo-005-2x",
+  "title": "The Astrolabe Reliquary — Gentle Pulse — Double Sword Speed",
+  "sub_format": "A",
+  "concept_one_line": "At twice the sword speed, the blade makes a restrained smooth tempo pulse while keeping the glass bead reaction.",
+  "on_screen_text": false,
+  "theme": "The Astrolabe Reliquary: a midnight brass-and-glass clockwork shrine where a rotating ceremonial sword splits glowing ember beads inside a segmented armillary chamber.",
+  "viewer_experience": "From frame 0 the viewer sees a single warm ember bead suspended at the heart of a dark astrolabe reliquary; every blade pass doubles its glow, the five alchemical bead tints multiply and fill the ring, then the packed constellation shatters the brass chamber outward in a single earned burst.",
+  "visual_hook": "A luminous ivory-gold ember bead hangs at the centre of a riveted bronze armillary ring as a long beveled sword needle begins its slow rotation from the twelve o-clock position.",
+  "progression": "At twice the sword speed, the blade makes a restrained smooth tempo pulse while keeping the glass bead reaction.",
+  "payoff_image": "At measured 75% fill the segmented bronze chamber fractures into 160 spinning brass-and-enamel shards while the entire packed bead constellation surges outward around a restrained coral shock ring, then holds open against the midnight backdrop.",
+  "originality": "Instead of a plain dark circle with flat coloured dots, the scene is a designed astronomical instrument: riveted bronze ring, engraved reliquary dial, beveled sword needle with an ivory edge and brass fuller, and glass beads with generation-specific facet rims and internal highlights. No text, no external assets and no stock imagery are used.",
+  "visual_design": {
+    "design_sheet_path": "runs/2026-12-22_astrolabe-reliquary-001/previews/design/visual_design_sheet.md",
+    "art_direction": "Nocturnal brass-and-glass astronomical reliquary, inspired by antique armillary instruments and stained-glass optics but drawn entirely from original local vector-style PIL geometry; mood is quiet, precise, warm and mysterious.",
+    "material_language": "Aged bronze housing with satin highlights and dark patina, ivory-enamel blade edge with brass fuller, oxidised teal enamel inner rim, and lit glass beads with crisp rim lights and tiny specular pins.",
+    "lighting": "Single warm key light from the upper left on bronze and blade, cool teal ambient fill from the reliquary ring, soft radial halo behind the chamber, and each glass bead lit with a bright upper-left rim and darker lower-right body.",
+    "background": "Near-black #07090D with a restrained deep-teal radial glow behind the chamber and faint engraved concentric astrolabe rings; no grain, no text, no borders.",
+    "palette_roles": {
+      "primary": "#F7E8C3",
+      "secondary": "#E0A84C",
+      "accent": "#62D8CF",
+      "payoff": "#FF7A59",
+      "supporting_1": "#9A86F5",
+      "supporting_2": "#3A4352"
+    },
+    "shape_language": "Precise circular armillary geometry and long tapered sword silhouette contrast with rounded glass beads; every edge has a highlight/shadow bevel so silhouettes read as physical metal and glass, never flat debug shapes.",
+    "edge_and_surface": "Sprite pre-rendering at 4x then LANCZOS downsample gives antialiased rims; bronze gets concentric bevel strokes and rivet bosses, blade gets a bright edge and fuller groove, beads get dark glass interior with crescent rim light and specular point.",
+    "layering_draw_order": [
+      "background",
+      "chamber_frame",
+      "blade_behind_balls",
+      "balls",
+      "burst_shards"
+    ],
+    "progression_visual_system": "Bead generation cycles deterministically through five alchemical tints: 0 ivory, 1 gold, 2 teal, 3 coral, 4 amethyst, then repeats; active splitting therefore paints the pile in shifting spectral waves with no random colour assignment.",
+    "camera_framing": "Static centred camera; chamber outer collar spans x=25..1055 and y=445..1475 leaving generous dark top and bottom; core action stays centred for phone legibility with no text or UI safe-zone conflicts.",
+    "climax_treatment": "At the baked burst event only, the bronze ring vanishes into 160 deterministic spinning shards with a thin expanding coral shock ring and a brief warm inner flash; the bead constellation remains fully visible through the 2.0 s hold before the 0.4 s presentation fade returns to frame 0.",
+    "prototype_paths": [
+      "runs/2026-12-22_astrolabe-reliquary-001/previews/design/opening_scene.png",
+      "runs/2026-12-22_astrolabe-reliquary-001/previews/design/asset_sheet.png",
+      "runs/2026-12-22_astrolabe-reliquary-001/previews/design/representative_composition.png"
+    ]
+  },
+  "container": "Segmented bronze armillary chamber centred at (540, 960), inner radius 460 px, 28 px handcrafted wall segments.",
+  "mover": "The blade repeatedly eases and accelerates in a smooth pulse. Sword angular speed is doubled to 2.9 rad/s.",
+  "objects": "Split children use upward launch range [610, 860] px/s and sideways range [155, 355] px/s.",
+  "palette": [
+    "#F7E8C3",
+    "#E0A84C",
+    "#62D8CF",
+    "#FF7A59",
+    "#9A86F5",
+    "#3A4352"
+  ],
+  "background": "#07090D",
+  "ending_payoff": "When measured fill ratio reaches 0.75 and safety checks pass, the armillary walls and blade are removed by a queued transition and every bead receives a seeded outward burst impulse from 150 px below centre; a coral shockwave and 160 deterministic brass shards mark the same burst before the 2.0 s hold.",
+  "changed_surface_elements": [
+    "Layer 1: near-black #07090D astrolabe backdrop with a soft deep-teal radial halo and engraved concentric reliquary rings, no texture noise or text.",
+    "Layer 2: 160-segment bronze armillary chamber with outer support collar, rivet bosses, teal inner enamel line and beveled inner lip, broadening the 28 px physical wall into a readable bronze ring.",
+    "Layer 3: beveled sword needle with engraved brass fuller, ivory cutting edge, central brass hub jewel and restrained warm highlight, rotating behind the beads.",
+    "Layer 4: ember-glass beads built from a dark glass body, rim light, inner facet crescent and specular pin, cycling ivory → gold → teal → coral → amethyst by generation.",
+    "Layer 5: burst-only coral shock ring and 160 rotating bronze/enamel wall shards seeded from the burst event, never present before the burst.",
+    "Colour system: six-colour nocturnal palette (#07090D, #F7E8C3, #E0A84C, #62D8CF, #FF7A59, #9A86F5, plus support #3A4352) with generation hues distinguishable at phone size."
+  ],
+  "changed_rule_numbers": {
+    "split_cooldown_seconds": 1.2,
+    "fill_threshold": 0.75,
+    "blade_angular_speed_rad_per_s": 2.9,
+    "split_up_impulse_min_px_per_s": 610,
+    "split_side_impulse_min_px_per_s": 155,
+    "post_burst_hold_seconds": 2.0,
+    "split_up_impulse_max_px_per_s": 860,
+    "split_side_impulse_max_px_per_s": 355
+  },
+  "duration_seconds": 24,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "seed": 28,
+  "single_variable": "Pulse Tempo with sword speed doubled",
+  "flat_2d": false,
+  "audio_plan": "Event-driven split and burst sounds only; no music or voiceover.",
+  "script_name": "pipeline.py",
+  "output_name": "astrolabe-pulse-tempo-005-2x.mp4",
+  "simulation": {
+    "engine": "pymunk",
+    "engine_version": "7.4.0",
+    "dimension": "2d",
+    "world_units": "logical_px_1080x1920",
+    "timestep_seconds": 0.004166666666666667,
+    "gravity": {
+      "x": 0,
+      "y": 1750
+    },
+    "initial_entity_count": 1,
+    "initial_position": {
+      "x": 540,
+      "y": 960
+    },
+    "initial_velocity_px_per_second": {
+      "x": 0,
+      "y": 0
+    },
+    "entities": [
+      {
+        "id": "ball",
+        "shape": "circle",
+        "radius_px": 15,
+        "mass": 1.0,
+        "generation": 0,
+        "restitution": 0.78,
+        "friction": 0.16
+      }
+    ],
+    "colliders": [
+      {
+        "id": "chamber",
+        "shape": "wall_segments",
+        "segments": 160,
+        "center": {
+          "x": 540,
+          "y": 960
+        },
+        "inner_radius_px": 460,
+        "wall_thickness_px": 28,
+        "restitution": 0.68,
+        "friction": 0.12
+      }
+    ],
+    "sensors": [
+      {
+        "id": "blade",
+        "shape": "segment",
+        "sensor_only": true,
+        "collision_type": "blade_sensor",
+        "body_type": "kinematic",
+        "center": {
+          "x": 540,
+          "y": 960
+        },
+        "inner_radius_px": 40,
+        "outer_radius_px": 460,
+        "initial_angle_deg": -90,
+        "angular_speed_rad_per_s": 2.9,
+        "collision_response": "none",
+        "speed_profile": {
+          "type": "pulse",
+          "amplitude": 0.1,
+          "period_s": 8.0,
+          "phase_rad": -1.0,
+          "sharpness": 2.5
+        }
+      }
+    ],
+    "collision_filters": {
+      "categories": {
+        "chamber_wall": 1,
+        "ball": 2,
+        "blade_sensor": 4
+      },
+      "masks": {
+        "chamber_wall": [
+          "ball"
+        ],
+        "ball": [
+          "chamber_wall",
+          "ball",
+          "blade_sensor"
+        ],
+        "blade_sensor": [
+          "ball"
+        ]
+      }
+    },
+    "materials": {
+      "ball": {
+        "restitution": 0.78,
+        "friction": 0.16
+      },
+      "chamber": {
+        "restitution": 0.68,
+        "friction": 0.12
+      },
+      "blade": {
+        "sensor": true,
+        "collision_response": "none"
+      }
+    },
+    "rules": [
+      {
+        "id": "split_rule",
+        "event": "blade_contact_begin",
+        "trigger": "blade_sensor_begin",
+        "conditions": {
+          "contact_begin": true,
+          "cooldown_seconds": 1.2,
+          "contacting": "blade"
+        },
+        "cooldown_seconds": 1.2,
+        "action": "convert_one_to_two_next_generation",
+        "queue": "apply_after_space_step",
+        "splits_into": 2,
+        "offset_px_min": 34,
+        "impulse": {
+          "up_px_per_s": [
+            610,
+            860
+          ],
+          "side_px_per_s": [
+            155,
+            355
+          ]
+        },
+        "state_changes": [
+          "remove source ball",
+          "spawn two next-generation balls",
+          "increment entity count by one"
+        ],
+        "blade_contact_mode": "sensor_only",
+        "blade_collision_response": "none",
+        "sustained_contact_force": false,
+        "blade_passes_through": true
+      },
+      {
+        "id": "burst_rule",
+        "event": "fill_ratio_reaches_threshold",
+        "trigger": "measured_fill_ratio",
+        "conditions": {
+          "fill_threshold": 0.75,
+          "all_balls_contained": true,
+          "safety_checks": true
+        },
+        "queue": "apply_after_space_step",
+        "action": "state_transition_burst",
+        "burst_source_offset": {
+          "x": 0,
+          "y": 150
+        },
+        "impulse": {
+          "speed_px_per_s": [
+            500,
+            1700
+          ],
+          "sideways_px_per_s": [
+            -350,
+            350
+          ],
+          "upward_px_per_s": [
+            0,
+            900
+          ]
+        },
+        "post_burst_hold_seconds": [
+          1.5,
+          2.5
+        ],
+        "state_changes": [
+          "remove chamber walls and blade through queued transition",
+          "apply seeded outward burst impulse to all balls",
+          "enter post_burst state"
+        ]
+      }
+    ],
+    "counters": {
+      "entity_count": {
+        "initial": 1,
+        "increment": "accepted_split"
+      },
+      "generation": {
+        "starts_at": 0,
+        "increment": "per_split"
+      }
+    },
+    "payoff_trigger": {
+      "type": "state_threshold",
+      "metric": "fill_ratio",
+      "operator": ">=",
+      "value_rule": "burst_rule.conditions.fill_threshold",
+      "not_time_based": true
+    },
+    "population_cap": 900,
+    "spawn_rate_cap_per_second": 900,
+    "max_total_spawned": 2000,
+    "max_speed_px_per_second": 1700,
+    "min_entity_radius_px": 15,
+    "min_wall_thickness_px": 28,
+    "sleeping": false,
+    "rule_queue": {
+      "applied_after": "Space.step",
+      "forbidden_inside_callback": [
+        "add_body",
+        "remove_body",
+        "add_shape",
+        "remove_shape"
+      ]
+    },
+    "seed_search": {
+      "seed_start": 1,
+      "seed_end": 40,
+      "acceptance_thresholds": {
+        "first_split_seconds": [
+          0.75,
+          1.75
+        ],
+        "payoff_seconds": [
+          17.5,
+          22.5
+        ],
+        "min_quality_score": 75,
+        "zero_pre_payoff_escapes": true
+      },
+      "scoring_weights": {
+        "opening_clarity": 0.2,
+        "split_distribution": 0.2,
+        "progression_density": 0.2,
+        "spatial_balance": 0.15,
+        "payoff_timing_impact": 0.15,
+        "trajectory_variety": 0.1
+      },
+      "rejection_reasons": [
+        "first_split_outside_opening_window",
+        "payoff_not_reached_naturally",
+        "pre_payoff_escape_or_invalid_state",
+        "safety_cap_hit_before_payoff",
+        "dead_section_or_unreadable_pile"
+      ]
+    },
+    "bake": {
+      "format": "jsonl.gz",
+      "precision_decimals": 6,
+      "include_rotations": true,
+      "include_generations": true,
+      "include_entity_ids": true,
+      "state_hash": "sha256"
+    },
+    "renderer": {
+      "consumes": "bake_only",
+      "theme_module": "theme.py",
+      "draw_order": [
+        "chamber",
+        "blade",
+        "balls",
+        "burst_shards"
+      ],
+      "no_text_overlays": true,
+      "effects_must_not_hide_physics": true,
+      "supersampling": 2
+    },
+    "audio": {
+      "event_driven": true,
+      "music": false,
+      "voiceover": false,
+      "sample_rate": 48000,
+      "channels": 2,
+      "max_simultaneous_voices": 8,
+      "split_click": true,
+      "burst_sound": true,
+      "sound_only_for_accepted_events": true,
+      "loudness_target_lufs": -14,
+      "true_peak_max_dbtp": -1.5,
+      "aac_bitrate_bps": 192000
+    }
+  },
+  "rendering": {
+    "camera": "static_centered_no_drift",
+    "canvas": {
+      "width": 1080,
+      "height": 1920
+    },
+    "fps": 30,
+    "color_space": "bt709_sdr",
+    "antialiased": true,
+    "no_text_overlays": true,
+    "visual_world": "The Astrolabe Reliquary: riveted bronze armillary chamber, beveled ivory-and-brass sword needle, five-tint ember-glass beads, coral burst shock ring and bronze shards on near-black ink. Baked state only, no text overlays."
+  },
+  "export": {
+    "container": "mp4",
+    "video_codec": "h264",
+    "profile": "high",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "pixel_format": "yuv420p",
+    "progressive": true,
+    "square_pixels": true,
+    "color_space": "bt709",
+    "crf": 19,
+    "crf_range": [
+      18,
+      20
+    ],
+    "faststart": true,
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2,
+    "audio_bitrate_bps": 192000,
+    "duration_seconds_range": [
+      16.5,
+      27.5
+    ]
+  },
+  "qa": {
+    "pass_score": 85,
+    "min_category_fraction": 0.6,
+    "critical_defect_allowed": false,
+    "contact_sheet_percentages": [
+      0,
+      5,
+      10,
+      25,
+      50,
+      75,
+      90,
+      95,
+      100
+    ],
+    "score_weights": {
+      "theme_originality": 10,
+      "visual_asset_design": 25,
+      "opening_first_event": 10,
+      "physical_correctness": 15,
+      "escalation_progression": 10,
+      "payoff_clarity": 10,
+      "sound_design": 10,
+      "ending_loop": 5,
+      "technical_export": 5
+    },
+    "automatic_rejections": [
+      "faked_or_timed_physical_event",
+      "incorrect_starting_state_or_rule",
+      "pre_payoff_escape_or_broken_collision",
+      "unexplained_entity_count_discrepancy",
+      "nan_or_unstable_simulation",
+      "payoff_does_not_occur_naturally",
+      "unreadable_or_visually_broken_final_pile",
+      "audio_clipping_missing_or_mistimed",
+      "corrupt_export_or_wrong_media_properties",
+      "copied_reference_design_or_unlicensed_asset"
+    ]
+  },
+  "user_overrides": {
+    "authorized": true,
+    "request": "User explicitly requested rerunning each successful variation with sword speed increased by 2x.",
+    "base_video_id": "astrolabe-pulse-tempo-003",
+    "blade_angular_speed_multiplier": 2.0,
+    "split_bounce_multiplier": 1.01
+  }
+}
