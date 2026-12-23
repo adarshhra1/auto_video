@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video review</title>
+<style>
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+  margin: 2rem;
+  background: #0b0e14;
+  color: #e8ecf4;
+}
+h1 { font-size: 1.4rem; }
+p { max-width: 900px; line-height: 1.5; }
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 1.5rem;
+}
+th, td {
+  border: 1px solid #232b3a;
+  padding: 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: #171c28; }
+a { color: #5b8cff; }
+code {
+  background: #171c28;
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+}
+</style></head>
+<body>
+<h1>Video review — decide what uploads</h1>
+<p>Static fallback generated from registry.json; decisions cannot be
+saved from this file. Interactive page (primary): run
+<code>../.venv/bin/python review_server.py</code> from
+satisfying-simulations/ (or double-click start-review.command), then
+open <code>http://127.0.0.1:8766</code> — watch, approve/reject, or
+comment + request revision there. Chat
+(<code>approve X, reject Y, revise Z: comment</code>) and the
+review.py CLI still work. Only approved videos upload.</p>
+<table>
+<tr><th>Video</th><th>Change made</th><th>File</th>
+<th>Decision</th><th>Comment</th></tr>
+<tr><td>batch-20261223-01-sword-slower</td><td>Sword speed 2.48x (from 4x)</td><td><a href="/Users/adarsh/Everything/auto_videos/satisfying-simulations/runs/2026-12-23_batch-20261223-01-sword-slower/exports/batch-20261223-01-sword-slower.mp4">open MP4</a><br><small>/Users/adarsh/Everything/auto_videos/satisfying-simulations/runs/2026-12-23_batch-20261223-01-sword-slower/exports/batch-20261223-01-sword-slower.mp4</small></td><td>awaiting_review</td><td>-</td></tr>
+<tr><td>astrolabe-wide-scatter-003-4x-v2</td><td>blade_speed x4.0; split_bounce x1.1; The Astrolabe Reliquary — Wide Scatter Reaction — 4x Sword Speed</td><td>not rendered<br><small></small></td><td>approved</td><td>Already on YouTube; approved for Instagram upload when Meta OAuth is ready.</td></tr>
+<tr><td>unknown-spec-instagram-reel-dhqiqxy8rw</td><td>-</td><td>not rendered<br><small></small></td><td>approved</td><td>Already uploaded before review system existed.</td></tr>
+</table>
+</body></html>

@@ -82,6 +82,7 @@ def cmd_new_run(args: argparse.Namespace) -> int:
         video_id=args.video_id,
         runs_dir=Path(args.runs_dir) if args.runs_dir else None,
         asset_id=args.asset,
+        reuse_existing=getattr(args, 'reuse_existing', False),
     )
     _print({"run_dir": str(run_dir), "manifest": str(run_dir / "manifest.json")})
     return 0
@@ -469,6 +470,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--video-id", default=None)
     p.add_argument("--runs-dir", default=None)
     p.add_argument("--asset", default=None, help="Reusable asset id to materialize into the run")
+    p.add_argument("--reuse-existing", action="store_true",
+                   help="Retry: reuse existing run folder, refresh spec.json")
     p.set_defaults(func=cmd_new_run)
 
     p = sub.add_parser("new-spec", help="Create a new approved spec from an existing base spec")

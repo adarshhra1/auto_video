@@ -10,7 +10,7 @@ work/<slug>/            scripts, transcripts, metadata, snapshots, reports
 output/                 final rendered MP4 files
 inputs/assets/          optional footage, images, logos, music, and SFX
 reference_reels/        examples used to learn a genre or brand style
-satisfying-simulations/ v2 Pymunk 7 simulation pipeline, specs/, src/sse/, tests/, runs/, legacy_v0/
+satisfying-simulations/ v2 Pymunk 7 simulation pipeline, specs/, src/sse/, tests/, runs/, legacy_v0/, batch_videos/ (N-variant batch, N set per request, setup not yet run)
 video-studio/clipping/  offline Twitch clipping pipeline, config/, src/, tests/
 instagram-publisher/    manual local-file Instagram Reels publisher (Facebook Login + resumable upload)
 youtube-uploader/       local-file YouTube Shorts uploader (Data API v3 resumable upload, --profile twoballloop, public by default)

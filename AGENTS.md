@@ -17,6 +17,9 @@ This repo contains three separate pipelines. **Read only what your task needs** 
 - Satisfying simulations: `satisfying-simulations/README.md` first (entry point / workflow), then `satisfying-simulations/AGENTS.md` + `PIPELINE.md`; code in `src/sse/` only as needed (`legacy_v0/` is archived reference only).
 - Twitch clipping: `video-studio/clipping/README.md` + `src/clipper/` only as needed; `scripts/clipper doctor` verifies setup.
 - YouTube uploads: the "YouTube uploads — @twoballloop (live)" section below + `youtube-uploader/README.md` only.
+- Batch videos (N simulation videos per batch to YouTube+Instagram, N set by Adarsh per request): `satisfying-simulations/batch_videos/README.md` only. Setup 2026-12-23, NOT yet run; first execute needs Adarsh's explicit go. Agents never watch/QC these videos.
+- Video registry (which simulation specs exist / are rendered / uploaded to YouTube+Instagram / pending / cleaned): `satisfying-simulations/registry.md` to read, `registry.json` + `registry.py` (`sync|status|mark-uploaded|mark-cleaned`) to update. Cross-batch source of truth; check before uploading anything old, update after every upload/cleanup.
+- Video review gate: Adarsh decides which simulation videos upload (only `approved` upload; new renders `awaiting_review`). Primary interface: interactive page — he double-clicks `satisfying-simulations/start-review.command` (or runs `review_server.py` there) and decides at http://127.0.0.1:8766; Muse cannot start it (no Mac shell). If he says approve/reject/revise in chat, record verbatim via `satisfying-simulations/review.py`; static fallback `review.md`/`review.html`. Next run processes `revise_requested` comments into new spec JSONs first. See `batch_videos/README.md` Review gate.
 - Ignored/generated (never read by default): `.venv/`, `.tools/`, `node_modules/`, `work/`, `output/`, `satisfying-simulations/outputs/`, `satisfying-simulations/runs/`, `video-studio/clipping/data|logs|reports/`, `Pipelines Instructions/Video Creation Guide/`, `Pipelines Instructions/.archive/`.
 - Full source runbooks/reference docs are reference-only; read them only when implementing or changing pipeline contracts. Prefer targeted `grep`/`glob` and relevant snapshots over dumping large files.
 - Start with `Pipelines Instructions/PIPELINE_PROGRESS.md` for current status/commands/blockers; check `.gitignore` before assuming a generated path is versioned.
@@ -195,8 +198,63 @@ Notion: **YouTube Programmatic Upload Guide** (Video Creation Guide).
   then verify the result in YouTube Studio via Mac Chrome. **Never upload
   without Adarsh's explicit go-ahead for that specific video.**
 
+## Batch simulation videos (setup 2026-12-23, not yet run)
+
+N satisfying-simulation videos per batch to YouTube + Instagram
+@twoballloop, where **N is set by Adarsh per request — never assume a
+number; ask if he did not give one**. Variants branch as N
+single-change JSONs from the last video's JSON (initial seed
+`astrolabe-wide-scatter-003-4x-v2`, then the last variant rolls
+forward via `batch_videos/last_seed.json`). Full runbook:
+`satisfying-simulations/batch_videos/README.md`. Commands (from
+`satisfying-simulations/`): `../.venv/bin/python batch_videos/runner.py
+plan --date YYYY-MM-DD --count N` (dry-run, validates all N), then
+`run --date YYYY-MM-DD --count N --execute` (render+upload, resumable
+via batch manifest), then `status --date YYYY-MM-DD`. Agents do NOT
+watch/QC videos; technical checks only, Adarsh checks payoff. Caption
+bank `batch_videos/caption_bank.md` must hold >=N Ready stories
+before planning. Instagram leg records `blocked_meta_oauth` until
+Meta app/OAuth finishes (`instagram-publisher/profiles/
+twoballloop.env` missing at setup). Execute runs on the Mac (Muse has
+no Mac shell). **Do not execute the first batch until Adarsh
+explicitly says go.** **Deletion rule (Adarsh, 2026-12-23): only Adarsh deletes stuff.**
+Agents must never delete or trash files in `auto_videos` on their
+own — no automatic post-upload cleanup, no tidying, no removing
+old runs/specs/outputs. Deletion happens only by Adarsh himself
+(control-panel Delete/Cleanup buttons) or on his explicit
+instruction naming exactly what to delete. This supersedes the
+earlier same-day automatic post-upload cleanup rule.
+Cleanup is manual only:
+`batch_videos/runner.py cleanup --date YYYY-MM-DD [--dry-run]` or
+`run --cleanup`, only when Adarsh explicitly asks for deletion;
+execute deletes nothing by default. When he does trigger it, it
+only removes run folders of variants with BOTH uploads done with
+receipts (or rejected/superseded), keeping spec JSON, manifest
+receipt, caption-bank Used entry and ledgers.
+Review gate (2026-12-23): execute uploads ONLY Adarsh-approved
+variants. He decides on the interactive review page
+(`satisfying-simulations/start-review.command` or
+`review_server.py` → http://127.0.0.1:8766; Muse has no Mac shell
+to start it), or via `review.py approve|reject|revise NAME
+--comment "..."`, or tells an agent in chat and it records
+verbatim; `review.md`/`review.html` are the static fallback. awaiting/rejected/
+revise_requested are skipped and reported; `--upload-all` only on
+his explicit "upload all". Next run first processes revisions:
+new spec JSON applying his comment, render, `review.py
+create-revision` (original superseded; rejected/superseded are
+cleanup-eligible only when Adarsh himself triggers cleanup).
+
 ## Sandbox & Network Notes (Zero-Interruption Execution)
 
 - `scripts/transcribe.py` (`base.en` model cached) and `scripts/ffmpeg_utils.py` run offline inside the sandbox.
 - `scripts/tts.py` connects to Microsoft Edge TTS over WSS (`speech.platform.bing.com`), and `scripts/hf check` / `scripts/hf render` / `scripts/hf preview` launch local headless Chrome against `127.0.0.1` / `localhost` — run those with `BypassSandbox: true` if sandboxed networking/loopback is blocked.
 - Avoid `MultilingualNeural` voices with `WordBoundary` in `edge-tts`; `en-US-AndrewNeural` (or `en-US-AriaNeural` / `en-US-ChristopherNeural` / `en-US-GuyNeural`) is the reliable default.
+
+
+Pre-2026-12-23 simulation artifacts (specs/runs/outputs) were trashed 2026-12-23 at Adarsh's request. One JSON is enough: `specs/seed.json` plus the recovered wide-scatter spec are kept; the other 21 spec JSONs remain in Trash, unrecovered by his choice — do not recover them. Registry holds only uploaded tombstones. Review page has a Delete button for Adarsh (confirm; MP4 + run folder, optional spec; uploaded = tombstone with links).
+
+Video control panel (2026-12-23): agent creates JSON only; Adarsh
+renders, reviews, edits title/caption, uploads and cleans from
+satisfying-simulations/review_server.py (127.0.0.1:8766).
+
+**No fixed payoff time (Adarsh, 2026-12-23):** burst whenever the fill-ratio threshold is reached; no `payoff_seconds` window, no payoff-timing score/rejection in seed search, variants, or validator (legacy fields ignored).

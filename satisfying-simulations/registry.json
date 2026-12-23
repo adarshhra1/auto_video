@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-23T07:08:26+00:00",
+  "entries": [
+    {
+      "name": "astrolabe-wide-scatter-003-4x-v2",
+      "spec_path": "specs/approved/astrolabe-wide-scatter-003-4x-v2.json",
+      "parent_seed": "astrolabe-wide-scatter-003",
+      "mutation": "blade_speed x4.0; split_bounce x1.1; The Astrolabe Reliquary \u2014 Wide Scatter Reaction \u2014 4x Sword Speed",
+      "rendered_mp4": null,
+      "render": {
+        "status": "pending",
+        "error": null
+      },
+      "youtube": {
+        "status": "uploaded",
+        "video_id": "XwM9pkQGveI",
+        "url": "https://youtube.com/shorts/XwM9pkQGveI"
+      },
+      "instagram": {
+        "status": "not_uploaded",
+        "media_id": null,
+        "url": null
+      },
+      "caption_story": "Great Emu War (1932)",
+      "title": null,
+      "caption": null,
+      "cleaned": true,
+      "files_deleted": true,
+      "deleted_at": "2026-12-23T05:58:29+00:00",
+      "review": {
+        "decision": "approved",
+        "comment": "Already on YouTube; approved for Instagram upload when Meta OAuth is ready.",
+        "decided_at": null,
+        "revision_of": null,
+        "revised_by": null,
+        "revision_count": 0,
+        "superseded": false,
+        "interpretation": null,
+        "fields_changed": []
+      },
+      "notes": "Uploaded via youtube-uploader 2026-12-23, public. Local spec/run files deleted 2026-12-23 at Adarsh's request (pre-12-23 cleanup); YouTube post remains. Instagram upload pending Meta OAuth would need a re-render from specs/seed.json."
+    },
+    {
+      "name": "batch-20261223-01-sword-slower",
+      "spec_path": "/Users/adarsh/Everything/auto_videos/satisfying-simulations/batch_videos/batches/2026-12-23/specs/batch-20261223-01-sword-slower.json",
+      "parent_seed": null,
+      "mutation": "Sword speed 2.48x (from 4x)",
+      "rendered_mp4": "/Users/adarsh/Everything/auto_videos/satisfying-simulations/runs/2026-12-23_batch-20261223-01-sword-slower/exports/batch-20261223-01-sword-slower.mp4",
+      "render": {
+        "status": "done",
+        "error": null
+      },
+      "youtube": {
+        "status": "not_uploaded",
+        "video_id": null,
+        "url": null
+      },
+      "instagram": {
+        "status": "unknown",
+        "media_id": null,
+        "url": null
+      },
+      "caption_story": "In 1518, a woman in Strasbourg started dancing in the street and could not stop for days. Dozens joined her, then hundreds. Nobody ever proved why, and the city eventually hired musicians, hoping they would dance it out.",
+      "title": "the sword slows down #Shorts",
+      "caption": null,
+      "cleaned": false,
+      "files_deleted": false,
+      "deleted_at": null,
+      "review": {
+        "decision": "awaiting_review",
+        "comment": null,
+        "decided_at": null,
+        "revision_of": null,
+        "revised_by": null,
+        "revision_count": 0,
+        "superseded": false,
+        "interpretation": null,
+        "fields_changed": []
+      },
+      "notes": null
+    },
+    {
+      "name": "unknown-spec-instagram-reel-dhqiqxy8rw",
+      "spec_path": null,
+      "parent_seed": null,
+      "mutation": null,
+      "rendered_mp4": null,
+      "render": {
+        "status": "pending",
+        "error": null
+      },
+      "youtube": {
+        "status": "unknown",
+        "video_id": null,
+        "url": null
+      },
+      "instagram": {
+        "status": "uploaded",
+        "media_id": "DhQiCQxy8rW",
+        "url": "https://www.instagram.com/reel/DhQiCQxy8rW/"
+      },
+      "caption_story": "Pig War",
+      "title": null,
+      "caption": null,
+      "cleaned": true,
+      "files_deleted": true,
+      "deleted_at": "2026-12-23T05:58:29+00:00",
+      "review": {
+        "decision": "approved",
+        "comment": "Already uploaded before review system existed.",
+        "decided_at": null,
+        "revision_of": null,
+        "revised_by": null,
+        "revision_count": 0,
+        "superseded": false,
+        "interpretation": null,
+        "fields_changed": []
+      },
+      "notes": "First @twoballloop reel, uploaded manually by Adarsh 2026-12-22. Exact spec unknown; do not guess. No local files (pre-12-23 cleanup 2026-12-23)."
+    }
+  ]
+}

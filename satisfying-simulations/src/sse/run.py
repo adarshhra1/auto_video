@@ -105,6 +105,7 @@ def create_run(
     video_id: str | None = None,
     runs_dir: Path | None = None,
     asset_id: str | None = None,
+    reuse_existing: bool = False,
 ) -> Path:
     spec_path = Path(spec_path)
     spec = load_and_validate_spec(spec_path)
@@ -135,10 +136,52 @@ def create_run(
     vid = slugify(video_id or spec["video_id"])
     date_part = datetime.now().strftime("%Y-%m-%d")
     run_dir = runs_dir / f"{date_part}_{vid}"
-    if run_dir.exists():
+    if run_dir.exists() and not reuse_existing:
         raise FileExistsError(
             f"run directory already exists: {run_dir}. Never overwrite a prior run; choose a new video_id."
         )
+    if run_dir.exists() and reuse_existing:
+        # Retry of a failed build (2026-12-23): reuse the same run
+        # folder, refresh spec.json from the current variant spec so
+        # fixes actually apply, and clear stale seed-search state in
+        # the manifest. Generated artifacts are overwritten in place
+        # by later steps; nothing is deleted. The run-folder theme.py
+        # copy is likewise refreshed from the canonical asset theme
+        # (materialize_asset copy2 below), never left stale: if no
+        # asset was passed or inferred from the spec, fall back to
+        # the asset recorded in the existing run manifest.
+        manifest_path = run_dir / "manifest.json"
+        old = {}
+        if manifest_path.is_file():
+            try:
+                old = json.loads(manifest_path.read_text(encoding="utf-8"))
+            except ValueError:
+                old = {}
+            if old.get("video_id") not in (None, vid):
+                raise FileExistsError(
+                    f"run directory {run_dir} belongs to "
+                    f"{old.get('video_id')!r}, not {vid!r}; refusing reuse.")
+        if not requested_asset and isinstance(old.get("asset"), dict):
+            requested_asset = old["asset"].get("asset_id") or None
+        for sub in RUN_SUBDIRS:
+            (run_dir / sub).mkdir(parents=True, exist_ok=True)
+        run_spec = run_dir / "spec.json"
+        run_spec.write_text(json.dumps(spec, indent=2, sort_keys=False) + "\n",
+                            encoding="utf-8")
+        update_manifest(run_dir, {
+            "status": "created",
+            "spec": {"path": "spec.json", "sha256": file_sha256(run_spec)},
+            "selected_seed": None,
+            "seed_search": None,
+        })
+        if requested_asset:
+            from sse.assets import materialize_asset
+            asset_info = materialize_asset(str(requested_asset), run_dir, spec)
+            update_manifest(run_dir, {
+                "asset": asset_info,
+                "spec": {"sha256": file_sha256(run_spec)},
+            })
+        return run_dir
     for sub in RUN_SUBDIRS:
         (run_dir / sub).mkdir(parents=True, exist_ok=True)
     run_spec = run_dir / "spec.json"

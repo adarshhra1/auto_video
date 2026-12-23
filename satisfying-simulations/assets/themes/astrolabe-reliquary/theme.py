@@ -30,6 +30,40 @@ TEAL = (98, 216, 207)
 IVORY = (247, 232, 195)
 GUNMETAL = (31, 36, 40)
 
+ASSET_DETAIL_DEFAULTS: dict[str, Any] = {
+    "rivet_count": 32,
+    "bracket_plates": 8,
+    "dial_ticks": 72,
+    "wall_segment_count": 160,
+    "shard_count": 160,
+    "blade_jewel_color": "#FF7A59",
+    "shock_color": "#FF7A59",
+    "blade_glow": 1.0,
+    "orb_halo": 1.0,
+    "bronze_tint": 0.0,
+}
+
+
+def _parse_hex(value: Any, default: tuple[int, int, int]) -> tuple[int, int, int]:
+    if not isinstance(value, str):
+        return default
+    raw = value.strip().lstrip("#")
+    if len(raw) == 3:
+        raw = "".join(ch * 2 for ch in raw)
+    if len(raw) != 6:
+        return default
+    try:
+        return (int(raw[0:2], 16), int(raw[2:4], 16), int(raw[4:6], 16))
+    except ValueError:
+        return default
+
+
+def _shift_rgb(rgb: tuple[int, int, int], tint: float) -> tuple[int, int, int]:
+    if abs(tint) < 1e-9:
+        return rgb
+    factor = 1.0 + float(tint)
+    return tuple(max(0, min(255, int(round(channel * factor)))) for channel in rgb)
+
 
 def _ease(edge0: float, edge1: float, value: np.ndarray) -> np.ndarray:
     span = max(1e-9, edge1 - edge0)
@@ -54,6 +88,26 @@ class Theme:
         self.burst_step = (
             None if self.burst_event is None else int(self.burst_event["step_index"])
         )
+        self.ink = _parse_hex(spec.get("background"), INK)
+        palette = spec.get("palette")
+        parsed = [_parse_hex(color, GEN_COLORS[index % len(GEN_COLORS)]) for index, color in enumerate(palette[:6])] if isinstance(palette, list) else []
+        self.gen_colors = tuple(parsed[:5]) if len(parsed) >= 5 else GEN_COLORS
+        self.accent = self.gen_colors[2]
+        visual = spec.get("visual_design") if isinstance(spec.get("visual_design"), dict) else {}
+        raw_detail = visual.get("asset_detail") if isinstance(visual.get("asset_detail"), dict) else {}
+        detail = dict(ASSET_DETAIL_DEFAULTS)
+        detail.update(raw_detail)
+        self.detail = detail
+        self.rivet_count = int(detail["rivet_count"])
+        self.bracket_plates = int(detail["bracket_plates"])
+        self.dial_ticks = int(detail["dial_ticks"])
+        self.wall_segment_count = int(detail["wall_segment_count"])
+        self.shard_count = int(detail["shard_count"])
+        self.blade_jewel = _parse_hex(detail["blade_jewel_color"], GEN_COLORS[3])
+        self.shock_color = _parse_hex(detail["shock_color"], GEN_COLORS[3])
+        self.blade_glow = float(detail["blade_glow"])
+        self.orb_halo = float(detail["orb_halo"])
+        self.bronze_tint = float(detail["bronze_tint"])
         self._prepared_key: tuple[int, int] | None = None
         self._prepared = False
 
@@ -73,7 +127,7 @@ class Theme:
         self.chamber_overlay = self._build_chamber_overlay(width, scale)
         self.blade_sprite = self._build_blade_sprite(scale)
         self.orb_sprites = [
-            self._make_orb_sprite(color, scale) for color in GEN_COLORS
+            self._make_orb_sprite(color, scale) for color in self.gen_colors
         ]
         self.shard_sprites = self._build_shard_sprites(scale)
         self.shock_sprite = self._build_shock_sprite()
@@ -93,9 +147,9 @@ class Theme:
         vignette = 1.0 - 0.30 * np.clip(radius / 1250.0, 0.0, 1.0) ** 2
 
         base = np.zeros((hi_h, hi_w, 3), dtype=np.float32)
-        base[..., 0] = INK[0] + glow * 8.0 + warm * 13.0
-        base[..., 1] = INK[1] + glow * 24.0 + warm * 8.0
-        base[..., 2] = INK[2] + glow * 29.0 + warm * 4.0
+        base[..., 0] = self.ink[0] + glow * 8.0 + warm * 13.0
+        base[..., 1] = self.ink[1] + glow * 24.0 + warm * 8.0
+        base[..., 2] = self.ink[2] + glow * 29.0 + warm * 4.0
         base *= vignette[..., None]
         rgb = Image.fromarray(np.clip(base, 0.0, 255.0).astype(np.uint8), "RGB").convert("RGBA")
 
@@ -131,9 +185,9 @@ class Theme:
                 width=max(1, int(round(2.0 * u))),
             )
 
-        # Fine 72-tick graduated outer ring.
-        for index in range(72):
-            angle = 2.0 * math.pi * index / 72.0
+        # Fine graduated outer ring (tick count varies by asset detail).
+        for index in range(self.dial_ticks):
+            angle = 2.0 * math.pi * index / float(self.dial_ticks)
             inner = 760.0 if index % 6 else 748.0
             outer = 770.0
             x0 = cx + inner * math.cos(angle) * u
@@ -194,9 +248,9 @@ class Theme:
         disc(499.0, (14, 17, 21, 255))
         disc(491.0, (52, 39, 22, 255))
 
-        # Eight bronze bracket plates around the collar.
-        for index in range(8):
-            angle_deg = index * 45.0 - 90.0
+        # Bronze bracket plates around the collar.
+        for index in range(self.bracket_plates):
+            angle_deg = index * (360.0 / float(self.bracket_plates)) - 90.0
             bbox_r = 529.0 * u
             draw.arc(
                 [cx - bbox_r, cy - bbox_r, cx + bbox_r, cy + bbox_r],
@@ -213,9 +267,9 @@ class Theme:
                 width=max(1, int(round(3.0 * u))),
             )
 
-        # Thirty-two brass rivet bosses on the collar.
-        for index in range(32):
-            angle = 2.0 * math.pi * index / 32.0 + math.pi / 32.0
+        # Brass rivet bosses on the collar.
+        for index in range(self.rivet_count):
+            angle = 2.0 * math.pi * index / float(self.rivet_count) + math.pi / float(self.rivet_count)
             px = cx + 515.0 * math.cos(angle) * u
             py = cy + 515.0 * math.sin(angle) * u
             r_outer = 5.2 * u
@@ -224,7 +278,7 @@ class Theme:
                          fill=(12, 14, 17, 255))
             draw.ellipse(
                 [px - r_inner, py - r_inner, px + r_inner, py + r_inner],
-                fill=(168, 124, 57, 255),
+                fill=_shift_rgb((168, 124, 57), self.bronze_tint) + (255,),
             )
             hl = 1.3 * u
             draw.ellipse(
@@ -233,24 +287,24 @@ class Theme:
                 fill=(250, 224, 164, 210),
             )
 
-        # 160 warm bronze wall segments, slightly alternated for hand-built depth.
+        # Segmented warm bronze wall, slightly alternated for hand-built depth.
         disc(488.0, (36, 28, 17, 255))
-        for index in range(160):
-            seg = 360.0 / 160.0
+        for index in range(self.wall_segment_count):
+            seg = 360.0 / float(self.wall_segment_count)
             start = index * seg + 0.22
             end = (index + 1) * seg - 0.22
             if index % 5 == 0:
-                color = (164, 118, 52, 255)
+                color = _shift_rgb((164, 118, 52), self.bronze_tint)
             elif index % 2 == 0:
-                color = (152, 108, 47, 255)
+                color = _shift_rgb((152, 108, 47), self.bronze_tint)
             else:
-                color = (134, 93, 40, 255)
+                color = _shift_rgb((134, 93, 40), self.bronze_tint)
             bbox_r = 488.0 * u
             draw.arc(
                 [cx - bbox_r, cy - bbox_r, cx + bbox_r, cy + bbox_r],
                 start=start,
                 end=end,
-                fill=color,
+                fill=color + (255,),
                 width=max(1, int(round(28.0 * u))),
             )
 
@@ -295,10 +349,11 @@ class Theme:
         draw = ImageDraw.Draw(layer)
 
         # Restrained warm halo along the blade shaft (kept subtle so beads read).
+        glow = max(0.0, min(2.0, self.blade_glow))
         for width, alpha in ((30.0, 16), (18.0, 24), (8.0, 30)):
             draw.line(
                 [pt(72.0, 0.0), pt(448.0, 0.0)],
-                fill=(255, 208, 140, alpha),
+                fill=(255, 208, 140, min(255, int(round(alpha * glow)))),
                 width=max(1, int(round(width * unit))),
             )
 
@@ -422,7 +477,7 @@ class Theme:
         jewel_r = 8.8 * unit
         draw.ellipse(
             [hub[0] - jewel_r, hub[1] - jewel_r, hub[0] + jewel_r, hub[1] + jewel_r],
-            fill=(255, 122, 89, 255),
+            fill=self.blade_jewel + (255,),
             outline=(70, 24, 17, 255),
             width=max(1, int(round(1.8 * unit))),
         )
@@ -448,7 +503,8 @@ class Theme:
         r = np.sqrt(xn * xn + yn * yn)
         base = np.array(color, dtype=np.float32) / 255.0
         white = np.array((1.0, 0.98, 0.93), dtype=np.float32)
-        teal = np.array((98.0, 216.0, 207.0), dtype=np.float32) / 255.0
+        teal = np.array(self.accent, dtype=np.float32) / 255.0
+        ink = np.array(self.ink, dtype=np.float32) / 255.0
 
         # Dark glass interior with upper-left key light and lower-right shadow.
         highlight_dist = np.sqrt((xn + 0.28) ** 2 + (yn + 0.36) ** 2)
@@ -486,9 +542,9 @@ class Theme:
         inside = np.clip(inside, 0.0, 1.0)
 
         body_alpha = 1.0 - _ease(0.985, 1.012, r)
-        halo = 0.115 * np.exp(-(((r - 0.96) / 0.42) ** 2))
+        halo = 0.115 * max(0.0, min(2.0, self.orb_halo)) * np.exp(-(((r - 0.96) / 0.42) ** 2))
         halo *= 1.0 - _ease(1.32, 1.60, r)
-        halo_color = base * 0.65 + np.array(INK, dtype=np.float32) / 255.0 * 0.35
+        halo_color = base * 0.65 + ink * 0.35
 
         alpha = body_alpha + (1.0 - body_alpha) * halo
         premul = (
@@ -569,9 +625,9 @@ class Theme:
         haze = np.exp(-(((r - 0.58) / 0.20) ** 2)) * 0.07
         alpha = np.clip(ring * 0.74 + inner * 0.22 + haze, 0.0, 1.0)
         rgba = np.zeros((size, size, 4), dtype=np.float32)
-        rgba[..., 0] = 255.0
-        rgba[..., 1] = 122.0 + 70.0 * np.clip(inner + ring * 0.4, 0.0, 1.0)
-        rgba[..., 2] = 89.0 + 95.0 * np.clip(inner, 0.0, 1.0)
+        rgba[..., 0] = np.minimum(255.0, float(self.shock_color[0]))
+        rgba[..., 1] = np.minimum(255.0, float(self.shock_color[1]) + 70.0 * np.clip(inner + ring * 0.4, 0.0, 1.0))
+        rgba[..., 2] = np.minimum(255.0, float(self.shock_color[2]) + 95.0 * np.clip(inner, 0.0, 1.0))
         rgba[..., 3] = alpha * 255.0
         return Image.fromarray(np.round(rgba).astype(np.uint8), "RGBA")
 
@@ -583,8 +639,8 @@ class Theme:
         sx = 540.0
         sy = 1110.0
         states: list[dict[str, float]] = []
-        for index in range(160):
-            angle = 2.0 * math.pi * index / 160.0
+        for index in range(self.shard_count):
+            angle = 2.0 * math.pi * index / float(self.shard_count)
             x = 540.0 + 474.0 * math.cos(angle)
             y = 960.0 + 474.0 * math.sin(angle)
             dx, dy = x - sx, y - sy

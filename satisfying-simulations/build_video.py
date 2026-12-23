@@ -127,16 +127,22 @@ def main() -> int:
         parser.error(f"design run has no theme.py: {design_run}")
 
     run_step("Validate spec", ["validate", str(spec_path)])
-    new_run_args = ["new-run", str(spec_path)]
+    new_run_args = ["new-run", str(spec_path), "--reuse-existing"]
     if args.asset:
         new_run_args.extend(["--asset", args.asset])
     result = subprocess.run(
         [str(PYTHON), str(ROOT / "pipeline.py"), *new_run_args],
         cwd=ROOT,
-        check=True,
+        check=False,
         capture_output=True,
         text=True,
     )
+    if result.returncode != 0:
+        # Surface the real error; captured output was previously lost,
+        # leaving only the validate step in the failure record.
+        print(result.stdout, end="", flush=True)
+        print(result.stderr, end="", flush=True)
+        raise SystemExit(result.returncode)
     print("\n== Create fresh run ==", flush=True)
     print(result.stdout, end="", flush=True)
     created = json.loads(result.stdout)

@@ -1,5 +1,7 @@
 # Specs — Approved Concepts and Templates
 
+> 2026-12-23: pre-12-23 approved specs were trashed at Adarsh's request, then recovery requested same day. `astrolabe-wide-scatter-003-4x-v2.json` restored from `specs/seed.json`; remaining 21 are in macOS Trash (`~/.Trash/approved`), which agents cannot access — Adarsh to Put Back via Finder, then run `registry.py sync`. Videos/runs remain deleted. Current seed: `specs/seed.json`.
+
 **Agent shortcut:** read `specs/index.json` to find an approved spec and its
 asset/overrides. Do not read all files in `specs/approved/` and do not copy a
 large JSON by hand unless creating a brand-new concept.

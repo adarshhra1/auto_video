@@ -1,7 +1,7 @@
 {
   "spec_version": 2,
   "video_id": "astrolabe-wide-scatter-003-4x-v2",
-  "title": "The Astrolabe Reliquary — Wide Scatter Reaction — 4x Sword Speed",
+  "title": "The Astrolabe Reliquary \u2014 Wide Scatter Reaction \u2014 4x Sword Speed",
   "sub_format": "A",
   "concept_one_line": "Steady blade rotation with stronger sideways launches for broader distribution. The sword rotates at twice the established angular speed. Sword angular speed is increased to four times the base rate.",
   "on_screen_text": false,
@@ -60,7 +60,7 @@
     "Layer 1: near-black #07090D astrolabe backdrop with a soft deep-teal radial halo and engraved concentric reliquary rings, no texture noise or text.",
     "Layer 2: 160-segment bronze armillary chamber with outer support collar, rivet bosses, teal inner enamel line and beveled inner lip, broadening the 28 px physical wall into a readable bronze ring.",
     "Layer 3: beveled sword needle with engraved brass fuller, ivory cutting edge, central brass hub jewel and restrained warm highlight, rotating behind the beads.",
-    "Layer 4: ember-glass beads built from a dark glass body, rim light, inner facet crescent and specular pin, cycling ivory → gold → teal → coral → amethyst by generation.",
+    "Layer 4: ember-glass beads built from a dark glass body, rim light, inner facet crescent and specular pin, cycling ivory \u2192 gold \u2192 teal \u2192 coral \u2192 amethyst by generation.",
     "Layer 5: burst-only coral shock ring and 160 rotating bronze/enamel wall shards seeded from the burst event, never present before the burst.",
     "Colour system: six-colour nocturnal palette (#07090D, #F7E8C3, #E0A84C, #62D8CF, #FF7A59, #9A86F5, plus support #3A4352) with generation hues distinguishable at phone size."
   ],
@@ -297,20 +297,15 @@
           0.375,
           0.875
         ],
-        "payoff_seconds": [
-          17.5,
-          22.5
-        ],
         "min_quality_score": 75,
         "zero_pre_payoff_escapes": true
       },
       "scoring_weights": {
-        "opening_clarity": 0.2,
-        "split_distribution": 0.2,
-        "progression_density": 0.2,
-        "spatial_balance": 0.15,
-        "payoff_timing_impact": 0.15,
-        "trajectory_variety": 0.1
+        "opening_clarity": 0.235294,
+        "split_distribution": 0.235294,
+        "progression_density": 0.235294,
+        "spatial_balance": 0.176471,
+        "trajectory_variety": 0.117647
       },
       "rejection_reasons": [
         "first_split_outside_opening_window",

@@ -50,7 +50,7 @@ VISUAL_DESIGN_KEYS = {
     "layering_draw_order", "progression_visual_system", "camera_framing",
     "climax_treatment", "prototype_paths",
 }
-VISUAL_DESIGN_OPTIONAL_KEYS = {"asset_id"}
+VISUAL_DESIGN_OPTIONAL_KEYS = {"asset_id", "asset_detail"}
 
 SIMULATION_KEYS = {
     "engine", "engine_version", "dimension", "world_units", "timestep_seconds",
@@ -191,11 +191,11 @@ def _validate_user_overrides(spec: dict[str, Any], errors: list[str]) -> None:
     if valid_multipliers and isinstance(thresholds, dict):
         speed_mult = float(overrides["blade_angular_speed_multiplier"])
         expected_first = [1.5 / speed_mult, 3.5 / speed_mult]
-        payoff_timing_mult = min(speed_mult, 2.0)
-        expected_payoff = [35.0 / payoff_timing_mult, 45.0 / payoff_timing_mult]
+        # No payoff_seconds check: payoff whenever fill threshold is
+        # reached (Adarsh, 2026-12-23). Legacy specs carrying the field
+        # are accepted and it is ignored.
         for key, expected in (
             ("first_split_seconds", expected_first),
-            ("payoff_seconds", expected_payoff),
         ):
             actual = thresholds.get(key)
             if not (
@@ -244,6 +244,38 @@ def _validate_visual_design(spec: dict[str, Any], errors: list[str]) -> None:
                 errors.append(f"visual_design.palette_roles.{role} is required")
             elif not isinstance(roles[role], str) or not HEX_RE.match(roles[role]):
                 errors.append(f"visual_design.palette_roles.{role} must be a hex colour")
+    detail = vd.get("asset_detail")
+    if detail is not None:
+        # Theme detail knobs consumed by assets/themes/*/theme.py
+        # (ASSET_DETAIL_DEFAULTS). Batch-videos asset-look mutations use these.
+        if not isinstance(detail, dict):
+            errors.append("visual_design.asset_detail must be an object")
+        else:
+            int_ranges = {
+                "rivet_count": (0, 96), "bracket_plates": (0, 24),
+                "dial_ticks": (0, 240), "wall_segment_count": (80, 320),
+                "shard_count": (0, 400),
+            }
+            num_ranges = {
+                "blade_glow": (0.0, 3.0), "orb_halo": (0.0, 3.0),
+                "bronze_tint": (-0.6, 0.6),
+            }
+            allowed = set(int_ranges) | set(num_ranges) | {
+                "blade_jewel_color", "shock_color"}
+            for key in sorted(set(detail) - allowed):
+                errors.append(f"visual_design.asset_detail.{key} is an unknown field")
+            for key, (lo, hi) in int_ranges.items():
+                if key in detail and not (_is_int(detail[key]) and lo <= detail[key] <= hi):
+                    errors.append(
+                        f"visual_design.asset_detail.{key} must be an int within {lo}..{hi}")
+            for key, (lo, hi) in num_ranges.items():
+                if key in detail and not (_is_num(detail[key]) and lo <= float(detail[key]) <= hi):
+                    errors.append(
+                        f"visual_design.asset_detail.{key} must be within {lo}..{hi}")
+            for key in ("blade_jewel_color", "shock_color"):
+                if key in detail and not (
+                        isinstance(detail[key], str) and HEX_RE.match(detail[key])):
+                    errors.append(f"visual_design.asset_detail.{key} must be a hex colour")
     order = vd.get("layering_draw_order")
     if not isinstance(order, list) or len(order) < 2 or not all(_nonempty_str(x) for x in order):
         errors.append("visual_design.layering_draw_order must list at least 2 layers")

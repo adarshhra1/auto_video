@@ -100,7 +100,50 @@ design paths). Asset metadata, palette, prototypes and hashes are in
 - Honest QA: green tests/codec checks are not visual approval. Inspect the
   contact sheet, storyboard and full-res key frames.
 - Never post/upload; human approval before posting is always pending.
+- Never delete/trash files on your own (Adarsh, 2026-12-23: only he
+  deletes stuff). Deletion only via his control-panel buttons or
+  his explicit instruction naming exactly what to delete.
 - Keep source readable/indented; update tests for any bug fix.
+
+## Batch videos (N per batch, setup 2026-12-23, not yet run)
+
+For a batch of N variants (N set by Adarsh per request; never assume
+a number, ask if not given), read `batch_videos/README.md` only. It
+branches N single-change JSONs from the last video's JSON, renders
+and uploads to YouTube+Instagram @twoballloop, and agents must NOT
+watch/QC the videos (technical checks only; Adarsh checks payoff).
+This overrides the single-video QA/finalize flow above for batch
+videos only. First execute needs Adarsh's explicit go.
+
+**Deletion rule (Adarsh, 2026-12-23): only Adarsh deletes stuff.**
+Agents must never delete or trash files in `auto_videos` on their
+own — no automatic post-upload cleanup, no tidying, no removing
+old runs/specs/outputs. Deletion happens only by Adarsh himself
+(control-panel Delete/Cleanup buttons) or on his explicit
+instruction naming exactly what to delete. This supersedes the
+earlier same-day automatic post-upload cleanup rule.
+Cleanup is manual only (standalone `cleanup`
+command, `run --cleanup`, or control-panel buttons), only when
+Adarsh explicitly asks. See `batch_videos/README.md`.
+
+Review gate (2026-12-23): Adarsh decides which videos upload. Only
+`approved` variants upload; new renders default `awaiting_review`.
+Primary interface is the interactive review page: he double-clicks
+`start-review.command` (or `../.venv/bin/python review_server.py`
+from `satisfying-simulations/`) and decides at
+http://127.0.0.1:8766 — watch, approve/reject, comment + request
+revision; saves go through the same registry code path. Muse
+cannot start the server (no Mac shell). He can also tell any agent
+in chat `approve X, reject Y, revise Z: <comment>` — record it
+verbatim with `../.venv/bin/python review.py approve|reject|revise
+...` (`list`, `show`, `revisions` too). `review.md`/`review.html`
+are the static generated fallback. Next run processes `revise_requested` first: new spec
+JSON applying his comment, render, `review.py create-revision`
+(original superseded, never uploaded; ask him if comment ambiguous).
+Rejected/superseded run folders are cleanup-eligible only when
+Adarsh himself triggers cleanup; awaiting and
+approved-pending-upload never are. `--upload-all` only if he
+explicitly says upload all.
 
 ## Deeper reference (only when needed)
 
@@ -111,3 +154,20 @@ design paths). Asset metadata, palette, prototypes and hashes are in
 | Full contract, Phase 0–8 details, failure recovery | `PIPELINE.md` |
 | Project overview and edit map | `README.md` |
 | Authoritative source page (reference only, gitignored) | `../Pipelines Instructions/Video Creation Guide/Satisfying Simulation Engine 43c090fc241181ff9276fd08c4df451c.md` |
+
+
+Pre-2026-12-23 simulation artifacts (specs/runs/outputs) were trashed 2026-12-23 at Adarsh's request. One JSON is enough: `specs/seed.json` plus the recovered wide-scatter spec are kept; the other 21 spec JSONs remain in Trash, unrecovered by his choice — do not recover them. Registry holds only uploaded tombstones. Review page has a Delete button for Adarsh (confirm; MP4 + run folder, optional spec; uploaded = tombstone with links).
+
+Control panel: agent creates JSON only (plan + registry sync); Adarsh
+renders/reviews/uploads/cleans from review_server.py page
+(127.0.0.1:8766). Upload click = approval. Jobs one at a time.
+Studio dashboard (`review_server.py` + `review_ui.py`, stdlib, no
+external assets): Pipeline/Jobs/Caption Bank/Create JSONs/Activity/
+Settings/System views, detail drawer per card, stat cards, toasts,
+shortcuts (`?`). Create JSONs = count queues runner `plan`, mutations
+create next-variant JSONs from seed; settings persist to
+`dashboard_settings.json`. Restart: Ctrl+C, rerun
+`../.venv/bin/python review_server.py`, hard-refresh. Guide:
+`batch_videos/README.md` Studio dashboard section.
+
+**No fixed payoff time (Adarsh, 2026-12-23):** burst whenever the fill-ratio threshold is reached; no `payoff_seconds` window, no payoff-timing score/rejection in seed search, variants, or validator (legacy fields ignored).

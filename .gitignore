@@ -92,6 +92,7 @@ Pipelines Instructions/.archive/
 satisfying-simulations/outputs/
 satisfying-simulations/tmp/
 satisfying-simulations/runs/*
+satisfying-simulations/batch_videos/batches/
 !satisfying-simulations/runs/.gitkeep
 video-studio/clipping/data/
 video-studio/clipping/logs/

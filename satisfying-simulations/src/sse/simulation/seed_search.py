@@ -1,9 +1,13 @@
 """Bounded reproducible seed search (Phase 3).
 
 Every candidate uses the exact approved rules and differs only in seeded RNG.
-Candidates that miss the opening/payoff windows, hit a safety limit or leak are
+Candidates that miss the opening window, hit a safety limit or leak are
 rejected; valid candidates receive explicit weighted component scores and the
 best-scoring candidate is selected (never merely the first valid seed).
+Payoff has no fixed time (Adarsh, 2026-12-23): the burst happens whenever
+the fill-ratio threshold is reached, early or late, and is never rejected
+or scored on its timing. Legacy specs carrying payoff_seconds /
+payoff_timing_impact are accepted and those fields ignored.
 """
 from __future__ import annotations
 
@@ -85,7 +89,12 @@ def evaluate_seed(spec: dict[str, Any], seed: int) -> dict[str, Any]:
     sim = spec["simulation"]
     search = sim["seed_search"]
     thresholds = search["acceptance_thresholds"]
-    weights = search["scoring_weights"]
+    # Ignore legacy payoff-timing weight; renormalize the rest to 1.0.
+    weights = {k: float(v) for k, v in search["scoring_weights"].items()
+               if k != "payoff_timing_impact"}
+    _wtotal = sum(weights.values())
+    if _wtotal > 0:
+        weights = {k: v / _wtotal for k, v in weights.items()}
     events = engine.event_log.events
     splits = [event for event in events if event["type"] == "split" and event.get("accepted")]
     split_times = [float(event["time_s"]) for event in splits]
@@ -108,11 +117,9 @@ def evaluate_seed(spec: dict[str, Any], seed: int) -> dict[str, Any]:
     if engine.safety_violations:
         reasons.append("safety_limit_intervention")
     first_window = thresholds.get("first_split_seconds", [1.5, 3.5])
-    payoff_window = thresholds.get("payoff_seconds", [35, 45])
     if first_split is None or not (float(first_window[0]) <= float(first_split) <= float(first_window[1])):
         reasons.append("first_split_outside_opening_window")
-    if payoff is not None and not (float(payoff_window[0]) <= float(payoff) <= float(payoff_window[1])):
-        reasons.append("payoff_timing_outside_target")
+    # No payoff-time window: payoff whenever fill threshold is reached.
     if thresholds.get("zero_pre_payoff_escapes") and any(
         e.get("rule_id") == "pre_payoff_escape" for e in safety_events
     ):
@@ -134,7 +141,6 @@ def evaluate_seed(spec: dict[str, Any], seed: int) -> dict[str, Any]:
         "split_distribution": _clamp01(1.0 - dead_ratio / 0.25),
         "progression_density": _clamp01(peak / max(1, needed)),
         "spatial_balance": _quadrant_entropy(events, center),
-        "payoff_timing_impact": _window_score(payoff, payoff_window),
         "trajectory_variety": _direction_entropy(events),
     }
     for key in weights:
@@ -185,12 +191,29 @@ def search_seeds(
     valid = [r for r in results if r["valid"]]
     valid.sort(key=lambda r: (-r["total_score"], r["seed"]))
     selected = valid[0] if valid else None
+    fallback = False
+    if selected is None:
+        # Soft fallback: only a quality-score miss may fall back --
+        # never escapes, safety interventions, invalid state, or a
+        # payoff that was not reached. Payoff timing is never a reason
+        # (Adarsh, 2026-12-23: payoff whenever fill threshold reached).
+        soft = {"score_below_threshold"}
+        safe = [r for r in results
+                if set(r["rejection_reasons"]) <= soft
+                and r["metrics"]["payoff_reached"]
+                and r["metrics"]["state"] != "invalid"
+                and r["metrics"]["pre_payoff_safety_count"] == 0]
+        safe.sort(key=lambda r: (-r["total_score"], r["seed"]))
+        if safe:
+            selected = safe[0]
+            fallback = True
     summary: dict[str, Any] = {
         "seed_start": start,
         "seed_end": end,
         "candidates": len(results),
         "valid_candidates": len(valid),
         "selected": selected,
+        "fallback": fallback,
         "results": results,
     }
     if out_dir is not None:
@@ -207,10 +230,19 @@ def search_seeds(
             "spec_sha256": spec_hash,
             "selected_seed": None if selected is None else selected["seed"],
             "total_score": None if selected is None else selected["total_score"],
+            "fallback": fallback,
             "rationale": (
                 "no valid candidate passed all acceptance criteria"
                 if selected is None
                 else (
+                    f"fallback: no candidate passed all criteria; best "
+                    f"safe candidate seed {selected['seed']} "
+                    f"(score {selected['total_score']}, payoff "
+                    f"{selected['metrics']['payoff_time_s']}s) selected; "
+                    f"only soft misses "
+                    f"{selected['rejection_reasons']}; Adarsh reviews "
+                    f"payoff himself"
+                    if fallback else
                     f"highest weighted score ({selected['total_score']}) among "
                     f"{len(valid)} valid candidates in seeds {start}-{end}; "
                     f"first split {selected['metrics']['first_split_time_s']}s, "
