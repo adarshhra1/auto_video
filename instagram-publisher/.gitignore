@@ -1,0 +1,16 @@
+# Local secrets and runtime state
+.env
+.env.*
+!.env.example
+state/
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+logs/
+*.log
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/

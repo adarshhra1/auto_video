@@ -16,14 +16,43 @@ End-to-end zero-interruption workflow to turn a topic, script, or voiceover in `
 2. Also load `.agents/skills/hyperframes/SKILL.md` (and `references/types/vertical.md` / `references/captions.md`) before writing HyperFrames HTML/GSAP code.
 3. Choose a short URL-safe `<slug>` (e.g., `ai-tools-hook`). Create `work/<slug>/` and copy `compositions/_template_reel/` to `compositions/<slug>/`.
 
+## Step 0 — Script first (mandatory before voiceover)
+
+Load `.agents/rules/script_first.md` and `.agents/skills/script-forge/SKILL.md`.
+No voiceover, captions, or composition work starts until the script has passed
+the multi-agent loop and the user has approved it:
+
+```bash
+.venv/bin/python scripts/script_forge.py \
+  --slug <slug> \
+  --topic "..." \
+  --genre <finance|comedy|education|general> \
+  --platform instagram \
+  --duration 25 \
+  --brief "optional context" \
+  --source "optional allowed facts"
+```
+
+The forge runs writer → critic → revision rounds → independent judge. If it
+returns `needs_revision`, do not continue: improve the brief or add rounds and
+rerun. If it returns `ready_for_confirmation`, show the script and scorecard to
+the user and ask for confirmation. Only after they approve:
+
+```bash
+.venv/bin/python scripts/script_forge.py --slug <slug> --approve
+```
+
+`scripts/build_reel.py` refuses to build without
+`work/<slug>/script_approval.json` matching the current `script.txt` hash.
+For a script/voiceover the user supplied, still run it through
+`script_forge.py --from-file ...` so it is judged and approved first.
+
 ## Step 1 — Voiceover (Edge TTS or Supplied Audio)
 
 - **If the user dropped an audio file** in `inputs/` (`.mp3`, `.wav`, `.m4a`):
   Use it directly (or trim dead silence with `scripts/ffmpeg_utils.py cut`).
-- **If the user provided a topic or script**:
-  1. Write a punchy Reels script (hook in first `1.5s`, short concrete beats every `2–3s`, CTA/payoff at end; `~40–130` words for `15–45s`).
-  2. Save the spoken text to `work/<slug>/script.txt`.
-  3. Generate the voiceover with Edge TTS:
+- **If the user provided a topic or script** (already approved via Step 0):
+  1. Generate the voiceover from the approved `work/<slug>/script.txt`:
      ```bash
      .venv/bin/python scripts/tts.py \
        --file work/<slug>/script.txt \
@@ -52,7 +81,7 @@ Build the Reel inside `compositions/<slug>/`:
 - Copy `work/<slug>/voiceover.mp3` (and any music/B-roll from `inputs/assets/`) into `compositions/<slug>/assets/` so all asset paths are relative (`assets/voiceover.mp3`).
 - Set root `#root` `data-duration` to match audio duration, `data-width="1080"`, `data-height="1920"`, `data-fps="30"`.
 - Build one sub-composition file per beat inside `compositions/<slug>/scenes/` (wrapped in `<template>`, using `gsap.timeline({ paused: true })` and `tl.fromTo(...)`).
-- Include a dedicated captions sub-composition (`data-track-kind="captions"`) driven by the `groups` and `words` from `work/<slug>/transcript.json`, keeping caption bottoms at `y <= 1220` inside `x: 120..888`.
+- Include a dedicated captions sub-composition (`data-track-kind="captions"`) driven by the `groups` and `words` from `work/<slug>/transcript.json`. Write every timed caption group directly in the HTML with a stable `id` and `data-start`/`data-duration` (never create them at runtime); center them in `x: 120..888`, `y: 1460..1600`, and mark only those groups with `data-layout-allow-safe-zone`.
 - Include `<audio id="vo" src="assets/voiceover.mp3" data-start="0" data-duration="..." data-volume="1"></audio>` (and optional `<audio id="bgm" ... data-volume="0.14" ...>`).
 - **Frame 0 rule:** Ensure the hook headline/visual is immediately visible at `t = 0` (`opacity: 1` or already framed).
 

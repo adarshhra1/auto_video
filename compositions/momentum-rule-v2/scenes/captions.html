@@ -1,27 +1,638 @@
 <template>
   <style>
-    #root { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
-    .cap-group { position:absolute; left:120px; top:1660px; width:768px; min-height:58px; display:flex; justify-content:center; align-items:center; }
-    .cap-pill { display:inline-flex; flex-wrap:wrap; justify-content:center; gap:10px; padding:0; background:transparent; border:0; box-shadow:none; }
-    .cap-word { font-size:44px; font-weight:800; line-height:1.08; letter-spacing:-.02em; color:#FFFFFF !important; display:inline-block; text-shadow:0 3px 8px rgba(0,0,0,.88); }
-  </style>
-  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920"></div>
-  <script>
-    const GROUPS = [{"id": "c0", "start": 0.0, "end": 0.86, "words": [{"text": "90", "start": 0.0}, {"text": "%", "start": 0.42}, {"text": "of", "start": 0.72}]}, {"id": "c1", "start": 0.86, "end": 1.56, "words": [{"text": "people", "start": 0.86}, {"text": "quit", "start": 1.12}, {"text": "on", "start": 1.42}]}, {"id": "c2", "start": 1.56, "end": 2.02, "words": [{"text": "day", "start": 1.56}, {"text": "three,", "start": 1.7}]}, {"id": "c3", "start": 2.46, "end": 3.08, "words": [{"text": "not", "start": 2.46}, {"text": "because", "start": 2.66}, {"text": "they're", "start": 2.9}]}, {"id": "c4", "start": 3.08, "end": 3.34, "words": [{"text": "lazy,", "start": 3.08}]}, {"id": "c5", "start": 3.88, "end": 4.54, "words": [{"text": "because", "start": 3.88}, {"text": "your", "start": 4.1}, {"text": "brain", "start": 4.28}]}, {"id": "c6", "start": 4.54, "end": 5.64, "words": [{"text": "expects", "start": 4.54}, {"text": "linear", "start": 4.88}, {"text": "progress", "start": 5.22}]}, {"id": "c7", "start": 5.64, "end": 6.86, "words": [{"text": "while", "start": 5.64}, {"text": "real", "start": 6.32}, {"text": "results", "start": 6.52}]}, {"id": "c8", "start": 6.86, "end": 7.8, "words": [{"text": "stay", "start": 6.86}, {"text": "flat", "start": 7.18}, {"text": "before", "start": 7.44}]}, {"id": "c9", "start": 7.8, "end": 8.22, "words": [{"text": "they", "start": 7.8}, {"text": "compound.", "start": 8.0}]}, {"id": "c10", "start": 9.22, "end": 9.62, "words": [{"text": "So", "start": 9.22}, {"text": "shrink", "start": 9.24}, {"text": "day", "start": 9.4}]}, {"id": "c11", "start": 9.62, "end": 10.24, "words": [{"text": "one", "start": 9.62}, {"text": "to", "start": 9.9}, {"text": "five", "start": 10.0}]}, {"id": "c12", "start": 10.24, "end": 10.48, "words": [{"text": "minutes,", "start": 10.24}]}, {"id": "c13", "start": 11.0, "end": 11.64, "words": [{"text": "track", "start": 11.0}, {"text": "the", "start": 11.26}, {"text": "streak", "start": 11.46}]}, {"id": "c14", "start": 11.64, "end": 12.04, "words": [{"text": "visually,", "start": 11.64}]}, {"id": "c15", "start": 12.58, "end": 13.06, "words": [{"text": "and", "start": 12.58}, {"text": "never", "start": 12.72}, {"text": "miss", "start": 12.86}]}, {"id": "c16", "start": 13.06, "end": 13.3, "words": [{"text": "twice.", "start": 13.06}]}, {"id": "c17", "start": 14.22, "end": 14.66, "words": [{"text": "Small", "start": 14.22}, {"text": "reps", "start": 14.22}, {"text": "build", "start": 14.42}]}, {"id": "c18", "start": 14.66, "end": 15.58, "words": [{"text": "unstoppable", "start": 14.66}, {"text": "momentum.", "start": 15.02}]}];
-    const root = document.getElementById("root");
-    const tl = gsap.timeline({ paused:true });
-    for (const g of GROUPS) {
-      const box = document.createElement("div"); box.id = "cap-" + g.id; box.className = "cap-group"; box.setAttribute("data-layout-allow-overlap", "true"); box.setAttribute("data-layout-allow-occlusion", "true"); box.setAttribute("data-layout-allow-safe-zone", "true"); box.style.opacity = "0"; box.style.visibility = "hidden";
-      const pill = document.createElement("div"); pill.className = "cap-pill";
-      const els = g.words.map(w => { const s=document.createElement("span"); s.className="cap-word"; s.textContent=w.text; pill.appendChild(s); return {el:s,start:w.start}; });
-      box.appendChild(pill); root.appendChild(box);
-      // Each spoken group exclusively owns the caption lane.
-      tl.set(".cap-group", {opacity:0, visibility:"hidden"}, g.start);
-      tl.set(box, {visibility:"visible"}, g.start);
-      tl.fromTo(box, {opacity:0,y:10}, {opacity:1,y:0,duration:.1,ease:"power3.out"}, g.start);
-      els.forEach((w,i) => { tl.set(w.el, {color:"#FFFFFF",scale:1}, w.start); });
-      tl.set(box, {opacity:0,visibility:"hidden"}, g.end);
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
     }
+
+    .caption-scrim {
+      position: absolute;
+      left: 0;
+      top: 1380px;
+      width: 1080px;
+      height: 280px;
+      background: linear-gradient(
+        to bottom,
+        rgba(6, 9, 12, 0) 0%,
+        rgba(6, 9, 12, 0.86) 20%,
+        rgba(6, 9, 12, 0.86) 80%,
+        rgba(6, 9, 12, 0) 100%
+      );
+      pointer-events: none;
+    }
+
+    .cap-group {
+      position: absolute;
+      left: 120px;
+      top: 1460px;
+      width: 768px;
+      min-height: 80px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .cap-pill {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+    }
+
+    .cap-word {
+      font-size: 44px;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      transform-origin: 50% 65%;
+      display: inline-block;
+      text-shadow: 0 3px 8px rgba(0, 0, 0, 0.88);
+    }
+  </style>
+
+  <div
+    id="root"
+    data-composition-id="captions"
+    data-width="1080"
+    data-height="1920"
+  >
+    <div class="caption-scrim"></div>
+      <div class="cap-group" id="cap-0" data-start="0.000" data-duration="0.860" data-layout-allow-safe-zone>
+        <div class="cap-pill">
+            <span class="cap-word" id="cap-0-w0" data-start="0.000">90</span>
+            <span class="cap-word" id="cap-0-w1" data-start="0.420">%</span>
+            <span class="cap-word" id="cap-0-w2" data-start="0.720">of</span>
+        </div>
+      </div>
+      <div class="cap-group" id="cap-1" data-start="0.860" data-duration="0.700" data-layout-allow-safe-zone>
+        <div class="cap-pill">
+            <span class="cap-word" id="cap-1-w0" data-start="0.860">people</span>
+            <span class="cap-word" id="cap-1-w1" data-start="1.120">quit</span>
+            <span class="cap-word" id="cap-1-w2" data-start="1.420">on</span>
+        </div>
+      </div>
+      <div class="cap-group" id="cap-2" data-start="1.560" data-duration="0.460" data-layout-allow-safe-zone>
+        <div class="cap-pill">
+            <span class="cap-word" id="cap-2-w0" data-start="1.560">day</span>
+            <span class="cap-word" id="cap-2-w1" data-start="1.700">three,</span>
+        </div>
+      </div>
+      <div class="cap-group" id="cap-3" data-start="2.460" data-duration="0.620" data-layout-allow-safe-zone>
+        <div class="cap-pill">
+            <span class="cap-word" id="cap-3-w0" data-start="2.460">not</span>
+            <span class="cap-word" id="cap-3-w1" data-start="2.660">because</span>
+            <span class="cap-word" id="cap-3-w2" data-start="2.900">they&#x27;re</span>
+        </div>
+      </div>
+      <div class="cap-group" id="cap-4" data-start="3.080" data-duration="0.260" data-layout-allow-safe-zone>
+        <div class="cap-pill">
+            <span class="cap-word" id="cap-4-w0" data-start="3.080">lazy,</span>
+        </div>
+      </div>
+      <div class="cap-group" id="cap-5" data-start="3.880" data-duration="0.660" data-layout-allow-safe-zone>
+        <div class="cap-pill">
+            <span class="cap-word" id="cap-5-w0" data-start="3.880">because</span>
+            <span class="cap-word" id="cap-5-w1" data-start="4.100">your</span>
+            <span class="cap-word" id="cap-5-w2" data-start="4.280">brain</span>
+        </div>
+      </div>
+      <div class="cap-group" id="cap-6" data-start="4.540" data-duration="1.100" data-layout-allow-safe-zone>
+        <div class="cap-pill">
+            <span class="cap-word" id="cap-6-w0" data-start="4.540">expects</span>
+            <span class="cap-word" id="cap-6-w1" data-start="4.880">linear</span>
+            <span class="cap-word" id="cap-6-w2" data-start="5.220">progress</span>
+        </div>
+      </div>
+      <div class="cap-group" id="cap-7" data-start="5.640" data-duration="1.220" data-layout-allow-safe-zone>
+        <div class="cap-pill">
+            <span class="cap-word" id="cap-7-w0" data-start="5.640">while</span>
+            <span class="cap-word" id="cap-7-w1" data-start="6.320">real</span>
+            <span class="cap-word" id="cap-7-w2" data-start="6.520">results</span>
+        </div>
+      </div>
+      <div class="cap-group" id="cap-8" data-start="6.860" data-duration="0.940" data-layout-allow-safe-zone>
+        <div class="cap-pill">
+            <span class="cap-word" id="cap-8-w0" data-start="6.860">stay</span>
+            <span class="cap-word" id="cap-8-w1" data-start="7.180">flat</span>
+            <span class="cap-word" id="cap-8-w2" data-start="7.440">before</span>
+        </div>
+      </div>
+      <div class="cap-group" id="cap-9" data-start="7.800" data-duration="0.420" data-layout-allow-safe-zone>
+        <div class="cap-pill">
+            <span class="cap-word" id="cap-9-w0" data-start="7.800">they</span>
+            <span class="cap-word" id="cap-9-w1" data-start="8.000">compound.</span>
+        </div>
+      </div>
+      <div class="cap-group" id="cap-10" data-start="9.220" data-duration="0.400" data-layout-allow-safe-zone>
+        <div class="cap-pill">
+            <span class="cap-word" id="cap-10-w0" data-start="9.220">So</span>
+            <span class="cap-word" id="cap-10-w1" data-start="9.240">shrink</span>
+            <span class="cap-word" id="cap-10-w2" data-start="9.400">day</span>
+        </div>
+      </div>
+      <div class="cap-group" id="cap-11" data-start="9.620" data-duration="0.620" data-layout-allow-safe-zone>
+        <div class="cap-pill">
+            <span class="cap-word" id="cap-11-w0" data-start="9.620">one</span>
+            <span class="cap-word" id="cap-11-w1" data-start="9.900">to</span>
+            <span class="cap-word" id="cap-11-w2" data-start="10.000">five</span>
+        </div>
+      </div>
+      <div class="cap-group" id="cap-12" data-start="10.240" data-duration="0.240" data-layout-allow-safe-zone>
+        <div class="cap-pill">
+            <span class="cap-word" id="cap-12-w0" data-start="10.240">minutes,</span>
+        </div>
+      </div>
+      <div class="cap-group" id="cap-13" data-start="11.000" data-duration="0.640" data-layout-allow-safe-zone>
+        <div class="cap-pill">
+            <span class="cap-word" id="cap-13-w0" data-start="11.000">track</span>
+            <span class="cap-word" id="cap-13-w1" data-start="11.260">the</span>
+            <span class="cap-word" id="cap-13-w2" data-start="11.460">streak</span>
+        </div>
+      </div>
+      <div class="cap-group" id="cap-14" data-start="11.640" data-duration="0.400" data-layout-allow-safe-zone>
+        <div class="cap-pill">
+            <span class="cap-word" id="cap-14-w0" data-start="11.640">visually,</span>
+        </div>
+      </div>
+      <div class="cap-group" id="cap-15" data-start="12.580" data-duration="0.480" data-layout-allow-safe-zone>
+        <div class="cap-pill">
+            <span class="cap-word" id="cap-15-w0" data-start="12.580">and</span>
+            <span class="cap-word" id="cap-15-w1" data-start="12.720">never</span>
+            <span class="cap-word" id="cap-15-w2" data-start="12.860">miss</span>
+        </div>
+      </div>
+      <div class="cap-group" id="cap-16" data-start="13.060" data-duration="0.240" data-layout-allow-safe-zone>
+        <div class="cap-pill">
+            <span class="cap-word" id="cap-16-w0" data-start="13.060">twice.</span>
+        </div>
+      </div>
+      <div class="cap-group" id="cap-17" data-start="14.220" data-duration="0.440" data-layout-allow-safe-zone>
+        <div class="cap-pill">
+            <span class="cap-word" id="cap-17-w0" data-start="14.220">Small</span>
+            <span class="cap-word" id="cap-17-w1" data-start="14.220">reps</span>
+            <span class="cap-word" id="cap-17-w2" data-start="14.420">build</span>
+        </div>
+      </div>
+      <div class="cap-group" id="cap-18" data-start="14.660" data-duration="0.920" data-layout-allow-safe-zone>
+        <div class="cap-pill">
+            <span class="cap-word" id="cap-18-w0" data-start="14.660">unstoppable</span>
+            <span class="cap-word" id="cap-18-w1" data-start="15.020">momentum.</span>
+        </div>
+      </div>
+  </div>
+
+  <script>
+    // Timed caption groups are authored in the HTML above; this timeline only
+    // controls their visibility and the active-word highlight.
+    const tl = gsap.timeline({ paused: true });
+
+    const group0 = document.getElementById("cap-0");
+    const words0 = group0.querySelectorAll(".cap-word");
+
+    tl.set(".cap-group", { autoAlpha: 0 }, 0.000);
+    tl.set(group0, { autoAlpha: 1 }, 0.000);
+    tl.fromTo(
+      group0,
+      { y: 10 },
+      { y: 0, duration: 0.1, ease: "power3.out" },
+      0.000,
+    );
+
+    words0.forEach((word, wordIndex) => {
+      const nextStart =
+        wordIndex + 1 < words0.length
+          ? parseFloat(words0[wordIndex + 1].dataset.start)
+          : 0.860;
+      tl.set(word, { color: "#FF4D4F", scale: 1.08 }, parseFloat(word.dataset.start));
+      tl.set(word, { color: "#FFFFFF", scale: 1 }, nextStart);
+    });
+
+    tl.set(group0, { autoAlpha: 0 }, 0.860);
+
+    const group1 = document.getElementById("cap-1");
+    const words1 = group1.querySelectorAll(".cap-word");
+
+    tl.set(".cap-group", { autoAlpha: 0 }, 0.860);
+    tl.set(group1, { autoAlpha: 1 }, 0.860);
+    tl.fromTo(
+      group1,
+      { y: 10 },
+      { y: 0, duration: 0.1, ease: "power3.out" },
+      0.860,
+    );
+
+    words1.forEach((word, wordIndex) => {
+      const nextStart =
+        wordIndex + 1 < words1.length
+          ? parseFloat(words1[wordIndex + 1].dataset.start)
+          : 1.560;
+      tl.set(word, { color: "#FF4D4F", scale: 1.08 }, parseFloat(word.dataset.start));
+      tl.set(word, { color: "#FFFFFF", scale: 1 }, nextStart);
+    });
+
+    tl.set(group1, { autoAlpha: 0 }, 1.560);
+
+    const group2 = document.getElementById("cap-2");
+    const words2 = group2.querySelectorAll(".cap-word");
+
+    tl.set(".cap-group", { autoAlpha: 0 }, 1.560);
+    tl.set(group2, { autoAlpha: 1 }, 1.560);
+    tl.fromTo(
+      group2,
+      { y: 10 },
+      { y: 0, duration: 0.1, ease: "power3.out" },
+      1.560,
+    );
+
+    words2.forEach((word, wordIndex) => {
+      const nextStart =
+        wordIndex + 1 < words2.length
+          ? parseFloat(words2[wordIndex + 1].dataset.start)
+          : 2.020;
+      tl.set(word, { color: "#FF4D4F", scale: 1.08 }, parseFloat(word.dataset.start));
+      tl.set(word, { color: "#FFFFFF", scale: 1 }, nextStart);
+    });
+
+    tl.set(group2, { autoAlpha: 0 }, 2.020);
+
+    const group3 = document.getElementById("cap-3");
+    const words3 = group3.querySelectorAll(".cap-word");
+
+    tl.set(".cap-group", { autoAlpha: 0 }, 2.460);
+    tl.set(group3, { autoAlpha: 1 }, 2.460);
+    tl.fromTo(
+      group3,
+      { y: 10 },
+      { y: 0, duration: 0.1, ease: "power3.out" },
+      2.460,
+    );
+
+    words3.forEach((word, wordIndex) => {
+      const nextStart =
+        wordIndex + 1 < words3.length
+          ? parseFloat(words3[wordIndex + 1].dataset.start)
+          : 3.080;
+      tl.set(word, { color: "#FF4D4F", scale: 1.08 }, parseFloat(word.dataset.start));
+      tl.set(word, { color: "#FFFFFF", scale: 1 }, nextStart);
+    });
+
+    tl.set(group3, { autoAlpha: 0 }, 3.080);
+
+    const group4 = document.getElementById("cap-4");
+    const words4 = group4.querySelectorAll(".cap-word");
+
+    tl.set(".cap-group", { autoAlpha: 0 }, 3.080);
+    tl.set(group4, { autoAlpha: 1 }, 3.080);
+    tl.fromTo(
+      group4,
+      { y: 10 },
+      { y: 0, duration: 0.1, ease: "power3.out" },
+      3.080,
+    );
+
+    words4.forEach((word, wordIndex) => {
+      const nextStart =
+        wordIndex + 1 < words4.length
+          ? parseFloat(words4[wordIndex + 1].dataset.start)
+          : 3.340;
+      tl.set(word, { color: "#FF4D4F", scale: 1.08 }, parseFloat(word.dataset.start));
+      tl.set(word, { color: "#FFFFFF", scale: 1 }, nextStart);
+    });
+
+    tl.set(group4, { autoAlpha: 0 }, 3.340);
+
+    const group5 = document.getElementById("cap-5");
+    const words5 = group5.querySelectorAll(".cap-word");
+
+    tl.set(".cap-group", { autoAlpha: 0 }, 3.880);
+    tl.set(group5, { autoAlpha: 1 }, 3.880);
+    tl.fromTo(
+      group5,
+      { y: 10 },
+      { y: 0, duration: 0.1, ease: "power3.out" },
+      3.880,
+    );
+
+    words5.forEach((word, wordIndex) => {
+      const nextStart =
+        wordIndex + 1 < words5.length
+          ? parseFloat(words5[wordIndex + 1].dataset.start)
+          : 4.540;
+      tl.set(word, { color: "#FF4D4F", scale: 1.08 }, parseFloat(word.dataset.start));
+      tl.set(word, { color: "#FFFFFF", scale: 1 }, nextStart);
+    });
+
+    tl.set(group5, { autoAlpha: 0 }, 4.540);
+
+    const group6 = document.getElementById("cap-6");
+    const words6 = group6.querySelectorAll(".cap-word");
+
+    tl.set(".cap-group", { autoAlpha: 0 }, 4.540);
+    tl.set(group6, { autoAlpha: 1 }, 4.540);
+    tl.fromTo(
+      group6,
+      { y: 10 },
+      { y: 0, duration: 0.1, ease: "power3.out" },
+      4.540,
+    );
+
+    words6.forEach((word, wordIndex) => {
+      const nextStart =
+        wordIndex + 1 < words6.length
+          ? parseFloat(words6[wordIndex + 1].dataset.start)
+          : 5.640;
+      tl.set(word, { color: "#FF4D4F", scale: 1.08 }, parseFloat(word.dataset.start));
+      tl.set(word, { color: "#FFFFFF", scale: 1 }, nextStart);
+    });
+
+    tl.set(group6, { autoAlpha: 0 }, 5.640);
+
+    const group7 = document.getElementById("cap-7");
+    const words7 = group7.querySelectorAll(".cap-word");
+
+    tl.set(".cap-group", { autoAlpha: 0 }, 5.640);
+    tl.set(group7, { autoAlpha: 1 }, 5.640);
+    tl.fromTo(
+      group7,
+      { y: 10 },
+      { y: 0, duration: 0.1, ease: "power3.out" },
+      5.640,
+    );
+
+    words7.forEach((word, wordIndex) => {
+      const nextStart =
+        wordIndex + 1 < words7.length
+          ? parseFloat(words7[wordIndex + 1].dataset.start)
+          : 6.860;
+      tl.set(word, { color: "#FF4D4F", scale: 1.08 }, parseFloat(word.dataset.start));
+      tl.set(word, { color: "#FFFFFF", scale: 1 }, nextStart);
+    });
+
+    tl.set(group7, { autoAlpha: 0 }, 6.860);
+
+    const group8 = document.getElementById("cap-8");
+    const words8 = group8.querySelectorAll(".cap-word");
+
+    tl.set(".cap-group", { autoAlpha: 0 }, 6.860);
+    tl.set(group8, { autoAlpha: 1 }, 6.860);
+    tl.fromTo(
+      group8,
+      { y: 10 },
+      { y: 0, duration: 0.1, ease: "power3.out" },
+      6.860,
+    );
+
+    words8.forEach((word, wordIndex) => {
+      const nextStart =
+        wordIndex + 1 < words8.length
+          ? parseFloat(words8[wordIndex + 1].dataset.start)
+          : 7.800;
+      tl.set(word, { color: "#FF4D4F", scale: 1.08 }, parseFloat(word.dataset.start));
+      tl.set(word, { color: "#FFFFFF", scale: 1 }, nextStart);
+    });
+
+    tl.set(group8, { autoAlpha: 0 }, 7.800);
+
+    const group9 = document.getElementById("cap-9");
+    const words9 = group9.querySelectorAll(".cap-word");
+
+    tl.set(".cap-group", { autoAlpha: 0 }, 7.800);
+    tl.set(group9, { autoAlpha: 1 }, 7.800);
+    tl.fromTo(
+      group9,
+      { y: 10 },
+      { y: 0, duration: 0.1, ease: "power3.out" },
+      7.800,
+    );
+
+    words9.forEach((word, wordIndex) => {
+      const nextStart =
+        wordIndex + 1 < words9.length
+          ? parseFloat(words9[wordIndex + 1].dataset.start)
+          : 8.220;
+      tl.set(word, { color: "#FF4D4F", scale: 1.08 }, parseFloat(word.dataset.start));
+      tl.set(word, { color: "#FFFFFF", scale: 1 }, nextStart);
+    });
+
+    tl.set(group9, { autoAlpha: 0 }, 8.220);
+
+    const group10 = document.getElementById("cap-10");
+    const words10 = group10.querySelectorAll(".cap-word");
+
+    tl.set(".cap-group", { autoAlpha: 0 }, 9.220);
+    tl.set(group10, { autoAlpha: 1 }, 9.220);
+    tl.fromTo(
+      group10,
+      { y: 10 },
+      { y: 0, duration: 0.1, ease: "power3.out" },
+      9.220,
+    );
+
+    words10.forEach((word, wordIndex) => {
+      const nextStart =
+        wordIndex + 1 < words10.length
+          ? parseFloat(words10[wordIndex + 1].dataset.start)
+          : 9.620;
+      tl.set(word, { color: "#FF4D4F", scale: 1.08 }, parseFloat(word.dataset.start));
+      tl.set(word, { color: "#FFFFFF", scale: 1 }, nextStart);
+    });
+
+    tl.set(group10, { autoAlpha: 0 }, 9.620);
+
+    const group11 = document.getElementById("cap-11");
+    const words11 = group11.querySelectorAll(".cap-word");
+
+    tl.set(".cap-group", { autoAlpha: 0 }, 9.620);
+    tl.set(group11, { autoAlpha: 1 }, 9.620);
+    tl.fromTo(
+      group11,
+      { y: 10 },
+      { y: 0, duration: 0.1, ease: "power3.out" },
+      9.620,
+    );
+
+    words11.forEach((word, wordIndex) => {
+      const nextStart =
+        wordIndex + 1 < words11.length
+          ? parseFloat(words11[wordIndex + 1].dataset.start)
+          : 10.240;
+      tl.set(word, { color: "#FF4D4F", scale: 1.08 }, parseFloat(word.dataset.start));
+      tl.set(word, { color: "#FFFFFF", scale: 1 }, nextStart);
+    });
+
+    tl.set(group11, { autoAlpha: 0 }, 10.240);
+
+    const group12 = document.getElementById("cap-12");
+    const words12 = group12.querySelectorAll(".cap-word");
+
+    tl.set(".cap-group", { autoAlpha: 0 }, 10.240);
+    tl.set(group12, { autoAlpha: 1 }, 10.240);
+    tl.fromTo(
+      group12,
+      { y: 10 },
+      { y: 0, duration: 0.1, ease: "power3.out" },
+      10.240,
+    );
+
+    words12.forEach((word, wordIndex) => {
+      const nextStart =
+        wordIndex + 1 < words12.length
+          ? parseFloat(words12[wordIndex + 1].dataset.start)
+          : 10.480;
+      tl.set(word, { color: "#FF4D4F", scale: 1.08 }, parseFloat(word.dataset.start));
+      tl.set(word, { color: "#FFFFFF", scale: 1 }, nextStart);
+    });
+
+    tl.set(group12, { autoAlpha: 0 }, 10.480);
+
+    const group13 = document.getElementById("cap-13");
+    const words13 = group13.querySelectorAll(".cap-word");
+
+    tl.set(".cap-group", { autoAlpha: 0 }, 11.000);
+    tl.set(group13, { autoAlpha: 1 }, 11.000);
+    tl.fromTo(
+      group13,
+      { y: 10 },
+      { y: 0, duration: 0.1, ease: "power3.out" },
+      11.000,
+    );
+
+    words13.forEach((word, wordIndex) => {
+      const nextStart =
+        wordIndex + 1 < words13.length
+          ? parseFloat(words13[wordIndex + 1].dataset.start)
+          : 11.640;
+      tl.set(word, { color: "#FF4D4F", scale: 1.08 }, parseFloat(word.dataset.start));
+      tl.set(word, { color: "#FFFFFF", scale: 1 }, nextStart);
+    });
+
+    tl.set(group13, { autoAlpha: 0 }, 11.640);
+
+    const group14 = document.getElementById("cap-14");
+    const words14 = group14.querySelectorAll(".cap-word");
+
+    tl.set(".cap-group", { autoAlpha: 0 }, 11.640);
+    tl.set(group14, { autoAlpha: 1 }, 11.640);
+    tl.fromTo(
+      group14,
+      { y: 10 },
+      { y: 0, duration: 0.1, ease: "power3.out" },
+      11.640,
+    );
+
+    words14.forEach((word, wordIndex) => {
+      const nextStart =
+        wordIndex + 1 < words14.length
+          ? parseFloat(words14[wordIndex + 1].dataset.start)
+          : 12.040;
+      tl.set(word, { color: "#FF4D4F", scale: 1.08 }, parseFloat(word.dataset.start));
+      tl.set(word, { color: "#FFFFFF", scale: 1 }, nextStart);
+    });
+
+    tl.set(group14, { autoAlpha: 0 }, 12.040);
+
+    const group15 = document.getElementById("cap-15");
+    const words15 = group15.querySelectorAll(".cap-word");
+
+    tl.set(".cap-group", { autoAlpha: 0 }, 12.580);
+    tl.set(group15, { autoAlpha: 1 }, 12.580);
+    tl.fromTo(
+      group15,
+      { y: 10 },
+      { y: 0, duration: 0.1, ease: "power3.out" },
+      12.580,
+    );
+
+    words15.forEach((word, wordIndex) => {
+      const nextStart =
+        wordIndex + 1 < words15.length
+          ? parseFloat(words15[wordIndex + 1].dataset.start)
+          : 13.060;
+      tl.set(word, { color: "#FF4D4F", scale: 1.08 }, parseFloat(word.dataset.start));
+      tl.set(word, { color: "#FFFFFF", scale: 1 }, nextStart);
+    });
+
+    tl.set(group15, { autoAlpha: 0 }, 13.060);
+
+    const group16 = document.getElementById("cap-16");
+    const words16 = group16.querySelectorAll(".cap-word");
+
+    tl.set(".cap-group", { autoAlpha: 0 }, 13.060);
+    tl.set(group16, { autoAlpha: 1 }, 13.060);
+    tl.fromTo(
+      group16,
+      { y: 10 },
+      { y: 0, duration: 0.1, ease: "power3.out" },
+      13.060,
+    );
+
+    words16.forEach((word, wordIndex) => {
+      const nextStart =
+        wordIndex + 1 < words16.length
+          ? parseFloat(words16[wordIndex + 1].dataset.start)
+          : 13.300;
+      tl.set(word, { color: "#FF4D4F", scale: 1.08 }, parseFloat(word.dataset.start));
+      tl.set(word, { color: "#FFFFFF", scale: 1 }, nextStart);
+    });
+
+    tl.set(group16, { autoAlpha: 0 }, 13.300);
+
+    const group17 = document.getElementById("cap-17");
+    const words17 = group17.querySelectorAll(".cap-word");
+
+    tl.set(".cap-group", { autoAlpha: 0 }, 14.220);
+    tl.set(group17, { autoAlpha: 1 }, 14.220);
+    tl.fromTo(
+      group17,
+      { y: 10 },
+      { y: 0, duration: 0.1, ease: "power3.out" },
+      14.220,
+    );
+
+    words17.forEach((word, wordIndex) => {
+      const nextStart =
+        wordIndex + 1 < words17.length
+          ? parseFloat(words17[wordIndex + 1].dataset.start)
+          : 14.660;
+      tl.set(word, { color: "#FF4D4F", scale: 1.08 }, parseFloat(word.dataset.start));
+      tl.set(word, { color: "#FFFFFF", scale: 1 }, nextStart);
+    });
+
+    tl.set(group17, { autoAlpha: 0 }, 14.660);
+
+    const group18 = document.getElementById("cap-18");
+    const words18 = group18.querySelectorAll(".cap-word");
+
+    tl.set(".cap-group", { autoAlpha: 0 }, 14.660);
+    tl.set(group18, { autoAlpha: 1 }, 14.660);
+    tl.fromTo(
+      group18,
+      { y: 10 },
+      { y: 0, duration: 0.1, ease: "power3.out" },
+      14.660,
+    );
+
+    words18.forEach((word, wordIndex) => {
+      const nextStart =
+        wordIndex + 1 < words18.length
+          ? parseFloat(words18[wordIndex + 1].dataset.start)
+          : 15.580;
+      tl.set(word, { color: "#FF4D4F", scale: 1.08 }, parseFloat(word.dataset.start));
+      tl.set(word, { color: "#FFFFFF", scale: 1 }, nextStart);
+    });
+
+    tl.set(group18, { autoAlpha: 0 }, 15.580);
+
     window.__timelines = window.__timelines || {};
     window.__timelines["captions"] = tl;
   </script>

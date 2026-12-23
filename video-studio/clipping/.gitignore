@@ -1,0 +1,28 @@
+# Local environment / secrets
+.venv/
+.env
+.env.*
+!.env.example
+secrets.env
+
+# Runtime state and generated evidence (recreate with CLI commands)
+data/
+logs/
+tmp/
+reports/
+
+# Local models (README placeholder is kept)
+models/*
+!models/README.md
+
+# Optional vendored research code
+research/vendor/
+
+# Python/test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# OS noise
+.DS_Store

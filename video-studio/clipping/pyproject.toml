@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clipper"
+version = "0.1.0"
+description = "Local offline Twitch clipping pipeline (deterministic, no runtime LLM/hosted AI)"
+requires-python = ">=3.11"
+dependencies = [
+  "httpx==0.29.0",
+  "websockets==17.4",
+  "pydantic==2.14.4",
+  "PyYAML==6.0.5",
+  "fastapi==0.168.3",
+  "uvicorn==0.58.0",
+  "jinja2==3.1.6",
+  "numpy==2.5.5",
+  "pillow==13.0.0",
+  "yt-dlp==2026.12.12",
+  "streamlink==8.6.3",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

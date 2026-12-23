@@ -8,6 +8,7 @@
   "target_duration_max": 45,
   "max_duration": 90,
   "safe_zone": {"left": 120, "right": 888, "top": 288, "bottom": 1248},
+  "caption_zone": {"left": 120, "right": 888, "top": 1460, "bottom": 1600},
   "beat_seconds": [1.2, 2.8],
   "words_per_minute": [150, 175],
   "visual_rule": "A meaningful visual change every 1.2–2.8 seconds; never reuse the same full-screen layout for two consecutive beats."

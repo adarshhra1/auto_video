@@ -1,0 +1,26 @@
+{% extends "_base.html" %}
+{% block content %}
+<h1>Local review gallery <small>run {{ run_id or "none" }}</small></h1>
+<p class="warn">Publishing disabled · local 127.0.0.1 only · approval is per clip and bound to the exact export checksum.</p>
+{% if stats %}<p>Renders: {{ stats.total_renders }} · Valid approvals: {{ stats.approved_valid }} · Rejected: {{ stats.rejected }} · Pending: {{ stats.pending }} · Invalidated: {{ stats.invalidated }}</p>{% endif %}
+{% if not rows %}<p>No rendered candidates for this run.</p>{% endif %}
+<div class="grid">
+{% for row in rows %}
+  <article class="card">
+    {% if row.render.poster_path %}<img src="/poster/{{ row.render.render_uid }}" alt="poster">{% endif %}
+    <h2>#{{ row.candidate.final_rank }} · {{ row.source.creator_login or row.sidecar.creator or "unknown" }} · {{ row.source.game_name or row.sidecar.game or "unknown" }}</h2>
+    <p>Score {{ row.candidate.total_score }} · coverage {{ row.candidate.coverage }} · lane {{ row.candidate.lane }}</p>
+    <p>Duration {{ row.sidecar.output_duration }}s · {{ row.render.template_id }} {{ row.render.template_version }}</p>
+    <p>Approval: <strong>{{ row.approval.status }}</strong> ({{ row.approval.decision or "none" }})</p>
+    {% if row.warnings %}<p class="warn">Warnings: {{ row.warnings|join("; ") }}</p>{% endif %}
+    {% if config.export.review_safe_zone_overlay %}
+    <a class="preview" href="/media/{{ row.render.render_uid }}" target="_blank">
+      {% if row.render.poster_path %}<img src="/poster/{{ row.render.render_uid }}" alt="">{% endif %}
+      <span class="safe-top"></span><span class="safe-bottom"></span>
+    </a>
+    {% else %}<a href="/media/{{ row.render.render_uid }}" target="_blank">Open video</a>{% endif %}
+    <a href="/candidate/{{ row.candidate.candidate_uid }}">Open evidence &amp; approve/reject</a>
+  </article>
+{% endfor %}
+</div>
+{% endblock %}

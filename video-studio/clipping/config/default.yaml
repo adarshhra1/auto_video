@@ -1,0 +1,80 @@
+timezone: Asia/Kolkata
+trigger_mode: manual
+platforms: [twitch]
+max_live_run_hours: 2
+max_candidates_total: 100
+vod_lookback_hours: 24
+vod_type: archive
+initial_games:
+  - Counter-Strike 2
+  - Fortnite
+  - League of Legends
+  - VALORANT
+  - Minecraft
+dynamic_category_refresh: true
+discover_top_games: true
+max_concurrent_live_captures: 2
+capture_quality: 720p
+capture_fps: 60
+vod_max_quality: 1080p
+segment_seconds: 5
+rolling_buffer_minutes: 5
+analysis_sample_fps: 3
+analysis_audio_sample_rate: 16000
+vod_concurrency: 1
+# Optional cap for manual highlight runs on long VODs (null = full VOD).
+vod_download_max_seconds: null
+chat_replay_enabled: true
+eventsub_enabled: true
+max_vod_source_hours_per_run: 4
+render_concurrency: 1
+max_loaded_models: 1
+model_batch_size: 1
+offline_ml_enabled: true
+llm_enabled: false
+hosted_ai_enabled: false
+ranking_mode: deterministic
+asr_mode: candidate_only
+asr_enabled_by_default: true
+candidate_min_seconds: 20
+candidate_target_max_seconds: 90
+candidate_hard_max_seconds: 180
+score_version: balanced-v0.2
+minimum_candidate_score: 45
+max_candidates_per_source: 10
+free_disk_reserve_gb: 30
+max_app_memory_target_gb: 8
+app_memory_warning_gb: 10
+pause_new_work_memory_gb: 12
+review_bind_host: 127.0.0.1
+publishing_enabled: false
+
+export:
+  aspect_ratio: "9:16"
+  width: 1080
+  height: 1920
+  pixel_aspect_ratio: "1:1"
+  scan: progressive
+  fps_mode: preserve_source_30_to_60_else_30
+  max_fps: 60
+  video_codec: h264
+  video_profile: high
+  pixel_format: yuv420p
+  color_space: bt709
+  rate_control: vbr
+  video_bitrate_30fps: 8M
+  video_bitrate_50_60fps: 12M
+  audio_codec: aac_lc
+  audio_sample_rate: 48000
+  audio_bitrate_stereo: 256k
+  audio_bitrate_mono: 128k
+  audio_loudness_target_lufs: -14
+  audio_true_peak_db: -1
+  container: mp4
+  faststart: true
+  preferred_duration_seconds: [20, 90]
+  hard_max_duration_seconds: 180
+  captions: local_asr_only_if_confident
+  add_background_music: false
+  watermark: false
+  review_safe_zone_overlay: true

@@ -21,10 +21,12 @@
   boundary, the midpoint, and the closing hold from the generated contact sheet
   or exported video. Do not deliver based only on HyperFrames, FFmpeg, or codec
   success; visual quality is a separate approval gate.
-- Instagram captions use a dedicated lower caption lane around `y=1660..1780`.
-  Scene notes, arrows, evidence cards, characters, and charts must not occupy
-  that lane. Captions are plain white text with shadow only, and must never sit
-  on top of the primary visual subject.
+- Instagram captions use a dedicated lower caption lane `x=120..888`,
+  `y=1460..1600`. Scene notes, arrows, evidence cards, characters, and charts
+  must not occupy that lane. Captions are white text with a dark shadow and a
+  translucent dark scrim behind the lane so they stay readable over paper and
+  monitor plates; the active word is highlighted. Captions must never sit on top
+  of the primary visual subject.
 - Caption groups are exclusive: when a new spoken group starts, all previous
   groups must be hidden before the new group is shown. A previous caption may
   not remain faintly visible under the current words.

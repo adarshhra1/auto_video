@@ -1,0 +1,33 @@
+version: 1
+status: native_profiles_generic_only
+games:
+  - name: Counter-Strike 2
+    slug: cs2
+    priority: 1
+    status: generic_only
+    fallback: generic
+    reason: "No validated HUD/OCR detector yet; generic audio/visual/chat signals only."
+  - name: VALORANT
+    slug: valorant
+    priority: 2
+    status: generic_only
+    fallback: generic
+    reason: "No validated HUD/OCR detector yet; generic audio/visual/chat signals only."
+  - name: Fortnite
+    slug: fortnite
+    priority: 3
+    status: generic_only
+    fallback: generic
+    reason: "No validated elimination UI detector yet; generic audio/visual/chat signals only."
+  - name: League of Legends
+    slug: league_of_legends
+    priority: 4
+    status: generic_only
+    fallback: generic
+    reason: "No validated kill/objective banner detector yet; generic audio/visual/chat signals only."
+  - name: Minecraft
+    slug: minecraft
+    priority: 5
+    status: generic_only
+    fallback: generic
+    reason: "No validated advancement/boss detector yet; generic audio/visual/chat signals only."

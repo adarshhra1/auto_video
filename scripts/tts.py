@@ -67,6 +67,13 @@ async def synthesize(
         # Some MultilingualNeural voices reject WordBoundary; SentenceBoundary still delivers full audio.
         submaker, words = await _stream_audio(text, out_audio, voice, rate, pitch, "SentenceBoundary")
 
+    if out_words and not words:
+        out_audio.unlink(missing_ok=True)
+        raise SystemExit(
+            "Edge TTS returned no word boundaries. Use a WordBoundary-capable "
+            "voice (for example en-US-AndrewNeural) before building captions."
+        )
+
     if out_words:
         out_words.parent.mkdir(parents=True, exist_ok=True)
         out_words.write_text(json.dumps({"voice": voice, "words": words}, indent=2), encoding="utf-8")

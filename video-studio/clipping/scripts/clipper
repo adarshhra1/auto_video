@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Explicit launcher: always invokes the shared repo-local .venv interpreter.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO_ROOT="$(cd "$ROOT/../.." && pwd)"
+PY="$REPO_ROOT/.venv/bin/python"
+if [ ! -x "$PY" ]; then
+  echo "ERROR: repo-local venv interpreter not found at $PY" >&2
+  echo "Run scripts/bootstrap.sh or create the shared .venv first (never use global Python)." >&2
+  exit 1
+fi
+if ! "$PY" -c "import sys; assert '.venv' in sys.executable" 2>/dev/null; then
+  echo "ERROR: $PY is not a project .venv interpreter" >&2
+  exit 1
+fi
+export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+export CLIPPER_PROJECT_ROOT="$ROOT"
+exec "$PY" -m clipper.cli "$@"

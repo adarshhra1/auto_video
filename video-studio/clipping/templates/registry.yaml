@@ -1,0 +1,30 @@
+# Template registry — audited upstream projects and native FFmpeg layouts.
+version: 1
+default: blur_fit
+templates:
+  blur_fit:
+    version: "blur_fit-v1"
+    status: implemented
+    description: "Full 16:9 gameplay scaled to canvas width over a blurred fill; no HUD loss, no stretch."
+    requires_facecam: false
+  dual_view:
+    version: "dual_view-v1"
+    status: implemented
+    description: "Enlarged center action crop on top plus full gameplay context panel below."
+    requires_facecam: false
+  center_crop:
+    version: "center_crop-v1"
+    status: diagnostic_only
+    description: "Blind center crop; fails QC for HUD-heavy games unless a validated profile approves it."
+  smart_crop:
+    version: "smart_crop-v1"
+    status: unsupported
+    description: "Requires a validated per-game tracked crop region; no profile validates one yet."
+  stacked_facecam:
+    version: "stacked_facecam-v1"
+    status: requires_explicit_facecam_region
+    description: "Gameplay plus facecam stacked; needs a verified facecam region."
+  gameplay_facecam:
+    version: "gameplay_facecam-v1"
+    status: requires_explicit_facecam_region
+    description: "Gameplay plus facecam composition; needs a verified facecam region."

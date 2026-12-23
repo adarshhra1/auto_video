@@ -72,7 +72,8 @@ def write_srt(groups: list[dict], path: Path) -> None:
 
 
 def write_ass(groups: list[dict], path: Path, font_name: str = "Arial", font_size: int = 64) -> None:
-    # Positioned inside 1080x1920 Reels safe area (MarginV=720 puts bottom above y=1200)
+    # Positioned inside the dedicated 1080x1920 Reels caption lane
+    # (MarginV=400 with bottom alignment puts the text around y=1460..1600).
     header = "\n".join(
         [
             "[Script Info]",
@@ -84,7 +85,7 @@ def write_ass(groups: list[dict], path: Path, font_name: str = "Arial", font_siz
             "",
             "[V4+ Styles]",
             "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-            f"Style: Reels,{font_name},{font_size},&H00FFFFFF,&H0000D7FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,2,120,192,720,1",
+            f"Style: Reels,{font_name},{font_size},&H00FFFFFF,&H0000D7FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,2,120,192,400,1",
             "",
             "[Events]",
             "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",

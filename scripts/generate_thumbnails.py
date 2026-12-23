@@ -8,7 +8,9 @@ FFMPEG = ROOT / ".venv/bin/ffmpeg"; FFPROBE = ROOT / ".venv/bin/ffprobe"
 def run(cmd): return subprocess.run(cmd, cwd=ROOT, check=True, text=True, capture_output=True)
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument("--video",type=Path,required=True); ap.add_argument("--title",required=True); ap.add_argument("--out-dir",type=Path,required=True); a=ap.parse_args(); a.out_dir.mkdir(parents=True,exist_ok=True)
-    duration=float(run([str(FFPROBE),"-v","error","-show_entries","format=duration","-of","default=nw=1:nk=1",str(a.video)]).stdout.strip()); at=max(.2,min(duration*.15,max(.2,duration-.2)))
+    # Frame 0 is the hook and the thumbnail per the Reels rules; sample it
+    # directly instead of an arbitrary moment 15% into the video.
+    at=0.0
     words=a.title.split(); lines=[]; line=""
     for word in words:
         if len(line)+len(word)+1>28 and line: lines.append(line); line=word

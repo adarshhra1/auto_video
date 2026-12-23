@@ -1,0 +1,6 @@
+# Copy to local.yaml for machine-specific overrides. Never put secrets here.
+# Only canonical Section 11 keys are accepted; retired keys are rejected.
+timezone: Asia/Kolkata
+# Example safe tuning override:
+# capture_fps: 60
+# free_disk_reserve_gb: 30

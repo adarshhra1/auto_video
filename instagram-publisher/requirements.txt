@@ -1,0 +1,7 @@
+# Runtime dependencies for the local Instagram Reels publisher.
+# Install into the repository virtualenv with:
+#   .venv/bin/python -m pip install -r instagram-publisher/requirements.txt
+requests>=2.31,<3
+# Pillow is used to verify JPEG cover dimensions/mode/ICC profile. The
+# validator falls back to a JPEG header check if Pillow is unavailable.
+Pillow>=10,<14

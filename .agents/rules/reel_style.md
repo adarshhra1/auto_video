@@ -8,7 +8,8 @@ Follow this style sheet for every Instagram Reel created in `compositions/` unle
 
 ## 1. Canvas & Safe Framing
 - Format: `1080x1920` (9:16), `30 fps`.
-- Safe content box: `x: 120..888` (`768px` wide), `y: 288..1248` (`960px` tall).
+- Primary safe content box: `x: 120..888` (`768px` wide), `y: 288..1248` (`960px` tall).
+- Caption lane (the only allowed exception to the primary box): `x: 120..888`, `y: 1460..1600`. Captions never go below `y = 1600`.
 - Frame 0 must immediately display a bold visual hook (never a blank/black fade-in from 0 opacity).
 
 ## 2. Color & Surface Look
@@ -40,7 +41,8 @@ do not create blank transition frames.
 
 ## 5. Captions
 - Word-level Whisper timings (`scripts/transcribe.py`), grouped into `2–3` words per group for high energy.
-- Centered inside `x: 120..888` in the dedicated lower caption lane around `y = 1660..1780`; never place captions over the primary subject or scene evidence.
+- Centered inside `x: 120..888`, `y: 1460..1600` in the dedicated lower caption lane; never place captions over the primary subject or scene evidence.
+- Mark only the caption group with `data-layout-allow-safe-zone` because captions intentionally sit below the primary safe box. Never mark captions with `data-layout-allow-overlap` or `data-layout-allow-occlusion`.
 - Highlight the active spoken word with the accent color or subtle `1.08` scale pop; never fade both container and inner words.
 
 ## 6. Voiceover & Sound Design

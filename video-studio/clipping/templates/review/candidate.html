@@ -1,0 +1,49 @@
+{% extends "_base.html" %}
+{% block content %}
+<p><a href="/">← Gallery</a></p>
+<h1>Candidate #{{ candidate.final_rank }} · {{ source.creator_login or source.creator_name }} · {{ source.game_name }}</h1>
+<p>Score <strong>{{ candidate.total_score }}</strong> · coverage {{ candidate.coverage }} · lane {{ candidate.lane }} · score version {{ candidate.score.score_version if candidate.score else "" }}</p>
+<p>Source: {{ source.source_type }} {{ source.source_id }} · start {{ candidate.source_start_ts }} · media {{ candidate.start_seconds }}–{{ candidate.end_seconds }}s</p>
+<p>Profile status: {{ sidecar.profile_status or "generic_only (no validated game-specific detector)" }}</p>
+{% if render %}
+  {% if render.poster_path %}<img src="/poster/{{ render.render_uid }}" alt="poster" style="max-width:270px">{% endif %}
+  <p><a href="/media/{{ render.render_uid }}" target="_blank">Open MP4 preview</a> · template {{ render.template_id }} {{ render.template_version }} · QC {{ render.qc_status }}</p>
+  <p>Output checksum: <code>{{ render.output_checksum }}</code></p>
+  <p>Current approval: <strong>{{ approval.status }}</strong>{% if approval.reason %} — {{ approval.reason }}{% endif %}</p>
+  {% if sidecar.component_scores %}
+  <h2>Score breakdown</h2>
+  <table><tr><th>Component</th><th>Weight</th><th>Available</th><th>Normalized</th><th>Effective weight</th></tr>
+  {% for name, comp in sidecar.component_scores.items() if name != "coverage" %}
+    <tr><td>{{ name }}</td><td>{{ comp.weight }}</td><td>{{ comp.available }}</td><td>{{ comp.normalized }}</td><td>{{ comp.effective_weight_renormalized }}</td></tr>
+  {% endfor %}
+  </table>
+  {% endif %}
+  {% if sidecar.lanes %}<h2>Evidence lanes</h2><ul>{% for lane in sidecar.lanes %}<li>{{ lane.lane }} ({{ lane.confidence }}) — {{ lane.evidence }}</li>{% endfor %}</ul>{% endif %}
+  {% if sidecar.warnings %}<p class="warn">Warnings: {{ sidecar.warnings|join("; ") }}</p>{% endif %}
+  <p class="warn">Rights: {{ sidecar.rights.status if sidecar.rights else source.rights_status }} — {{ sidecar.rights.reason if sidecar.rights else source.rights_reason }}. Not cleared for publication; approval is not a licence.</p>
+
+  <h2>Approve or reject this exact export</h2>
+  <form method="post" action="/candidate/{{ candidate.candidate_uid }}/decision">
+    <input type="hidden" name="output_checksum" value="{{ render.output_checksum }}">
+    <input type="hidden" name="decision" value="approved">
+    <input type="hidden" name="rights_warning" value="Rights review warning shown: approval is not a licence; not cleared for publication.">
+    <label>Reviewer <input name="reviewer" required></label>
+    <label>Note <input name="reason"></label>
+    <button type="submit">Approve (checksum-bound)</button>
+  </form>
+  <form method="post" action="/candidate/{{ candidate.candidate_uid }}/decision">
+    <input type="hidden" name="output_checksum" value="{{ render.output_checksum }}">
+    <input type="hidden" name="decision" value="rejected">
+    <label>Reviewer <input name="reviewer" required></label>
+    <label>Reason <input name="reason"></label>
+    <button type="submit">Reject</button>
+  </form>
+{% else %}
+  <p>No render exists for this candidate.</p>
+{% endif %}
+{% if history %}
+<h2>Decision history (immutable)</h2>
+<ul>{% for h in history %}<li>{{ h.created_at }} · {{ h.decision }} · {{ h.reviewer }} · checksum {{ h.output_checksum[:12] }}… · {{ h.reason or "" }}</li>{% endfor %}</ul>
+{% endif %}
+<p>Publishing is disabled. There is no upload button or API.</p>
+{% endblock %}

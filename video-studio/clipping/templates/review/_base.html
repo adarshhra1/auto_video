@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clipper Local Review</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 24px auto;
+      max-width: 1180px;
+      color: #1c1c1e;
+      background: #f7f7f9;
+      line-height: 1.45;
+    }
+    h1 {
+      font-size: 24px;
+    }
+    .warn {
+      padding: 10px 14px;
+      background: #fff4e5;
+      border-left: 4px solid #c76b00;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #d9d9de;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .card img {
+      width: 100%;
+      border-radius: 4px;
+      background: #000;
+    }
+    small {
+      color: #636366;
+      font-weight: normal;
+    }
+    label {
+      display: block;
+      margin: 10px 0 4px;
+    }
+    input, textarea, select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px;
+    }
+    button {
+      margin-top: 12px;
+      padding: 8px 14px;
+    }
+    code {
+      background: #ececef;
+      padding: 2px 5px;
+      border-radius: 3px;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  {% block content %}{% endblock %}
+</body>
+</html>

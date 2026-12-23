@@ -4,9 +4,47 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
+import struct
 from pathlib import Path
 
-import struct
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+FFMPEG = ROOT / ".venv/bin/ffmpeg"
+WIDTH = 1080
+HEIGHT = 1920
+
+
+def pixel_stats(path: Path) -> dict[str, float]:
+    """Decode the PNG and measure whether it actually contains a composition."""
+    result = subprocess.run(
+        [
+            str(FFMPEG),
+            "-v",
+            "error",
+            "-i",
+            str(path),
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "rgb24",
+            "-",
+        ],
+        capture_output=True,
+    )
+    expected = WIDTH * HEIGHT * 3
+    if result.returncode or len(result.stdout) != expected:
+        return {"luma_std": 0.0, "top_dark": 1.0, "bottom_dark": 1.0}
+
+    frame = np.frombuffer(result.stdout, dtype=np.uint8).reshape(HEIGHT, WIDTH, 3)
+    luminance = frame.mean(axis=2)
+    band = 160
+    return {
+        "luma_std": float(luminance.std()),
+        "top_dark": float((luminance[:band] < 12).mean()),
+        "bottom_dark": float((luminance[-band:] < 12).mean()),
+    }
 
 
 def inspect(path: Path) -> list[str]:
@@ -18,8 +56,16 @@ def inspect(path: Path) -> list[str]:
         issues.append("not a PNG frame")
     elif len(raw) >= 24:
         width, height = struct.unpack(">II", raw[16:24])
-        if (width, height) != (1080, 1920):
+        if (width, height) != (WIDTH, HEIGHT):
             issues.append(f"unexpected frame dimensions {width}x{height}")
+
+    stats = pixel_stats(path)
+    if stats["luma_std"] < 8:
+        issues.append(f"near-blank frame (luma std {stats['luma_std']:.1f})")
+    if stats["top_dark"] > 0.98:
+        issues.append(f"top black band ({stats['top_dark']:.0%} dark)")
+    if stats["bottom_dark"] > 0.98:
+        issues.append(f"bottom black band ({stats['bottom_dark']:.0%} dark)")
     return issues
 
 

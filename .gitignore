@@ -81,3 +81,38 @@ reference_reels/*
 !style_references/**/*.mp4
 !style_references/**/*.mov
 !style_references/**/*.webm
+
+# Pipeline reference/archive material (not part of the maintained pipeline)
+Pipelines Instructions/*.md
+!Pipelines Instructions/PIPELINE_PROGRESS.md
+Pipelines Instructions/Video Creation Guide/
+Pipelines Instructions/.archive/
+
+# New-pipeline generated evidence and runtime state (recreate on demand)
+satisfying-simulations/outputs/
+satisfying-simulations/tmp/
+satisfying-simulations/runs/*
+!satisfying-simulations/runs/.gitkeep
+video-studio/clipping/data/
+video-studio/clipping/logs/
+video-studio/clipping/tmp/
+video-studio/clipping/reports/
+instagram-publisher/state/*.sqlite3
+instagram-publisher/state/*.sqlite3-*
+instagram-publisher/profiles/*.env
+!instagram-publisher/profiles/.gitkeep
+instagram-publisher/state/
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+# YouTube uploader credentials and ledgers (never commit)
+youtube-uploader/client_secrets.json
+youtube-uploader/token.json
+youtube-uploader/profiles/*/client_secrets.json
+youtube-uploader/profiles/*/token.json
+youtube-uploader/state/*.sqlite3
+youtube-uploader/state/*.sqlite3-*
+!youtube-uploader/profiles/.gitkeep
+!youtube-uploader/state/.gitkeep
+

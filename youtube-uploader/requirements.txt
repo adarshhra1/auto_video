@@ -1,0 +1,6 @@
+# Runtime dependencies for the local YouTube Shorts uploader.
+# Install into the repository virtualenv with:
+#   .venv/bin/python -m pip install -r youtube-uploader/requirements.txt
+google-api-python-client>=2.100,<3
+google-auth-oauthlib>=1.0,<2
+google-auth-httplib2>=0.2,<1

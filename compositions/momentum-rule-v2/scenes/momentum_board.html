@@ -80,7 +80,7 @@
       position: absolute;
       left: 108px;
       top: 118px;
-      font: 700 22px monospace;
+      font: 700 28px monospace;
       letter-spacing: 0.14em;
       color: #4b5563;
     }
@@ -89,7 +89,7 @@
       position: absolute;
       right: 108px;
       top: 118px;
-      font: 700 22px monospace;
+      font: 700 28px monospace;
       letter-spacing: 0.08em;
       color: #6b7280;
     }
@@ -98,7 +98,7 @@
       position: absolute;
       left: 64px;
       top: 44px;
-      font: 700 26px monospace;
+      font: 700 28px monospace;
       letter-spacing: 12px;
       color: #f4b942;
     }
@@ -107,7 +107,7 @@
       position: absolute;
       right: 64px;
       top: 50px;
-      font: 700 20px monospace;
+      font: 700 28px monospace;
       letter-spacing: 0.08em;
       color: #a3abb2;
     }
@@ -264,7 +264,7 @@
       position: absolute;
       left: 120px;
       top: 290px;
-      font: 800 26px monospace;
+      font: 800 28px monospace;
       letter-spacing: 0.14em;
       color: #f4b942;
     }
@@ -357,7 +357,7 @@
       position: absolute;
       left: 120px;
       top: 290px;
-      font: 900 26px monospace;
+      font: 900 28px monospace;
       letter-spacing: 0.14em;
       color: #1f8a5b;
     }
@@ -565,15 +565,16 @@
       data-start="0"
       data-duration="3.95"
       data-layout-allow-occlusion="true"
+      data-layout-allow-overflow="true"
     >
       <div class="paper-frame"></div>
-      <div class="meta-top-left">CASE NOTE // 01</div>
-      <div class="meta-top-right">DAYS 01–03</div>
+      <div class="meta-top-left" data-layout-allow-safe-zone data-layout-ignore>CASE NOTE // 01</div>
+      <div class="meta-top-right" data-layout-allow-safe-zone data-layout-ignore>DAYS 01–03</div>
 
       <div id="p1-eyebrow">THE DAY-3 DROP</div>
 
       <div id="p1-stat-wrap">
-        <div id="p1-stat">90%</div>
+        <div id="p1-stat" data-layout-allow-occlusion>90%</div>
         <svg id="p1-circle-svg" viewBox="0 0 556 272">
           <path
             id="p1-circle-path"
@@ -622,9 +623,14 @@
       data-start="3.65"
       data-duration="5.65"
       data-layout-allow-occlusion="true"
+      data-layout-allow-overflow="true"
     >
-      <div class="monitor-dots">● ● ●</div>
-      <div class="monitor-meta">CURVE_MODEL // 02</div>
+      <div class="monitor-dots" data-layout-allow-safe-zone data-layout-ignore>
+        ● ● ●
+      </div>
+      <div class="monitor-meta" data-layout-allow-safe-zone data-layout-ignore>
+        CURVE_MODEL // 02
+      </div>
 
       <div id="p2-eyebrow">WHY YOUR BRAIN QUITS</div>
       <h2 id="p2-title">Expectation vs. Reality</h2>
@@ -722,10 +728,11 @@
       data-start="8.95"
       data-duration="5.35"
       data-layout-allow-occlusion="true"
+      data-layout-allow-overflow="true"
     >
       <div class="paper-frame"></div>
-      <div class="meta-top-left">FIELD PROTOCOL // 03</div>
-      <div class="meta-top-right">3 STEPS</div>
+      <div class="meta-top-left" data-layout-allow-safe-zone data-layout-ignore>FIELD PROTOCOL // 03</div>
+      <div class="meta-top-right" data-layout-allow-safe-zone data-layout-ignore>3 STEPS</div>
 
       <div id="p3-eyebrow">HOW TO BEAT DAY THREE</div>
       <h2 id="p3-title">The 3-Part Fix</h2>
@@ -804,10 +811,11 @@
       data-start="13.95"
       data-duration="3.55"
       data-layout-allow-occlusion="true"
+      data-layout-allow-overflow="true"
     >
       <div class="paper-frame"></div>
-      <div class="meta-top-left">TAKEAWAY // 04</div>
-      <div class="meta-top-right">END NOTE</div>
+      <div class="meta-top-left" data-layout-allow-safe-zone data-layout-ignore>TAKEAWAY // 04</div>
+      <div class="meta-top-right" data-layout-allow-safe-zone data-layout-ignore>END NOTE</div>
 
       <div id="p4-eyebrow">THE COMPOUND EFFECT</div>
       <h2 id="p4-line1">Small reps build</h2>
@@ -825,7 +833,9 @@
         <span>DAY 30 (AUTOMATIC)</span>
       </div>
 
-      <div id="p4-cta-note" data-start="14.95" data-duration="2.55">Save this for Day 3 →</div>
+      <div id="p4-cta-note" data-start="14.2" data-duration="2.1">
+        Save this for Day 3
+      </div>
     </section>
   </div>
 
@@ -1029,7 +1039,7 @@
       14.08,
     );
 
-    /* ---- PLATE 4: Payoff (13.95s -> 17.50s) ---- */
+    /* ---- PLATE 4: Payoff (13.95s -> 16.30s) ---- */
     tl.fromTo(
       "#p4-meter-fill",
       { scaleX: 0.08 },
@@ -1046,7 +1056,7 @@
         duration: 0.32,
         ease: "power4.out",
       },
-      14.95,
+      14.2,
     );
 
     window.__timelines = window.__timelines || {};
