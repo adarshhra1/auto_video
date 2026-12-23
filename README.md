@@ -309,8 +309,14 @@ The same approval queue also covers Instagram Reels; see "Instagram Reels — lo
 
 Every rendered YouTube or Instagram video also gets `work/<slug>/thumbnails/`
 with `youtube_thumbnail.jpg` (1280×720) and `instagram_cover.jpg` (1080×1920).
-These are extracted from the finished MP4 and receive the generated title/hook
-as an overlay. The legacy long-form `scripts/youtube_upload.py` refuses to
+These must be built from an **enlarged, high-resolution hero image of the
+video's main asset** — the single hero object that carries the hook (for the
+Astrolabe Reliquary / sword videos, the ceremonial sword blade) — not a generic
+frame grab. Pass the asset hero image with `--asset-image PATH` to
+`build_reel.py` (recorded as `main_asset_image` in `work/<slug>/project.json`);
+`generate_thumbnails.py --asset-image PATH` also accepts it directly. The main
+asset must dominate the frame; any title/hook overlay stays short and clear of
+the subject. The legacy long-form `scripts/youtube_upload.py` refuses to
 proceed without its thumbnail; `--thumbnail PATH.jpg` can override it after a
 manual revision. The new `youtube-uploader/` Shorts flow does not require a
 thumbnail file.

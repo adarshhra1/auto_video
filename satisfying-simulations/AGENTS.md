@@ -93,6 +93,10 @@ design paths). Asset metadata, palette, prototypes and hashes are in
 - No on-screen text, music, voiceover, stock/AI video, or external assets by
   default.
 - Audio is event-driven only; 48 kHz stereo; ≈ -14 LUFS, TP ≤ -1.5 dBTP.
+- Thumbnails/covers use an enlarged hero render of the asset's **main asset**
+  (for `astrolabe-reliquary`, the ceremonial sword blade), not a generic video
+  frame. Record `main_asset` in `asset.json` and supply a `main_asset_image`
+  hero render; `finalize` uses it for `exports/cover.jpg`.
 - Honest QA: green tests/codec checks are not visual approval. Inspect the
   contact sheet, storyboard and full-res key frames.
 - Never post/upload; human approval before posting is always pending.

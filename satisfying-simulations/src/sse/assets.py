@@ -113,6 +113,20 @@ def _asset_file_map(asset_dir: Path) -> dict[str, str]:
     ]
     for name in PROTOTYPE_FILENAMES:
         candidates.append(asset_dir / "prototypes" / name)
+    hero_paths = [asset_dir / "prototypes" / "hero_asset.png"]
+    meta_path = asset_dir / ASSET_JSON_NAME
+    if meta_path.is_file():
+        try:
+            declared = json.loads(meta_path.read_text(encoding="utf-8")).get(
+                "main_asset_image"
+            )
+        except (OSError, json.JSONDecodeError):
+            declared = None
+        if isinstance(declared, str) and declared.strip():
+            hero_paths.append(asset_dir / declared)
+    for hero in hero_paths:
+        if hero.is_file():
+            files[_rel(hero)] = file_sha256(hero)
     for path in candidates:
         if path.is_file():
             files[_rel(path)] = file_sha256(path)
@@ -159,6 +173,8 @@ def list_assets() -> list[dict[str, Any]]:
             "prototypes": [
                 _rel(asset_dir / "prototypes" / name) for name in PROTOTYPE_FILENAMES
             ],
+            "main_asset": meta.get("main_asset", ""),
+            "main_asset_image": meta.get("main_asset_image"),
             "default_spec": meta.get("default_spec"),
             "source_run": meta.get("source_run"),
             "tags": meta.get("tags", []),
@@ -207,6 +223,13 @@ def verify_asset(asset_id: str | None = None) -> dict[str, Any]:
         missing = [str(path.relative_to(asset_dir)) for path in _required_asset_files(asset_dir) if not path.is_file()]
         if missing:
             local_errors.append(f"{current_id}: missing required files: {', '.join(missing)}")
+        hero_rel = meta.get("main_asset_image")
+        if isinstance(hero_rel, str) and hero_rel.strip():
+            hero_path = asset_dir / hero_rel
+            if not hero_path.is_file():
+                local_errors.append(
+                    f"{current_id}: main_asset_image missing: {hero_rel}"
+                )
         recorded = meta.get("files", {})
         actual = _asset_file_map(asset_dir)
         for rel_path, digest in actual.items():
@@ -251,6 +274,8 @@ def _normalize_asset_meta(asset_dir: Path, meta: dict[str, Any]) -> dict[str, An
     meta["prototypes"] = [
         _rel(asset_dir / "prototypes" / name) for name in PROTOTYPE_FILENAMES
     ]
+    meta.setdefault("main_asset", "")
+    meta.setdefault("main_asset_image", None)
     meta.setdefault("default_spec", None)
     meta.setdefault("source_run", None)
     meta.setdefault("palette", [])
@@ -278,6 +303,8 @@ def register_asset_dir(
     background: str | None = None,
     generation_colors: list[str] | None = None,
     notes: str | None = None,
+    main_asset: str | None = None,
+    main_asset_image: str | None = None,
 ) -> dict[str, Any]:
     asset_dir = Path(asset_dir).resolve()
     if not asset_dir.is_dir():
@@ -310,6 +337,10 @@ def register_asset_dir(
         meta["generation_colors"] = generation_colors
     if notes is not None:
         meta["notes"] = notes
+    if main_asset is not None:
+        meta["main_asset"] = main_asset
+    if main_asset_image is not None:
+        meta["main_asset_image"] = main_asset_image
     meta = _normalize_asset_meta(asset_dir, meta)
     meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     refresh_index()
@@ -338,6 +369,8 @@ def scaffold_asset(asset_id: str, *, name: str, description: str) -> Path:
         "prototypes": [
             _rel(asset_dir / "prototypes" / filename) for filename in PROTOTYPE_FILENAMES
         ],
+        "main_asset": "",
+        "main_asset_image": None,
         "default_spec": None,
         "source_run": None,
         "palette": [],
@@ -393,6 +426,14 @@ def materialize_asset(
     generator_target = design_dir / "make_design_prototypes.py"
     shutil.copy2(asset_dir / "make_design_prototypes.py", generator_target)
 
+    main_asset_image_target: Path | None = None
+    main_asset_image_rel = meta.get("main_asset_image")
+    if isinstance(main_asset_image_rel, str) and main_asset_image_rel.strip():
+        source_hero = asset_dir / main_asset_image_rel
+        if source_hero.is_file():
+            main_asset_image_target = design_dir / source_hero.name
+            shutil.copy2(source_hero, main_asset_image_target)
+
     visual_design = spec.setdefault("visual_design", {})
     visual_design["asset_id"] = asset_id
     visual_design["design_sheet_path"] = _spec_path_value(design_sheet_target)
@@ -409,11 +450,18 @@ def materialize_asset(
         "design_sheet": _rel(design_sheet_target),
         "design_prototypes": [_rel(path) for path in prototype_targets],
         "prototype_generator": _rel(generator_target),
+        "main_asset": meta.get("main_asset", ""),
+        "main_asset_image": _rel(main_asset_image_target) if main_asset_image_target else None,
         "hashes": {
             "theme_module_sha256": file_sha256(theme_target),
             "design_sheet_sha256": file_sha256(design_sheet_target),
             "prototype_sha256": {
                 path.name: file_sha256(path) for path in prototype_targets
             },
+            "main_asset_image_sha256": (
+                file_sha256(main_asset_image_target)
+                if main_asset_image_target
+                else None
+            ),
         },
     }

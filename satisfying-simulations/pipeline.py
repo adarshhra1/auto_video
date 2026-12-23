@@ -169,6 +169,8 @@ def cmd_assets(args: argparse.Namespace) -> int:
                 background=args.background,
                 generation_colors=_split_csv(args.generation_colors),
                 notes=args.notes,
+                main_asset=args.main_asset,
+                main_asset_image=args.main_asset_image,
             )
         except AssetError as exc:
             _print({"registered": False, "error": str(exc)})
@@ -502,6 +504,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--background", default=None)
     p.add_argument("--generation-colors", default=None, help="Comma-separated hex colours")
     p.add_argument("--notes", default=None)
+    p.add_argument("--main-asset", default=None, help="Hero main asset name (e.g. ceremonial sword blade)")
+    p.add_argument("--main-asset-image", default=None, help="Asset-relative hero image path")
     p.set_defaults(func=cmd_assets)
 
     p = sub.add_parser("specs-index", help="Refresh compact specs/index.json")
@@ -552,7 +556,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--run-dir", type=Path, default=None)
     p.set_defaults(func=cmd_contact_sheet)
 
-    p = sub.add_parser("cover", help="Extract a real-frame cover image")
+    p = sub.add_parser("cover", help="Extract a legacy real-frame fallback cover image")
     p.add_argument("--video", type=Path, required=True)
     p.add_argument("--time", type=float, required=True)
     p.add_argument("--out", type=Path, required=True)

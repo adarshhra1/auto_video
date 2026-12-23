@@ -1,10 +1,10 @@
 """Phase 8 evidence finalization for a verified run.
 
 Generates the standard QA inspection artifacts from the final MP4 and audio
-master (9-frame contact sheet, real-frame pre-burst cover, 20-frame timeline
-storyboard, full-resolution key frames, audio waveform/spectrogram), updates
-the manifest artifact/hash fields, and writes a compact evidence summary for
-the agent. QA scoring and human review notes remain an explicit agent step.
+master (9-frame contact sheet, asset-hero cover, 20-frame timeline storyboard,
+full-resolution key frames, audio waveform/spectrogram), updates the manifest
+artifact/hash fields, and writes a compact evidence summary for the agent. QA
+scoring and human review notes remain an explicit agent step.
 """
 from __future__ import annotations
 
@@ -16,7 +16,9 @@ from typing import Any
 
 from sse.assets import file_sha256
 from sse.export.verify import verify_export
+from sse.paths import SSE_ROOT
 from sse.rendering.artifacts import (
+    cover_from_asset_image,
     extract_cover,
     extract_jpg_frame,
     make_audio_visuals,
@@ -31,6 +33,18 @@ def _rel(run_dir: Path, path: Path) -> str:
         return str(Path(path).resolve().relative_to(Path(run_dir).resolve()))
     except ValueError:
         return str(path)
+
+
+def _resolve_asset_path(run_dir: Path, rel: str) -> Path | None:
+    """Resolve a manifest asset path stored relative to SSE_ROOT or run_dir."""
+    candidate = Path(rel)
+    if candidate.is_absolute():
+        return candidate if candidate.is_file() else None
+    for base in (Path(run_dir), SSE_ROOT):
+        path = (base / candidate).resolve()
+        if path.is_file():
+            return path
+    return None
 
 
 def _choose_cover_frame(run_dir: Path, spec: dict[str, Any], meta: dict[str, Any]) -> dict[str, Any]:
@@ -116,7 +130,16 @@ def finalize_run(run_dir: Path) -> dict[str, Any]:
 
     cover_frame = _choose_cover_frame(run_dir, spec, meta)
     cover_path = run_dir / "exports" / "cover.jpg"
-    cover_report = extract_cover(final_video, cover_path, float(cover_frame["time_s"]))
+    asset_info = manifest.get("asset") or {}
+    hero_rel = asset_info.get("main_asset_image")
+    hero_source: Path | None = None
+    if isinstance(hero_rel, str) and hero_rel.strip():
+        hero_source = _resolve_asset_path(run_dir, hero_rel)
+    if hero_source is not None:
+        cover_report = cover_from_asset_image(hero_source, cover_path)
+    else:
+        cover_report = extract_cover(final_video, cover_path, float(cover_frame["time_s"]))
+        cover_report["source_kind"] = "video_frame_fallback"
 
     storyboard_path = run_dir / "previews" / "inspection" / "full_timeline_storyboard.jpg"
     storyboard_report = make_storyboard(
@@ -179,7 +202,10 @@ def finalize_run(run_dir: Path) -> dict[str, Any]:
         "qa_evidence": {
             "finalized_at": datetime.now(timezone.utc).isoformat(),
             "duration_seconds": duration,
-            "cover_time_s": cover_report["time_s"],
+            "cover_source": cover_report.get("source_kind"),
+            "cover_source_image": cover_report.get("source"),
+            "main_asset": asset_info.get("main_asset"),
+            "cover_time_s": cover_report.get("time_s"),
             "cover_fill_ratio": cover_frame.get("fill_ratio"),
             "cover_entity_count": cover_frame.get("entity_count"),
             "key_frames": {name: info["time_s"] for name, info in key_frames.items()},
@@ -205,7 +231,10 @@ def finalize_run(run_dir: Path) -> dict[str, Any]:
         "audio_waveform": artifacts_update["audio_waveform"],
         "audio_spectrogram": artifacts_update["audio_spectrogram"],
         "duration_seconds": duration,
-        "cover_time_s": cover_report["time_s"],
+        "cover_source": cover_report.get("source_kind"),
+        "cover_source_image": cover_report.get("source"),
+        "main_asset": asset_info.get("main_asset"),
+        "cover_time_s": cover_report.get("time_s"),
         "cover_fill_ratio": cover_frame.get("fill_ratio"),
         "cover_entity_count": cover_frame.get("entity_count"),
         "verify": {

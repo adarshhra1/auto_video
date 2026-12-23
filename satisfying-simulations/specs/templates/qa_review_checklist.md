@@ -2,7 +2,8 @@
 
 > Copy into `runs/YYYY-MM-DD_video-id/qa/` after the final export. Pair with
 > `qa/verify_report.json`, `qa/qa_report.json`, the 9-frame contact sheet, the
-> real-frame cover, `manifest.json`, and the watch-through evidence.
+> asset-hero cover (enlarged main asset), `manifest.json`, and the watch-through
+> evidence.
 
 ## Automated checks (must all pass)
 
@@ -31,7 +32,9 @@
 - [ ] Phone-size readability, contrast, generation colour separation, negative space
 - [ ] Smooth motion, clean antialiased edges, no overlap/leaks/ambiguity/clipping/flicker/jitter
 - [ ] Audio is deliberate, synchronized, not abrupt; no music/voiceover/text
-- [ ] Cover is a real frame (usually 75–85% fill), high-quality JPEG/PNG, not misleading
+- [ ] Cover is an enlarged hero render of the asset's main asset (for
+      `astrolabe-reliquary`, the ceremonial sword blade), high-quality
+      JPEG/PNG, asset dominating the frame, not a generic frame grab or misleading
 
 ## Section 4 Phase 8 score
 

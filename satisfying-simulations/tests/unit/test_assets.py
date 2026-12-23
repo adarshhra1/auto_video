@@ -50,9 +50,17 @@ def test_materialize_asset_copies_canonical_files(tmp_path, template_spec) -> No
         "opening_scene.png",
         "asset_sheet.png",
         "representative_composition.png",
+        "hero_asset.png",
         "make_design_prototypes.py",
     ):
         assert (run_dir / "previews/design" / name).is_file()
+
+    assert info["main_asset"]
+    assert info["main_asset_image"]
+    assert Path(info["main_asset_image"]).name == "hero_asset.png"
+    assert info["hashes"]["main_asset_image_sha256"] == file_sha256(
+        run_dir / "previews/design/hero_asset.png"
+    )
 
     run_spec = json.loads((run_dir / "spec.json").read_text(encoding="utf-8"))
     vd = run_spec["visual_design"]
@@ -113,3 +121,51 @@ def test_unknown_and_draft_assets_fail_closed(tmp_path, monkeypatch, template_sp
     # Registering without the required Gate 2 prototypes fails closed.
     with pytest.raises(AssetError, match="missing required Gate 1-2 files"):
         register_asset_dir(asset_dir, asset_id="draft-demo")
+
+
+def test_verify_fails_when_declared_main_asset_image_is_missing(
+    tmp_path, monkeypatch, template_spec
+) -> None:
+    themes_dir = tmp_path / "themes"
+    monkeypatch.setattr(assets, "THEMES_DIR", themes_dir)
+    monkeypatch.setattr(assets, "ASSETS_DIR", tmp_path)
+    monkeypatch.setattr(assets, "INDEX_PATH", tmp_path / "index.json")
+
+    asset_dir = scaffold_asset("hero-demo", name="Hero Demo", description="WIP")
+    (asset_dir / "make_design_prototypes.py").write_text("# generator\n", encoding="utf-8")
+    for name in assets.PROTOTYPE_FILENAMES:
+        (asset_dir / "prototypes" / name).write_bytes(b"png")
+    register_asset_dir(
+        asset_dir,
+        asset_id="hero-demo",
+        main_asset="hero blade",
+        main_asset_image="prototypes/hero_asset.png",
+    )
+    # Declared hero file is missing from disk: verification must fail closed.
+    report = verify_asset("hero-demo")
+    assert report["passed"] is False
+    assert any("main_asset_image missing" in err for err in report["errors"])
+
+
+def test_resolve_asset_path_handles_manifest_and_root_paths(tmp_path, monkeypatch) -> None:
+    from sse import finalize
+
+    run_dir = tmp_path / "run"
+    (run_dir / "previews/design").mkdir(parents=True)
+    hero = run_dir / "previews/design/hero_asset.png"
+    hero.write_bytes(b"png")
+
+    # Absolute path.
+    assert finalize._resolve_asset_path(run_dir, str(hero)) == hero.resolve()
+    # Run-relative path.
+    assert (
+        finalize._resolve_asset_path(run_dir, "previews/design/hero_asset.png")
+        == hero.resolve()
+    )
+    # SSE_ROOT-relative path (what materialize_asset records in manifests).
+    monkeypatch.setattr(finalize, "SSE_ROOT", tmp_path)
+    assert (
+        finalize._resolve_asset_path(run_dir, "run/previews/design/hero_asset.png")
+        == hero.resolve()
+    )
+    assert finalize._resolve_asset_path(run_dir, "missing.png") is None

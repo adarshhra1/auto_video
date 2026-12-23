@@ -115,3 +115,16 @@ scripts/hf snapshot compositions/<slug> --at 0,1.5,5,10 --out work/<slug>/snapsh
    ```
    *(Pass `--voice` / `--music` / `--subtitles` here if cutting external B-roll clips with FFmpeg instead of embedding audio inside HyperFrames.)*
 4. Confirm `"instagram_ready": true` in the `check-reel` JSON output and give the user the final path `output/<slug>.mp4`.
+
+## Step 6 — Asset-first thumbnails and cover (mandatory)
+
+Build `work/<slug>/thumbnails/youtube_thumbnail.jpg` and
+`work/<slug>/thumbnails/instagram_cover.jpg` from an enlarged, high-resolution
+hero image of the video's **main asset** — the single object that carries the
+hook (for the sword/astrolabe videos, the ceremonial sword blade). Do not use a
+generic video frame or full-scene grab. Record `main_asset` (name + source
+asset/image path) in `work/<slug>/project.json`, pass the hero image with
+`build_reel.py --asset-image PATH` or `generate_thumbnails.py --asset-image
+PATH`, make the asset dominate the frame, keep any title overlay short and
+clear of the subject, then run `scripts/thumbnail_qa.py` and inspect both JPEGs
+at full resolution.

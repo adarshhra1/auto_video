@@ -256,6 +256,22 @@ def asset_sheet(module, spec, theme, design_dir: Path):
     return out
 
 
+def hero_asset(module, spec, theme, design_dir: Path):
+    """Render the enlarged main-asset hero image used for covers/thumbnails."""
+    theme._ensure_prepared(1080, 1920)
+    canvas = theme.background.convert("RGBA").copy()
+    scale = 2.2
+    size = int(940 * scale)
+    blade = theme.blade_sprite.resize((size, size), Image.Resampling.LANCZOS)
+    rotated = blade.rotate(58, expand=True, resample=Image.Resampling.BICUBIC)
+    x = (canvas.width - rotated.width) // 2 - 80
+    y = (canvas.height - rotated.height) // 2 + 160
+    canvas.alpha_composite(rotated, (x, y))
+    out = design_dir / "hero_asset.png"
+    canvas.convert("RGB").save(out)
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spec", type=Path, default=None, help="Spec JSON for palette/theme context")
@@ -272,12 +288,14 @@ def main() -> None:
     theme = opening_scene(module, spec, out_dir)
     count = representative_composition(module, spec, out_dir)
     sheet_path = asset_sheet(module, spec, theme, out_dir)
+    hero_path = hero_asset(module, spec, theme, out_dir)
     print(json.dumps({
         "theme": str(theme_path),
         "spec": str(spec_path),
         "design_dir": str(out_dir),
         "representative_entities": count,
         "asset_sheet": str(sheet_path),
+        "hero_asset": str(hero_path),
     }, indent=2))
 
 

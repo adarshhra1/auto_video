@@ -32,12 +32,24 @@
   not remain faintly visible under the current words.
 - The final frame gate must reject top/bottom black bands, near-blank frames,
   and any snapshot that does not visibly contain the intended composition.
+- **Asset-first thumbnails and covers (mandatory).** Every video has one
+  designated **main asset** — the single hero object that carries the hook (for
+  the Astrolabe Reliquary / sword-splitter videos, the ceremonial sword blade).
+  The YouTube thumbnail and Instagram Reel cover must be built from an enlarged,
+  high-resolution hero rendering of that main asset itself — not a generic
+  video frame, contact-sheet tile, or cluttered full-scene grab. Make the asset
+  dominate the frame, keep its silhouette readable at phone size, and keep any
+  title overlay short and clear of the subject. Record `main_asset` (name and
+  source asset/image path) in the project manifest or run metadata. Render from
+  the asset source (sprite/vector/prototype) at full resolution; never upscale a
+  tiny video frame. If a project has no reusable asset yet, create and record
+  the hero asset image first, then build the thumbnail and cover from it.
 - Thumbnail/cover review is a separate mandatory gate after video rendering.
-  Generate the platform-specific assets from the final decoded MP4, then inspect
-  the actual JPEGs—not only the source frame or command output. Reject clipped
-  titles, literal escape sequences, more than three title lines, weak contrast,
-  awkward crops, duplicated captions, faces/subjects hidden by overlays, and
-  frames that do not communicate the video's hook at phone size.
+  Inspect the actual JPEGs—not only the source image or command output. Reject
+  thumbnails that do not show the enlarged main asset, clipped titles, literal
+  escape sequences, more than three title lines, weak contrast, awkward crops,
+  duplicated captions, faces/subjects hidden by overlays, and images that do
+  not communicate the video's hook at phone size.
 - When a thumbnail fails, fix the generator inputs or treatment and regenerate
   until it passes both `.venv/bin/python scripts/thumbnail_qa.py` and visual
   inspection. The iCloud review folder is a delivery surface, so failed assets

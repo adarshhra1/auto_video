@@ -39,7 +39,7 @@ log is archived locally at `Pipelines Instructions/.archive/PIPELINE_PROGRESS_FU
 ../.venv/bin/python pipeline.py export --run-dir runs/YYYY-MM-DD_<video-id>
 ../.venv/bin/python pipeline.py verify runs/YYYY-MM-DD_<video-id>/exports/<output_name> --spec runs/YYYY-MM-DD_<video-id>/spec.json
 ../.venv/bin/python pipeline.py contact-sheet --run-dir runs/YYYY-MM-DD_<video-id> --video runs/YYYY-MM-DD_<video-id>/exports/<output_name> --duration <seconds> --out runs/YYYY-MM-DD_<video-id>/contact-sheets/contact-sheet.jpg
-../.venv/bin/python pipeline.py cover --run-dir runs/YYYY-MM-DD_<video-id> --video runs/YYYY-MM-DD_<video-id>/exports/<output_name> --time <preburst_seconds> --out runs/YYYY-MM-DD_<video-id>/exports/cover.jpg
+../.venv/bin/python pipeline.py cover --run-dir runs/YYYY-MM-DD_<video-id> --video runs/YYYY-MM-DD_<video-id>/exports/<output_name> --time <preburst_seconds> --out runs/YYYY-MM-DD_<video-id>/exports/cover.jpg  # legacy real-frame fallback; normal covers use the asset main_asset_image hero render
 ../.venv/bin/python pipeline.py qa --run-dir runs/YYYY-MM-DD_<video-id> --scores runs/YYYY-MM-DD_<video-id>/qa/category_scores.json
 ../.venv/bin/python -m pytest -q -o addopts="" tests
 
@@ -84,7 +84,8 @@ CLIPPER_SECRETS_FILE="$PWD/secrets.env" scripts/clipper status --run-id real-202
     `6dd69cc26292001fa08f6d2c540741cd8d3d1a580afd1e26e379aaffaab0e487`.
 - Both exports verified: H.264 High 1080×1920 30 FPS CFR yuv420p progressive
   BT.709 faststart; AAC-LC stereo 48 kHz; -13.41/-14.35 LUFS; -1.96/-1.99 dBTP;
-  contact sheet, real-frame cover, 20-frame storyboard, full-res key frames,
+  contact sheet, asset-hero cover (or legacy real-frame fallback), 20-frame
+  storyboard, full-res key frames,
   waveform/spectrogram, review checklist, completion note, manifest and
   `concepts-log.md` entry present under ignored `runs/`.
 - Limitations recorded in run completion notes: no literal real-time audio

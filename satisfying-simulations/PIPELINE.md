@@ -256,10 +256,13 @@ loudness -16..-12 LUFS, TP ≤ -1.5 dBTP (+0.05 tolerance). Report saved to
 ```
 
 `finalize` verifies/reuses `qa/verify_report.json` for the matching MP4 hash,
-writes 9-frame contact sheet (spec percentages), real-frame pre-burst cover,
-20-frame storyboard, full-res key frames, waveform/spectrogram, updates manifest
-artifacts/hashes, and writes `qa/evidence_summary.json` for review. It does not
-score QA or mark the run completed.
+writes 9-frame contact sheet (spec percentages), asset-hero cover (enlarged
+render of the asset's main asset, e.g. the ceremonial sword blade; legacy
+fallback to a real pre-burst frame only when the asset has no
+`main_asset_image`), 20-frame storyboard, full-res key frames,
+waveform/spectrogram, updates manifest artifacts/hashes, and writes
+`qa/evidence_summary.json` for review. It does not score QA or mark the run
+completed.
 
 Inspect evidence, write honest scores to `$RUN/qa/category_scores.json`:
 
@@ -284,9 +287,10 @@ frame, first split, densest pile, exact payoff, burst, final frame; audit full
 video with sound and muted; check phone-size readability, contrast, generation
 colour separation, motion smoothness, event clarity, loop seam, overlap/leaks/
 ambiguity/clipping/flicker/jitter/audio abruptness/dead sections. Record
-timestamp/frame, defect, cause, correction, retest, rerender. Cover must be a
-real frame (usually ~75–85% fill or another compelling pre-payoff moment),
-high-quality JPEG/PNG, never misleading.
+timestamp/frame, defect, cause, correction, retest, rerender. Cover must be an
+enlarged hero render of the asset's main asset (for `astrolabe-reliquary`, the
+ceremonial sword blade) — high-quality JPEG/PNG, asset dominating the frame,
+never a generic frame grab or misleading scene.
 
 After passing, append one concise `concepts-log.md` entry (date, video ID,
 concept/format, surface/rule changes, versions, timestep, seed, first event,

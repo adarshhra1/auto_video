@@ -8,6 +8,11 @@
 > are rendered in the video; labels appear only on this design sheet and the
 > isolated asset-sheet prototype.
 
+- **Main asset:** ceremonial sword blade (sword) — the single hero object used
+  for thumbnails and the Reel cover. `prototypes/hero_asset.png` is the enlarged
+  hero render; covers/thumbnails must use this enlarged asset image, not a
+  generic video frame.
+
 ## Gate 1 — Theme and viewer experience
 
 - **Theme (visual world + central idea):** *The Astrolabe Reliquary — Ember

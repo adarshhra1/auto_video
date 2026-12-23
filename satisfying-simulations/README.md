@@ -105,8 +105,10 @@ Validator pass; Gate 1–3 artefacts (or registered reused asset); preview
 inspected before final; seed search rationale; deterministic bake + hashes;
 event audio + map; verified MP4 (H.264 High 1080×1920 30 FPS CFR yuv420p
 BT.709 faststart, AAC-LC 48 kHz stereo 160–192 kbps, -16..-12 LUFS,
-TP ≤ -1.5 dBTP, full decode); 9-frame contact sheet; real-frame cover ~75–85%
-fill; storyboard/key frames/audio visuals inspected; QA ≥ 85/100, every
+TP ≤ -1.5 dBTP, full decode); 9-frame contact sheet; asset-hero cover
+(enlarged main asset, e.g. the ceremonial sword blade) or legacy real-frame
+fallback when no `main_asset_image` exists; storyboard/key frames/audio visuals
+inspected; QA ≥ 85/100, every
 category ≥ 60%, no critical defect; review checklist + completion note;
 complete manifest (`status: "completed"`,
 `approval_before_posting: "pending"`); `concepts-log.md` entry; no posting.

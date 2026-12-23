@@ -74,6 +74,39 @@ def extract_cover(video: Path, out_jpg: Path, time_s: float) -> dict[str, Any]:
     return {"cover": str(out_jpg), "time_s": round(float(time_s), 3)}
 
 
+def cover_from_asset_image(
+    source: Path,
+    out_jpg: Path,
+    *,
+    width: int = 1080,
+    height: int = 1920,
+) -> dict[str, Any]:
+    """Save an enlarged main-asset hero render as the 1080x1920 cover."""
+    source = Path(source)
+    out_jpg = Path(out_jpg)
+    out_jpg.parent.mkdir(parents=True, exist_ok=True)
+    with Image.open(source) as img:
+        rgba = img.convert("RGBA")
+        scale = max(width / rgba.width, height / rgba.height)
+        new_size = (
+            max(1, round(rgba.width * scale)),
+            max(1, round(rgba.height * scale)),
+        )
+        resized = rgba.resize(new_size, Image.Resampling.LANCZOS)
+        left = (new_size[0] - width) // 2
+        top = (new_size[1] - height) // 2
+        cropped = resized.crop((left, top, left + width, top + height))
+        canvas = Image.new("RGBA", (width, height), (7, 9, 13, 255))
+        canvas.alpha_composite(cropped)
+        canvas.convert("RGB").save(out_jpg, quality=95)
+    return {
+        "cover": str(out_jpg),
+        "source": str(source),
+        "source_kind": "main_asset",
+        "time_s": None,
+    }
+
+
 def extract_jpg_frame(video: Path, time_s: float, out_jpg: Path) -> dict[str, Any]:
     """Extract one real frame from the final video as a high-quality JPEG."""
     out_jpg = Path(out_jpg)

@@ -1,6 +1,6 @@
 {
   "index_version": 1,
-  "updated_at": "2026-12-23T03:11:37.780765+00:00",
+  "updated_at": "2026-12-23T04:46:45.453799+00:00",
   "assets_dir": "assets/themes",
   "assets": [
     {
@@ -17,6 +17,8 @@
         "assets/themes/astrolabe-reliquary/prototypes/asset_sheet.png",
         "assets/themes/astrolabe-reliquary/prototypes/representative_composition.png"
       ],
+      "main_asset": "ceremonial sword blade (sword)",
+      "main_asset_image": "prototypes/hero_asset.png",
       "default_spec": "specs/approved/astrolabe-reliquary-001.json",
       "source_run": "runs/2026-12-22_astrolabe-reliquary-001",
       "tags": [
@@ -28,9 +30,10 @@
         "sword-splitter"
       ],
       "sha256": {
+        "assets/themes/astrolabe-reliquary/prototypes/hero_asset.png": "dc93ce893b8f5c11775b801b885f765276b12baee530c0532b2174d0d3fdf435",
         "assets/themes/astrolabe-reliquary/theme.py": "9f07f116760645d90cb12670591700aafbc9088800e6d3f5bd0f4e80f7010d3b",
-        "assets/themes/astrolabe-reliquary/design_sheet.md": "452ba4f45c2e50842cda12c7be9214084b38936874cb17bd6b2a490b07d5eed5",
-        "assets/themes/astrolabe-reliquary/make_design_prototypes.py": "18041c67c4f8533a7c4922605bcae2e53258943fe3c516b939f64fdcf04bbc3f",
+        "assets/themes/astrolabe-reliquary/design_sheet.md": "2dc80d9e5bc2c46461de9c3dd1dd02771b0bb5b6c2f3f24958fdd81ca470eb0f",
+        "assets/themes/astrolabe-reliquary/make_design_prototypes.py": "9e9c1a40183f34612fe39dfcf996b114d9e7dacfce94a636db7ba9e6970dccb3",
         "assets/themes/astrolabe-reliquary/prototypes/opening_scene.png": "a141405ba64f6a2dd5e628c4286a0a8934b439f183765a975fc0cae65d318ced",
         "assets/themes/astrolabe-reliquary/prototypes/asset_sheet.png": "34c1489bc096249bdc8150bb8295479d197d575cf961457c6228e177afe46d15",
         "assets/themes/astrolabe-reliquary/prototypes/representative_composition.png": "b6e552410d9656888c24182a38e03e05cb09928fe013bfb2c2b3a0d829024933"

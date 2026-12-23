@@ -97,8 +97,9 @@ When the user gives a topic, script, or voiceover file in `inputs/` and asks to 
 - The build must pass `scripts/pipeline_audit.py` before HyperFrames rendering. This catches repeated global animation selectors and scene-local timing errors that can make a later animation appear already completed or stack on a previous one.
 - Before delivering any final video, the agent must inspect the generated contact sheet and representative key frames from the actual composition/export. A passing render or codec check is not visual approval. Reject and fix any blank frame, duplicated state, unreadable overlap, stale animation, or scene that looks materially worse than the approved reference treatment.
 - The build must pass `scripts/frame_gate.py` after snapshots are generated. Then the agent must visually inspect the contact sheet and at least one full-resolution frame from every scene boundary before delivery.
-- After every thumbnail/cover generation, run `.venv/bin/python scripts/thumbnail_qa.py` and visually inspect both generated images at full resolution. Check title wrapping, safe margins, contrast, crop, subject legibility, and whether the frame is a useful hook rather than a random or cluttered moment.
-- Thumbnail QA is a repair loop, not a one-shot gate: if either image fails automated or visual inspection, choose a better frame/title treatment, regenerate it, inspect it again, and rerun `thumbnail_qa.py`. Never copy a failed thumbnail or cover to iCloud. Do not deliver or mark the video ready until both variants pass.
+- **Thumbnails/covers:** Build both from an enlarged, high-resolution hero image of the video's **main asset** (for the Astrolabe Reliquary / sword-splitter videos, the ceremonial sword blade), not a generic video frame grab. The main asset must dominate the frame, and any title overlay must stay short and clear of the subject. Record `main_asset` (name + source asset/image path) in `work/<slug>/project.json` or the run manifest.
+- After every thumbnail/cover generation, run `.venv/bin/python scripts/thumbnail_qa.py` and visually inspect both generated images at full resolution. Check title wrapping, safe margins, contrast, crop, subject legibility, and whether the enlarged main asset reads as a useful hook rather than a random or cluttered moment.
+- Thumbnail QA is a repair loop, not a one-shot gate: if either image fails automated or visual inspection, choose a better main-asset hero treatment/title, regenerate it, inspect it again, and rerun `thumbnail_qa.py`. Never copy a failed thumbnail or cover to iCloud. Do not deliver or mark the video ready until both variants pass.
 
 ### Workflow C — Publish an approved Instagram Reel
 Only after the user explicitly approves a rendered Reel:
@@ -114,7 +115,7 @@ Only after the user explicitly approves a rendered Reel:
 
 - **Canvas:** `1080x1920` (9:16), `30` fps (`data-width="1080" data-height="1920" data-fps="30"`).
 - **Safe Zone:** Keep all primary text, cards, and visual evidence inside `x: 120..888` and `y: 288..1248`. Captions belong in the dedicated lower lane `x: 120..888`, `y: 1460..1600`; never place captions below `y = 1600`.
-- **Frame 0:** Never start on a black or blank frame; Frame 0 is the thumbnail & hook.
+- **Frame 0:** Never start on a black or blank frame; Frame 0 is the hook. Thumbnails and covers are built from an enlarged hero image of the video's main asset, not a generic frame grab.
 - **Audio:** Normalize final mix to `-14 LUFS` (`TP -1.5 dBTP`). Duck background music under voiceover.
 - **Encoding:** H.264 (`yuv420p`), AAC audio (`48 kHz`), `+faststart`. Verify with `scripts/ffmpeg_utils.py check-reel`.
 

@@ -314,6 +314,17 @@ def main() -> None:
     ap.add_argument("--music", type=Path, default=None, help="Optional background bed; ducked under voiceover")
     ap.add_argument("--music-volume", type=float, default=0.14)
     ap.add_argument(
+        "--asset-image",
+        type=Path,
+        default=None,
+        help="Enlarged hero image of the video's main asset for thumbnail/cover generation",
+    )
+    ap.add_argument(
+        "--main-asset",
+        default=None,
+        help="Name of the video's main asset (e.g. 'ceremonial sword blade')",
+    )
+    ap.add_argument(
         "--allow-unapproved-script",
         action="store_true",
         help="Legacy escape hatch: bypass the user script-approval gate",
@@ -357,7 +368,26 @@ def main() -> None:
     metadata_path = work / "metadata.json"
     run([str(PYTHON), str(ROOT / "scripts/generate_metadata.py"), "--slug", args.slug, "--platform", args.platform, "--genre", args.genre, "--topic", topic, "--hook", hook, "--script", str(script_path), "--out", str(metadata_path)])
     style_dir = args.style_reference_dir or ROOT / "style_references" / args.genre
-    manifest = {"slug": args.slug, "platform": args.platform, "genre": args.genre, "topic": topic, "hook": hook, "project": str(project), "script": str(script_path), "metadata": str(metadata_path), "style_reference_dir": str(style_dir), "style_reference_files": sorted(str(p) for p in style_dir.glob("*") if p.is_file())}
+    previous_manifest: dict = {}
+    if (work / "project.json").exists():
+        try:
+            previous_manifest = json.loads((work / "project.json").read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            previous_manifest = {}
+    asset_image = args.asset_image
+    if asset_image is None and previous_manifest.get("main_asset_image"):
+        asset_image = Path(previous_manifest["main_asset_image"])
+    if asset_image is not None:
+        asset_image = Path(asset_image).resolve()
+    main_asset = args.main_asset or previous_manifest.get("main_asset")
+    if args.platform in {"youtube", "instagram"} and asset_image is None:
+        raise SystemExit(
+            "Asset-first thumbnails require --asset-image PATH (an enlarged hero "
+            "render of the video's main asset); see .agents/rules/visual_continuity.md"
+        )
+    if asset_image is not None and not asset_image.is_file():
+        raise SystemExit(f"main asset hero image not found: {asset_image}")
+    manifest = {"slug": args.slug, "platform": args.platform, "genre": args.genre, "topic": topic, "hook": hook, "project": str(project), "script": str(script_path), "metadata": str(metadata_path), "style_reference_dir": str(style_dir), "style_reference_files": sorted(str(p) for p in style_dir.glob("*") if p.is_file()), "main_asset": main_asset, "main_asset_image": str(asset_image) if asset_image else None}
     (work / "project.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
     accent = "#F4B942" if args.genre == "finance" else "#FF4D4F"
@@ -525,9 +555,15 @@ def main() -> None:
         thumbnails = None
         if args.platform in {"youtube", "instagram"}:
             title = json.loads(metadata_path.read_text(encoding="utf-8")).get("title", hook)
-            thumb_run = run([str(PYTHON), str(ROOT / "scripts/generate_thumbnails.py"), "--video", str(final), "--title", title, "--out-dir", str(work / "thumbnails")], capture=True)
+            thumb_cmd = [str(PYTHON), str(ROOT / "scripts/generate_thumbnails.py"), "--video", str(final), "--title", title, "--out-dir", str(work / "thumbnails")]
+            if asset_image:
+                thumb_cmd.extend(["--asset-image", str(asset_image)])
+            if main_asset:
+                thumb_cmd.extend(["--main-asset", str(main_asset)])
+            thumb_run = run(thumb_cmd, capture=True)
             thumbnails = json.loads(thumb_run.stdout)
-            thumb_qa_run = run([str(PYTHON), str(ROOT / "scripts/thumbnail_qa.py"), "--youtube", thumbnails["youtube_thumbnail"], "--instagram", thumbnails["instagram_cover"], "--title", title], capture=True)
+            source_json = work / "thumbnails" / "thumbnail_source.json"
+            thumb_qa_run = run([str(PYTHON), str(ROOT / "scripts/thumbnail_qa.py"), "--youtube", thumbnails["youtube_thumbnail"], "--instagram", thumbnails["instagram_cover"], "--title", title, "--source-json", str(source_json)], capture=True)
             thumb_qa = json.loads(thumb_qa_run.stdout[thumb_qa_run.stdout.find("{") :])
         if args.deliver:
             args.icloud_dir.mkdir(parents=True, exist_ok=True)
