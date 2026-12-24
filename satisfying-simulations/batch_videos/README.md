@@ -162,6 +162,22 @@ top-up on 2026-12-23): **top up to >=N before every batch**.
 
 ## Uploads
 
+- YouTube automated approved batch (2026-12-24):
+  `../.venv/bin/python auto_upload_youtube.py --dry-run` lists every
+  approved, rendered, YouTube-pending video (current approved titles
+  and caption files, PUBLIC by default); run without `--dry-run` to
+  upload them all (`--limit N` / `--only NAME` optional). It marks a
+  video uploaded ONLY after exit 0 plus a verified JSON receipt
+  (`ok=true`, accepted state, non-empty `video_id`), writing the
+  receipt to both the batch manifest and `registry.json` (+
+  registry/review pages) so the website shows it Uploaded without a
+  click. `uploadLimitExceeded`/quota, auth and network failures stop
+  cleanly without marking the video uploaded and leave it pending;
+  rerun next day to resume. Pending/ambiguous sessions use the
+  uploader's `resume` (never blind duplicate publish). Rejected,
+  awaiting-review, stale, already-uploaded and cleaned entries are
+  skipped. Never deletes files. Exit 0 = all selected verified;
+  1 = per-video failure; 2 = stopped early (quota/auth/network).
 - YouTube: `youtube-uploader/publish.py publish --profile twoballloop`,
   public by default (never private unless Adarsh asks), ledger
   prevents duplicate bytes. Live and verified 2026-12-23; OAuth app

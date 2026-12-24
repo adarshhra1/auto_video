@@ -549,6 +549,40 @@ def load_registry(path: Path = REGISTRY_JSON) -> dict:
     return {}
 
 
+def mark_uploaded(root: Path, name: str, platform: str, pid: str,
+                  url: str | None = None,
+                  caption: str | None = None) -> dict:
+    """Record a verified platform receipt in the registry (locked).
+
+    Used by the registry CLI and the approved-video YouTube uploader.
+    Raises KeyError for an unknown entry; never marks without a
+    non-empty platform id. Returns the saved entries.
+    """
+    if platform not in ("youtube", "instagram"):
+        raise ValueError(f"bad platform: {platform!r}")
+    pid = str(pid or "").strip()
+    if not pid:
+        raise ValueError("a platform receipt id is required")
+    id_key = "video_id" if platform == "youtube" else "media_id"
+    if not url and platform == "youtube":
+        url = f"https://youtube.com/shorts/{pid}"
+    if not url and platform == "instagram":
+        url = f"https://www.instagram.com/reel/{pid}/"
+    with file_locking.locked(root / "registry.json"):
+        entries = load_registry(root / "registry.json")
+        if not entries:
+            entries = merge({}, scan(root))
+        entry = entries.get(name)
+        if entry is None:
+            raise KeyError(name)
+        entry[platform] = _platform("uploaded", id_key, pid, url)
+        ensure_review(entry)
+        if caption:
+            entry["caption_story"] = caption
+        save_registry(entries, root)
+        return entries
+
+
 def save_registry(entries: dict, root: Path = ROOT) -> None:
     for entry in entries.values():
         ensure_review(entry)
@@ -759,6 +793,17 @@ def main(argv=None) -> int:
         print(json.dumps(cmd_sync(root), indent=2))
         return 0
 
+    if args.command == "mark-uploaded":
+        try:
+            entries = mark_uploaded(root, args.spec, args.platform, args.pid,
+                                    url=args.url, caption=args.caption)
+        except KeyError:
+            print(f"unknown entry: {args.spec} (run sync first)",
+                  file=sys.stderr)
+            return 1
+        print(json.dumps(counts(entries), indent=2))
+        return 0
+
     entries = load_registry(root / "registry.json")
     if args.command == "status":
         print(json.dumps(counts(entries), indent=2))
@@ -768,17 +813,7 @@ def main(argv=None) -> int:
     if entry is None:
         print(f"unknown entry: {args.spec} (run sync first)", file=sys.stderr)
         return 1
-    if args.command == "mark-uploaded":
-        id_key = "video_id" if args.platform == "youtube" else "media_id"
-        url = args.url
-        if url is None and args.platform == "youtube":
-            url = f"https://youtube.com/shorts/{args.pid}"
-        if url is None and args.platform == "instagram":
-            url = f"https://www.instagram.com/reel/{args.pid}/"
-        entry[args.platform] = _platform("uploaded", id_key, args.pid, url)
-        if args.caption:
-            entry["caption_story"] = args.caption
-    elif args.command == "mark-cleaned":
+    if args.command == "mark-cleaned":
         entry["cleaned"] = True
     save_registry(entries, root)
     print(json.dumps(counts(entries), indent=2))

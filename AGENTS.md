@@ -198,6 +198,31 @@ Notion: **YouTube Programmatic Upload Guide** (Video Creation Guide).
   then verify the result in YouTube Studio via Mac Chrome. **Never upload
   without Adarsh's explicit go-ahead for that specific video.**
 
+## Auto-upload approved videos to YouTube (2026-12-24)
+
+Approved, rendered, YouTube-pending videos (no existing YouTube
+receipt) can be uploaded without dashboard Upload clicks:
+
+```bash
+cd satisfying-simulations
+../.venv/bin/python auto_upload_youtube.py --dry-run   # preview only
+../.venv/bin/python auto_upload_youtube.py             # upload all selected
+../.venv/bin/python auto_upload_youtube.py --limit N   # optional cap
+../.venv/bin/python auto_upload_youtube.py --only NAME # optional one video
+```
+
+Uses the decided title + batch caption file, PUBLIC by default, and
+marks a video uploaded ONLY after exit 0 plus a verified JSON receipt
+(`ok=true`, accepted state, non-empty `video_id`). On success it
+records the receipt in both the batch manifest and `registry.json`
+(plus generated pages) so the website shows Uploaded next open.
+`uploadLimitExceeded`/quota, auth and network failures stop the run
+without marking the affected video uploaded (still pending for the
+next run); ambiguous sessions use uploader `resume`, never blind
+duplicate publish. Rejected/awaiting/stale/already-uploaded/cleaned
+entries are skipped and nothing is deleted. Exit codes: 0 all selected
+verified, 1 per-video failure, 2 stopped early (quota/auth/network).
+
 ## Batch simulation videos (active; count set by Adarsh)
 
 N satisfying-simulation videos per batch to YouTube + Instagram
