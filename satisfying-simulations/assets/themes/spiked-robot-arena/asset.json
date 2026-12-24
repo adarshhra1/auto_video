@@ -1,0 +1,60 @@
+{
+  "asset_id": "spiked-robot-arena",
+  "name": "Spiked Robot Arena",
+  "version": "1.1.0",
+  "status": "archived",
+  "archived_reason": "removed 2026-12-23: final four-asset cull; keep only Astrolabe Reliquary, Spiked Ball Arena, Sword Crowd Arena, Splitter Funnel Chamber in dashboard picker",
+  "archived_at": "2026-12-23T17:37:00+00:00",
+  "description": "Gunmetal spiked chamber with cyan-eyed robot and rotating spiked gear arm splitting glossy candy balls.",
+  "path": "assets/themes/spiked-robot-arena",
+  "theme_module": "assets/themes/spiked-robot-arena/theme.py",
+  "design_sheet": "assets/themes/spiked-robot-arena/design_sheet.md",
+  "prototypes": [
+    "assets/themes/spiked-robot-arena/prototypes/opening_scene.png",
+    "assets/themes/spiked-robot-arena/prototypes/asset_sheet.png",
+    "assets/themes/spiked-robot-arena/prototypes/representative_composition.png"
+  ],
+  "main_asset": "spiked robot gear arm",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "rotating_sensor_splitter",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.sensors.blade",
+    "split_event": "blade_contact_begin"
+  },
+  "main_asset_image": "prototypes/hero_asset.png",
+  "default_spec": null,
+  "source_run": null,
+  "tags": [
+    "robot",
+    "spikes",
+    "gear",
+    "format-A",
+    "sensor-splitter"
+  ],
+  "files": {
+    "assets/themes/spiked-robot-arena/theme.py": "de35f5859675642e1b27fa0695ecd4c2940f927511bb2210efb88572c0440559",
+    "assets/themes/spiked-robot-arena/design_sheet.md": "2b75526e9d686327fcbb849f13b1452332b9efc387d431c38abf220ca48363c2",
+    "assets/themes/spiked-robot-arena/make_design_prototypes.py": "e6d4afa7f23c534a765b09a39001adc87ab0ee6a9dea209269cbe13aa7507542",
+    "assets/themes/spiked-robot-arena/prototypes/hero_asset.png": "2281369db328e5c86e1234a0b4163dddaffd43f3eff61a53ed2224f555128aa8",
+    "assets/themes/spiked-robot-arena/prototypes/opening_scene.png": "35c4044eeedd72ba258c3f23a5eda5d938465910e9f40355e0d5fb619bb6d711",
+    "assets/themes/spiked-robot-arena/prototypes/asset_sheet.png": "3e521eb1461500b85bccb672d89297c7405878c3fb81030cf465fa6690ec71d3",
+    "assets/themes/spiked-robot-arena/prototypes/representative_composition.png": "00fccd842add6e1232c028a0295c62a50c9ddd3383e88614332bbd9678e12fd0"
+  },
+  "palette": [
+    "#E8F2FC",
+    "#5C6C82",
+    "#40E0FF",
+    "#FF7A59",
+    "#FF5CA8",
+    "#262E3C"
+  ],
+  "background": "#04060C",
+  "generation_colors": [
+    "#40E0FF",
+    "#FF5CA8",
+    "#FFD640",
+    "#5CFFAA",
+    "#FF7A59"
+  ]
+}

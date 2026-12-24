@@ -1,14 +1,14 @@
 {
   "index_version": 1,
-  "updated_at": "2026-12-23T04:46:45.453799+00:00",
+  "updated_at": "2026-12-23T18:00:00+00:00",
   "assets_dir": "assets/themes",
   "assets": [
     {
       "asset_id": "astrolabe-reliquary",
       "name": "The Astrolabe Reliquary",
-      "version": "1.0.0",
+      "version": "1.2.0",
       "status": "registered",
-      "description": "Nocturnal brass-and-glass astrolabe shrine: 160-segment riveted bronze armillary chamber, beveled ivory/brass sword needle, five-generation ember-glass beads, burst-only bronze shards and coral shock ring on near-black ink.",
+      "description": "Simple pitch-black chamber: thin segmented brass ring, plain ivory/white long sword on a brass centre pivot, glossy stage-colour balls with a deterministic spectrum hue per generation, brass shard burst and spill. No starfield, nebula, glow, trails or text.",
       "path": "assets/themes/astrolabe-reliquary",
       "theme_module": "assets/themes/astrolabe-reliquary/theme.py",
       "design_sheet": "assets/themes/astrolabe-reliquary/design_sheet.md",
@@ -18,25 +18,1204 @@
         "assets/themes/astrolabe-reliquary/prototypes/representative_composition.png"
       ],
       "main_asset": "ceremonial sword blade (sword)",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "rotating_solid_splitter",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.sensors.blade",
+        "split_event": "blade_contact_begin",
+        "solid_cutter": true,
+        "contact_mode": "solid_bounce_split",
+        "collision_response": "bounce",
+        "sensor_only": false
+      },
       "main_asset_image": "prototypes/hero_asset.png",
       "default_spec": "specs/approved/astrolabe-reliquary-001.json",
       "source_run": "runs/2026-12-22_astrolabe-reliquary-001",
       "tags": [
         "astrolabe",
-        "bronze",
-        "glass",
-        "nocturnal",
+        "brass",
+        "ivory-sword",
+        "pitch-black",
         "format-A",
         "sword-splitter"
       ],
       "sha256": {
-        "assets/themes/astrolabe-reliquary/prototypes/hero_asset.png": "dc93ce893b8f5c11775b801b885f765276b12baee530c0532b2174d0d3fdf435",
-        "assets/themes/astrolabe-reliquary/theme.py": "9f07f116760645d90cb12670591700aafbc9088800e6d3f5bd0f4e80f7010d3b",
-        "assets/themes/astrolabe-reliquary/design_sheet.md": "2dc80d9e5bc2c46461de9c3dd1dd02771b0bb5b6c2f3f24958fdd81ca470eb0f",
-        "assets/themes/astrolabe-reliquary/make_design_prototypes.py": "9e9c1a40183f34612fe39dfcf996b114d9e7dacfce94a636db7ba9e6970dccb3",
-        "assets/themes/astrolabe-reliquary/prototypes/opening_scene.png": "a141405ba64f6a2dd5e628c4286a0a8934b439f183765a975fc0cae65d318ced",
-        "assets/themes/astrolabe-reliquary/prototypes/asset_sheet.png": "34c1489bc096249bdc8150bb8295479d197d575cf961457c6228e177afe46d15",
-        "assets/themes/astrolabe-reliquary/prototypes/representative_composition.png": "b6e552410d9656888c24182a38e03e05cb09928fe013bfb2c2b3a0d829024933"
+        "assets/themes/astrolabe-reliquary/prototypes/hero_asset.png": "1faab6780418a72d827042988fc96b97119b5a594c08fcbc89e036899d47e0ef",
+        "assets/themes/astrolabe-reliquary/theme.py": "56ef550e1a4b20589e01098d0c6db9ab83cda81debd5532caed7cda6a2d5fc20",
+        "assets/themes/astrolabe-reliquary/design_sheet.md": "c1569a700a9a850dcfdba4a421c24396a55c7d84f885a87de6f514069d11f44e",
+        "assets/themes/astrolabe-reliquary/make_design_prototypes.py": "139a4e6d21a3759d527139945dca27284c65815df8a8ceb19c79455e5110dd8c",
+        "assets/themes/astrolabe-reliquary/prototypes/opening_scene.png": "a16397d1ee86d744ac98982799fc4efa2a7d809da8d77a801e4b7444fd179ca9",
+        "assets/themes/astrolabe-reliquary/prototypes/asset_sheet.png": "1b2ed53edcee933b0f797b07f8d6900e0ca3b29a8ebb46f972ec6121703bb1e1",
+        "assets/themes/astrolabe-reliquary/prototypes/representative_composition.png": "f7cf886c9a801ecd5502917ef0280b7cc319b79b7d2c60210cf91b0b36a5ee76"
+      }
+    },
+    {
+      "asset_id": "bottom-hammer",
+      "name": "Bottom Hammer",
+      "version": "2.0.0",
+      "status": "archived",
+      "description": "A riveted forge hammer with a glowing strike plate, chrome piston and hazard-striped floor housing strikes upward from the chamber floor.",
+      "path": "assets/themes/bottom-hammer",
+      "theme_module": "assets/themes/bottom-hammer/theme.py",
+      "design_sheet": "assets/themes/bottom-hammer/design_sheet.md",
+      "prototypes": [
+        "assets/themes/bottom-hammer/prototypes/opening_scene.png",
+        "assets/themes/bottom-hammer/prototypes/asset_sheet.png",
+        "assets/themes/bottom-hammer/prototypes/representative_composition.png"
+      ],
+      "main_asset": "bottom hammer",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "bottom_hammer",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.mover",
+        "split_event": "mover_contact_begin",
+        "mover_defaults": {
+          "kind": "bottom_hammer",
+          "stroke_px": 160,
+          "frequency_hz": 0.7,
+          "base_frequency_hz": 0.7
+        }
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "bottom-hammer",
+        "format-A",
+        "impact-splitter",
+        "rich-render"
+      ],
+      "sha256": {
+        "assets/themes/bottom-hammer/prototypes/hero_asset.png": "b6c39a8f14c41d17c94f6398874b61a2e1a3b3d9e29b26b9319e8e32622bc278",
+        "assets/themes/bottom-hammer/theme.py": "3845aa2bcb7b0c9571e0634f3595dfef2ea2de034aa99f4572d42d93c4484b35",
+        "assets/themes/bottom-hammer/design_sheet.md": "cd684e61cc68b2dc11c079e6b0b1138b0272d97087be0fbddd47d1f42ff3c12c",
+        "assets/themes/bottom-hammer/make_design_prototypes.py": "071ee55758aafcdf5a089609fd35910a7591521a575b3f1a4cf1bd0443c4e45c",
+        "assets/themes/bottom-hammer/prototypes/opening_scene.png": "6841174574154a917653dc698d47d8955a62f1f230e265aa0bb72809573f10f8",
+        "assets/themes/bottom-hammer/prototypes/asset_sheet.png": "0bc5bbfb2b2f05e4150b6ed966638f7e9a2f53e0ce4e69301b7a6467372acf2d",
+        "assets/themes/bottom-hammer/prototypes/representative_composition.png": "41bb1d8ec0e4f47431ba5a66c61a7a4335b6782a2094bf80bd11c579148d4520"
+      },
+      "archived_reason": "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing repeated contact across the chamber",
+      "archived_at": "2026-12-23T16:51:19+00:00"
+    },
+    {
+      "asset_id": "molten-glass-kiln",
+      "name": "Molten Glass Kiln",
+      "version": "1.1.0",
+      "status": "archived",
+      "description": "Foundry brick kiln with angularly lit iron/copper plates, glowing vents, furnace-cavity interior, forged sensor-aligned radial glass cutter, glossy molten marbles with trails, and a flash/heat-ring/spark refractory-shard burst.",
+      "path": "assets/themes/molten-glass-kiln",
+      "theme_module": "assets/themes/molten-glass-kiln/theme.py",
+      "design_sheet": "assets/themes/molten-glass-kiln/design_sheet.md",
+      "prototypes": [
+        "assets/themes/molten-glass-kiln/prototypes/opening_scene.png",
+        "assets/themes/molten-glass-kiln/prototypes/asset_sheet.png",
+        "assets/themes/molten-glass-kiln/prototypes/representative_composition.png"
+      ],
+      "main_asset": "radial molten-glass cutter arm",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "rotating_sensor_splitter",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.sensors.blade",
+        "split_event": "blade_contact_begin"
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "kiln",
+        "molten-glass",
+        "iron",
+        "radial-cutter",
+        "format-A"
+      ],
+      "sha256": {
+        "assets/themes/molten-glass-kiln/theme.py": "833bd23f03e844dc75a4b500224e5eec614af0c1c06e70c21e764cedd45e0169",
+        "assets/themes/molten-glass-kiln/design_sheet.md": "a17d325994e8cfe3affd96d1ab6d58b545c121b7db9f64d4bd16073365fc1547",
+        "assets/themes/molten-glass-kiln/make_design_prototypes.py": "16d6927ae9b56d11785163bee5bb553d8e912d7213d66f198b808ef2480f3994",
+        "assets/themes/molten-glass-kiln/prototypes/opening_scene.png": "be511918460560bcddc93230505dd5e376ce4488605b18340167ecf611ae05f2",
+        "assets/themes/molten-glass-kiln/prototypes/asset_sheet.png": "cb7337176e3fe9030eba700eba29d432ba2ed6b2e4ca3aa143ecdc9231354f6b",
+        "assets/themes/molten-glass-kiln/prototypes/representative_composition.png": "23138080e20cfd6b2385e9ea01208d31c4fd703743d3718e65b76e2e8d01a1a8",
+        "assets/themes/molten-glass-kiln/prototypes/hero_asset.png": "2be53b0ddaede66455c126c74ffdb0398c2d75f0c1be6c04b5bab650a83921ab"
+      },
+      "archived_reason": "removed 2026-12-23: final four-asset cull; keep only Astrolabe Reliquary, Spiked Ball Arena, Sword Crowd Arena, Splitter Funnel Chamber in dashboard picker",
+      "archived_at": "2026-12-23T17:37:00+00:00"
+    },
+    {
+      "asset_id": "orbiting-cutter",
+      "name": "Orbiting Cutter",
+      "version": "2.0.0",
+      "status": "archived",
+      "description": "A toothed saw disc on a truss arm orbits the chamber centre hub, its hot rim ending exactly at the sensor tip, crossing balls on a repeatable path.",
+      "path": "assets/themes/orbiting-cutter",
+      "theme_module": "assets/themes/orbiting-cutter/theme.py",
+      "design_sheet": "assets/themes/orbiting-cutter/design_sheet.md",
+      "prototypes": [
+        "assets/themes/orbiting-cutter/prototypes/opening_scene.png",
+        "assets/themes/orbiting-cutter/prototypes/asset_sheet.png",
+        "assets/themes/orbiting-cutter/prototypes/representative_composition.png"
+      ],
+      "main_asset": "orbiting cutter",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "orbit_cutter",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.mover",
+        "split_event": "mover_contact_begin",
+        "mover_defaults": {
+          "kind": "orbit_cutter",
+          "stroke_px": 180,
+          "frequency_hz": 0.55,
+          "base_frequency_hz": 0.55
+        }
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "orbit-cutter",
+        "format-A",
+        "impact-splitter",
+        "rich-render"
+      ],
+      "sha256": {
+        "assets/themes/orbiting-cutter/prototypes/hero_asset.png": "4f8ba1ce18342c3cfd7e7839d7120172fbe9c2c9c18302163bb1ce32329046d0",
+        "assets/themes/orbiting-cutter/theme.py": "3845aa2bcb7b0c9571e0634f3595dfef2ea2de034aa99f4572d42d93c4484b35",
+        "assets/themes/orbiting-cutter/design_sheet.md": "f8d9aff949a0495cc770d4044f0752318a01bf1ebb72fc3d97464e413e179ac3",
+        "assets/themes/orbiting-cutter/make_design_prototypes.py": "071ee55758aafcdf5a089609fd35910a7591521a575b3f1a4cf1bd0443c4e45c",
+        "assets/themes/orbiting-cutter/prototypes/opening_scene.png": "3703309b2b4beaa8360d763b6aeea78db5fe0379caf71684793727dca2f2339d",
+        "assets/themes/orbiting-cutter/prototypes/asset_sheet.png": "22a299c6ea97167f8d5ee913ecd39ada6a0d653fe8d6deec223feb02ea914ce0",
+        "assets/themes/orbiting-cutter/prototypes/representative_composition.png": "519cdd5e351ec41c6ec84c27309ff0238df6f0b5fb14e69ae6ba5eb554de26b0"
+      },
+      "archived_reason": "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing repeated contact across the chamber",
+      "archived_at": "2026-12-23T16:51:19+00:00"
+    },
+    {
+      "asset_id": "side-press",
+      "name": "Side Press",
+      "version": "2.0.0",
+      "status": "archived",
+      "description": "Two hydraulic ram plates on chrome piston rods close from wall-mounted cylinder barrels, gauges reading the squeeze, and split balls on contact.",
+      "path": "assets/themes/side-press",
+      "theme_module": "assets/themes/side-press/theme.py",
+      "design_sheet": "assets/themes/side-press/design_sheet.md",
+      "prototypes": [
+        "assets/themes/side-press/prototypes/opening_scene.png",
+        "assets/themes/side-press/prototypes/asset_sheet.png",
+        "assets/themes/side-press/prototypes/representative_composition.png"
+      ],
+      "main_asset": "side press",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "side_press",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.mover",
+        "split_event": "mover_contact_begin",
+        "mover_defaults": {
+          "kind": "side_press",
+          "stroke_px": 450,
+          "frequency_hz": 0.6,
+          "base_frequency_hz": 0.6
+        }
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "side-press",
+        "format-A",
+        "impact-splitter",
+        "rich-render"
+      ],
+      "sha256": {
+        "assets/themes/side-press/prototypes/hero_asset.png": "1bfb8e969bb7e42dada6a46ee880edae854cf44464d1b5a5fa0b7583d3b87369",
+        "assets/themes/side-press/theme.py": "3845aa2bcb7b0c9571e0634f3595dfef2ea2de034aa99f4572d42d93c4484b35",
+        "assets/themes/side-press/design_sheet.md": "121b0d3b4cf93dae3ec55d6c40dc350faca8aef84cbc21ef907c80bcac9f7b9f",
+        "assets/themes/side-press/make_design_prototypes.py": "071ee55758aafcdf5a089609fd35910a7591521a575b3f1a4cf1bd0443c4e45c",
+        "assets/themes/side-press/prototypes/opening_scene.png": "eda14f89aa7f1ba169bd4a157d55aed8b217c2e39776ab7611b3fd99d3bd8c5a",
+        "assets/themes/side-press/prototypes/asset_sheet.png": "c33998461702d71eaaab4cc32c597e1b3e6ac0b4d0d006bd8072d57bef1ffeb5",
+        "assets/themes/side-press/prototypes/representative_composition.png": "d3a76839a3654389302025dfb1a2a9a05bb586f9d5f6002f7bcc8131d1300fef"
+      },
+      "archived_reason": "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing repeated contact across the chamber",
+      "archived_at": "2026-12-23T16:51:19+00:00"
+    },
+    {
+      "asset_id": "spring-plunger",
+      "name": "Spring Plunger",
+      "version": "2.0.0",
+      "status": "archived",
+      "description": "A mushroom-headed plunger on a shaded violet coil spring cycles upward from a ringed pedestal and splits balls it meets.",
+      "path": "assets/themes/spring-plunger",
+      "theme_module": "assets/themes/spring-plunger/theme.py",
+      "design_sheet": "assets/themes/spring-plunger/design_sheet.md",
+      "prototypes": [
+        "assets/themes/spring-plunger/prototypes/opening_scene.png",
+        "assets/themes/spring-plunger/prototypes/asset_sheet.png",
+        "assets/themes/spring-plunger/prototypes/representative_composition.png"
+      ],
+      "main_asset": "spring plunger",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "spring_plunger",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.mover",
+        "split_event": "mover_contact_begin",
+        "mover_defaults": {
+          "kind": "spring_plunger",
+          "stroke_px": 240,
+          "frequency_hz": 0.6,
+          "base_frequency_hz": 0.6
+        }
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "spring-plunger",
+        "format-A",
+        "impact-splitter",
+        "rich-render"
+      ],
+      "sha256": {
+        "assets/themes/spring-plunger/prototypes/hero_asset.png": "eeef646fffd696b192a8d4f63fd8a52acb436875848aec2cbcb2c8551b27bbcf",
+        "assets/themes/spring-plunger/theme.py": "3845aa2bcb7b0c9571e0634f3595dfef2ea2de034aa99f4572d42d93c4484b35",
+        "assets/themes/spring-plunger/design_sheet.md": "f5e5c02b6e20cbfabf09a7bc4deef95f3991877f5a60a5abec565e2a78c98e47",
+        "assets/themes/spring-plunger/make_design_prototypes.py": "071ee55758aafcdf5a089609fd35910a7591521a575b3f1a4cf1bd0443c4e45c",
+        "assets/themes/spring-plunger/prototypes/opening_scene.png": "52f540a8666e7a39ca455a545bbe5dc63a4e89ab6a8193eecf46ca6b53146717",
+        "assets/themes/spring-plunger/prototypes/asset_sheet.png": "510972ed3e1a0cd496be0b54db72f14496aae86aaeef7cbffd38f0e11b884c26",
+        "assets/themes/spring-plunger/prototypes/representative_composition.png": "e747c9e5a977323dcea9a96c2102e3aa251e49cd1f14311e41dfdf4cc29d69f9"
+      },
+      "archived_reason": "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing repeated contact across the chamber",
+      "archived_at": "2026-12-23T16:51:19+00:00"
+    },
+    {
+      "asset_id": "spiked-robot-arena",
+      "name": "Spiked Robot Arena",
+      "version": "1.1.0",
+      "status": "archived",
+      "description": "Gunmetal spiked chamber with cyan-eyed robot and rotating spiked gear arm splitting glossy candy balls.",
+      "path": "assets/themes/spiked-robot-arena",
+      "theme_module": "assets/themes/spiked-robot-arena/theme.py",
+      "design_sheet": "assets/themes/spiked-robot-arena/design_sheet.md",
+      "prototypes": [
+        "assets/themes/spiked-robot-arena/prototypes/opening_scene.png",
+        "assets/themes/spiked-robot-arena/prototypes/asset_sheet.png",
+        "assets/themes/spiked-robot-arena/prototypes/representative_composition.png"
+      ],
+      "main_asset": "spiked robot gear arm",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "rotating_sensor_splitter",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.sensors.blade",
+        "split_event": "blade_contact_begin"
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "robot",
+        "spikes",
+        "gear",
+        "format-A",
+        "sensor-splitter"
+      ],
+      "sha256": {
+        "assets/themes/spiked-robot-arena/theme.py": "de35f5859675642e1b27fa0695ecd4c2940f927511bb2210efb88572c0440559",
+        "assets/themes/spiked-robot-arena/design_sheet.md": "2b75526e9d686327fcbb849f13b1452332b9efc387d431c38abf220ca48363c2",
+        "assets/themes/spiked-robot-arena/make_design_prototypes.py": "e6d4afa7f23c534a765b09a39001adc87ab0ee6a9dea209269cbe13aa7507542",
+        "assets/themes/spiked-robot-arena/prototypes/hero_asset.png": "2281369db328e5c86e1234a0b4163dddaffd43f3eff61a53ed2224f555128aa8",
+        "assets/themes/spiked-robot-arena/prototypes/opening_scene.png": "35c4044eeedd72ba258c3f23a5eda5d938465910e9f40355e0d5fb619bb6d711",
+        "assets/themes/spiked-robot-arena/prototypes/asset_sheet.png": "3e521eb1461500b85bccb672d89297c7405878c3fb81030cf465fa6690ec71d3",
+        "assets/themes/spiked-robot-arena/prototypes/representative_composition.png": "00fccd842add6e1232c028a0295c62a50c9ddd3383e88614332bbd9678e12fd0"
+      },
+      "archived_reason": "removed 2026-12-23: final four-asset cull; keep only Astrolabe Reliquary, Spiked Ball Arena, Sword Crowd Arena, Splitter Funnel Chamber in dashboard picker",
+      "archived_at": "2026-12-23T17:37:00+00:00"
+    },
+    {
+      "asset_id": "spiked-ball-arena",
+      "name": "Spiked Ball Arena",
+      "version": "1.2.0",
+      "status": "registered",
+      "description": "Simple pitch-black arena: silver internal ring gear with one silver spiked gear ball rolling inside and scooping the bottom pile, teeth meshing continuously, splitting glossy stage-colour balls. No robot, no arm, no starfield, nebula, glow, trails or text.",
+      "path": "assets/themes/spiked-ball-arena",
+      "theme_module": "assets/themes/spiked-ball-arena/theme.py",
+      "design_sheet": "assets/themes/spiked-ball-arena/design_sheet.md",
+      "prototypes": [
+        "assets/themes/spiked-ball-arena/prototypes/opening_scene.png",
+        "assets/themes/spiked-ball-arena/prototypes/asset_sheet.png",
+        "assets/themes/spiked-ball-arena/prototypes/representative_composition.png"
+      ],
+      "main_asset": "spiked gear ball",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "gear_ball_solid_splitter",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.mover.gear",
+        "split_event": "blade_contact_begin",
+        "mover_defaults": {
+          "kind": "gear_ball",
+          "angular_speed_rad_per_s": 2.0,
+          "gear": {
+            "ring_teeth": 43,
+            "ball_teeth": 12,
+            "module_px": 20,
+            "backlash": 0.92
+          }
+        },
+        "solid_cutter": true,
+        "contact_mode": "solid_bounce_split",
+        "collision_response": "bounce",
+        "sensor_only": false
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "gear",
+        "spikes",
+        "meshing",
+        "silver",
+        "pitch-black",
+        "format-A",
+        "solid-splitter"
+      ],
+      "sha256": {
+        "assets/themes/spiked-ball-arena/prototypes/hero_asset.png": "fffe32f029d5a57376fb57e2935b731b19820f8f178d5a09c9f8d17ad17e514b",
+        "assets/themes/spiked-ball-arena/theme.py": "a81f9da3805ab4db1770932b9d97c62794afc21041844ea36b4b88229729d6ad",
+        "assets/themes/spiked-ball-arena/design_sheet.md": "7d3a061bbc81689efd345b88da74d4a7be4d1853060cd73f449fb050c2295d32",
+        "assets/themes/spiked-ball-arena/make_design_prototypes.py": "6e0b9eb7b3cf3b602381ace13ba39de3162a5337a112208ff81f68d9be6c2224",
+        "assets/themes/spiked-ball-arena/prototypes/opening_scene.png": "da750d42a65dc58d5cd6db4dff9dca89d7c9c164763a59fb3b98d98626459591",
+        "assets/themes/spiked-ball-arena/prototypes/asset_sheet.png": "f3fae371e36890a4ae7e7abbdd3e5e8b14fe6d83ae636b448049a905ccca065e",
+        "assets/themes/spiked-ball-arena/prototypes/representative_composition.png": "b1a36959c4cf88b8a771439694bcb64bd5ebd55e66c306749d9ef3b778d6215c"
+      }
+    },
+    {
+      "asset_id": "splitter-funnel-chamber",
+      "name": "Splitter Funnel Chamber",
+      "version": "1.0.0",
+      "status": "archived",
+      "description": "Teal steel chamber with funnel deflectors at the top, a V-shaped base cradle and a rotating central splitter rod.",
+      "path": "assets/themes/splitter-funnel-chamber",
+      "theme_module": "assets/themes/splitter-funnel-chamber/theme.py",
+      "design_sheet": "assets/themes/splitter-funnel-chamber/design_sheet.md",
+      "prototypes": [
+        "assets/themes/splitter-funnel-chamber/prototypes/opening_scene.png",
+        "assets/themes/splitter-funnel-chamber/prototypes/asset_sheet.png",
+        "assets/themes/splitter-funnel-chamber/prototypes/representative_composition.png"
+      ],
+      "main_asset": "central splitter rod",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "rotating_sensor_splitter",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.sensors.blade",
+        "split_event": "blade_contact_begin"
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "funnel",
+        "deflectors",
+        "v-base",
+        "format-A",
+        "sensor-splitter"
+      ],
+      "reference_url": "https://www.instagram.com/reel/Dg8HG28BtZ4/",
+      "deletable": true,
+      "created_by": "reference-assets",
+      "sha256": {
+        "assets/themes/splitter-funnel-chamber/prototypes/hero_asset.png": "a4f91e10c8c92f52efb4cc343c07bac966988738e7c1a3464dba49cd63e5cde9",
+        "assets/themes/splitter-funnel-chamber/theme.py": "388edf7808e44392ab10c996f7cd6323a3488e12bbdd9aac074e63331c94e0bb",
+        "assets/themes/splitter-funnel-chamber/design_sheet.md": "6a3d2fe66cc0fd98ed38d3778d4806b9b47adb2b46ff2f6ff6d0a16ec16089d3",
+        "assets/themes/splitter-funnel-chamber/make_design_prototypes.py": "71e9f720834b308754ebd54a4e4ff3c668483c9a74d39c56794a4b994a125d4e",
+        "assets/themes/splitter-funnel-chamber/prototypes/opening_scene.png": "9caf401da83d41f15db28c5f8317253f18bf0bed2aa0f36d16c394578d80091c",
+        "assets/themes/splitter-funnel-chamber/prototypes/asset_sheet.png": "6fdd3fca2d866670feb8060bd675ded6238e6815b0d87c4e9540aff484249fb6",
+        "assets/themes/splitter-funnel-chamber/prototypes/representative_composition.png": "bb4e7704539913fcf889c5c6df6f3270f93ac8609459e58ded3cf7f36f07f566"
+      },
+      "archived_reason": "removed 2026-12-23: final two-asset cull; keep only Astrolabe Reliquary and Spiked Ball Arena in dashboard picker",
+      "archived_at": "2026-12-23T17:45:00+00:00",
+      "updated_at": "2026-12-23T17:45:00+00:00"
+    },
+    {
+      "asset_id": "bounce-tower-disc",
+      "name": "Bounce Tower Disc",
+      "version": "1.0.0",
+      "status": "archived",
+      "description": "Stacked coloured bounce discs tower over a floor hammer that strikes upward on every cycle.",
+      "path": "assets/themes/bounce-tower-disc",
+      "theme_module": "assets/themes/bounce-tower-disc/theme.py",
+      "design_sheet": "assets/themes/bounce-tower-disc/design_sheet.md",
+      "prototypes": [
+        "assets/themes/bounce-tower-disc/prototypes/opening_scene.png",
+        "assets/themes/bounce-tower-disc/prototypes/asset_sheet.png",
+        "assets/themes/bounce-tower-disc/prototypes/representative_composition.png"
+      ],
+      "main_asset": "tower disc hammer",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "bottom_hammer",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.mover",
+        "split_event": "mover_contact_begin",
+        "mover_defaults": {
+          "kind": "bottom_hammer",
+          "stroke_px": 160,
+          "frequency_hz": 0.7,
+          "base_frequency_hz": 0.7
+        }
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "tower",
+        "discs",
+        "bounce",
+        "format-A",
+        "impact-splitter"
+      ],
+      "reference_url": "https://www.instagram.com/reel/Dgjs3AlCAbe/",
+      "deletable": true,
+      "created_by": "reference-assets",
+      "sha256": {
+        "assets/themes/bounce-tower-disc/prototypes/hero_asset.png": "a15a12e9176fd2f8f8068169113905a331d38ca3fc962098cc4d73c3b0d06e88",
+        "assets/themes/bounce-tower-disc/theme.py": "660e82a6c27bb109a5bdad699e3f943a352cf9d40eccc07ff3e69797107e71da",
+        "assets/themes/bounce-tower-disc/design_sheet.md": "23807b2ab6ce1d60ce2f063ef0f528f468a8b4bb80bd9daaa55a8b7119d7f049",
+        "assets/themes/bounce-tower-disc/make_design_prototypes.py": "48a482a1a541ea493d90d72c83bcdb9b5568da82ab9291b3fbc7b2bae8cbb2c3",
+        "assets/themes/bounce-tower-disc/prototypes/opening_scene.png": "56cfc7582d0c84dcf772e517a0c680f8e2e805cd6ad8a0e9c15cb362ab1bea3b",
+        "assets/themes/bounce-tower-disc/prototypes/asset_sheet.png": "2b74090bcfda9f1b1e211ceee27f4f99ea603876db9ebe64168d75ee92cde410",
+        "assets/themes/bounce-tower-disc/prototypes/representative_composition.png": "3024e6eca046da968fab280fd8ab64926ee3adae332b125fca642a10a8e1b3e2"
+      },
+      "archived_reason": "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing repeated contact across the chamber",
+      "archived_at": "2026-12-23T16:51:19+00:00"
+    },
+    {
+      "asset_id": "escape-square-arena",
+      "name": "Escape Square Arena",
+      "version": "1.0.0",
+      "status": "archived",
+      "description": "Square arena walls with a visual escape gap and chevrons, patrolled by an orbiting cutter disc.",
+      "path": "assets/themes/escape-square-arena",
+      "theme_module": "assets/themes/escape-square-arena/theme.py",
+      "design_sheet": "assets/themes/escape-square-arena/design_sheet.md",
+      "prototypes": [
+        "assets/themes/escape-square-arena/prototypes/opening_scene.png",
+        "assets/themes/escape-square-arena/prototypes/asset_sheet.png",
+        "assets/themes/escape-square-arena/prototypes/representative_composition.png"
+      ],
+      "main_asset": "orbiting escape cutter",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "orbit_cutter",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.mover",
+        "split_event": "mover_contact_begin",
+        "mover_defaults": {
+          "kind": "orbit_cutter",
+          "stroke_px": 180,
+          "frequency_hz": 0.55,
+          "base_frequency_hz": 0.55
+        }
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "square",
+        "escape-gap",
+        "format-A",
+        "impact-splitter"
+      ],
+      "reference_url": "https://www.instagram.com/reel/Dcc8Z-DOt7s/",
+      "deletable": true,
+      "created_by": "reference-assets",
+      "sha256": {
+        "assets/themes/escape-square-arena/prototypes/hero_asset.png": "c165b74b396062ff596063c0289d7a4cf9818ea9f8ff2d0a96d5c0871084fd72",
+        "assets/themes/escape-square-arena/theme.py": "d0919f37c81182b47f445e9d4c866fd00d05a724bf15f6027fbf4354cfcaaa7b",
+        "assets/themes/escape-square-arena/design_sheet.md": "65030062813dfa4e9ee5df6b85018e45ee3466530a8e7baa37f0bd783391939f",
+        "assets/themes/escape-square-arena/make_design_prototypes.py": "6ca795800017aad019e24d208b13f057d0152ec098b2cfce7c824be3e13452d5",
+        "assets/themes/escape-square-arena/prototypes/opening_scene.png": "5cbdb8a3715b38b66a2937e517c6d83cf7188ca0def91fd480a575fd012df320",
+        "assets/themes/escape-square-arena/prototypes/asset_sheet.png": "714948eb9164b93e517e238a71e4c7cb627e4b1a6effad93b7dfa3bb44153a26",
+        "assets/themes/escape-square-arena/prototypes/representative_composition.png": "663a14a0b506cf4d115ae3ada150a9323f88fe7def58830bdb1984258f75e7c6"
+      },
+      "archived_reason": "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing repeated contact across the chamber",
+      "archived_at": "2026-12-23T16:51:19+00:00"
+    },
+    {
+      "asset_id": "bounce-duplicate-circle",
+      "name": "Bounce Duplicate Circle",
+      "version": "1.0.0",
+      "status": "archived",
+      "description": "Minimal thin blue circle with a slim glowing duplicate rod sweeping the chamber.",
+      "path": "assets/themes/bounce-duplicate-circle",
+      "theme_module": "assets/themes/bounce-duplicate-circle/theme.py",
+      "design_sheet": "assets/themes/bounce-duplicate-circle/design_sheet.md",
+      "prototypes": [
+        "assets/themes/bounce-duplicate-circle/prototypes/opening_scene.png",
+        "assets/themes/bounce-duplicate-circle/prototypes/asset_sheet.png",
+        "assets/themes/bounce-duplicate-circle/prototypes/representative_composition.png"
+      ],
+      "main_asset": "thin duplicate rod",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "rotating_sensor_splitter",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.sensors.blade",
+        "split_event": "blade_contact_begin"
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "minimal",
+        "thin-circle",
+        "blue",
+        "format-A",
+        "sensor-splitter"
+      ],
+      "reference_url": "https://www.instagram.com/reel/DXjHF09AFz-/",
+      "deletable": true,
+      "created_by": "reference-assets",
+      "sha256": {
+        "assets/themes/bounce-duplicate-circle/prototypes/hero_asset.png": "6af5bc3429220a84f4a5b9c3a68eee79cb36ec12e7041c12251599cc9299815b",
+        "assets/themes/bounce-duplicate-circle/theme.py": "f84b402e5719d0c167cd9384fe8c8d7e09aae2a07d3af3688a52567d1d9fe61c",
+        "assets/themes/bounce-duplicate-circle/design_sheet.md": "ca56927420d8a45fa84e312d9131d6f98e2b2a8d494be38e8043487b1d29fbcf",
+        "assets/themes/bounce-duplicate-circle/make_design_prototypes.py": "6798094d9698aa7f2c77942158824e12eec6ca6eafb39eae3aa5e40008509da4",
+        "assets/themes/bounce-duplicate-circle/prototypes/opening_scene.png": "b5519a73ddb56867c1cb114e16d41b68f586e7de8331972edb01c3e01fdbef48",
+        "assets/themes/bounce-duplicate-circle/prototypes/asset_sheet.png": "d9fad1435b98d155edb0f13a9939c395a9eb0f4303ff4f90de042ecd536c79b1",
+        "assets/themes/bounce-duplicate-circle/prototypes/representative_composition.png": "a50c81b087e5dd7ec9a8d13c2db58708fe872fa0031aef4af135da0698f846b9"
+      },
+      "archived_reason": "removed 2026-12-23: final four-asset cull; keep only Astrolabe Reliquary, Spiked Ball Arena, Sword Crowd Arena, Splitter Funnel Chamber in dashboard picker",
+      "archived_at": "2026-12-23T17:37:00+00:00"
+    },
+    {
+      "asset_id": "sword-crowd-arena",
+      "name": "Sword Crowd Arena",
+      "version": "1.0.0",
+      "status": "archived",
+      "description": "Bright white arena ring ringed by a tiny crowd, with a broad ceremonial sword sweeping the centre.",
+      "path": "assets/themes/sword-crowd-arena",
+      "theme_module": "assets/themes/sword-crowd-arena/theme.py",
+      "design_sheet": "assets/themes/sword-crowd-arena/design_sheet.md",
+      "prototypes": [
+        "assets/themes/sword-crowd-arena/prototypes/opening_scene.png",
+        "assets/themes/sword-crowd-arena/prototypes/asset_sheet.png",
+        "assets/themes/sword-crowd-arena/prototypes/representative_composition.png"
+      ],
+      "main_asset": "arena sword",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "rotating_sensor_splitter",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.sensors.blade",
+        "split_event": "blade_contact_begin"
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "sword",
+        "crowd",
+        "white-ring",
+        "format-A",
+        "sensor-splitter"
+      ],
+      "reference_url": "https://www.instagram.com/reel/DMIZa_ehqYi/",
+      "deletable": true,
+      "created_by": "reference-assets",
+      "sha256": {
+        "assets/themes/sword-crowd-arena/prototypes/hero_asset.png": "9b5d5a377759e56def66a5d75a068566f2b08f20c2129e66f952bd40488bc635",
+        "assets/themes/sword-crowd-arena/theme.py": "c6054742f8728edbe963ea488eaf0c22bc2c7580fd3ef0995fb5f99071e360c4",
+        "assets/themes/sword-crowd-arena/design_sheet.md": "ae3d03afe4e45d501ba045dbafee1c7fc22e636d93cf500599ca3d9df58492c1",
+        "assets/themes/sword-crowd-arena/make_design_prototypes.py": "ab551ce3f173123280c4018b6c69aea12b45973572971c0dc47e3c3aa72575d4",
+        "assets/themes/sword-crowd-arena/prototypes/opening_scene.png": "a5a9f38a2ab52318eabbc8ee1c2a53d66065da1ec03d56b14663f471a11a0002",
+        "assets/themes/sword-crowd-arena/prototypes/asset_sheet.png": "ef41ea80adf00acbf9631b494a896a58d5ec309329097daef0d6e39eb59e677e",
+        "assets/themes/sword-crowd-arena/prototypes/representative_composition.png": "6b708c53bf48e7f23e18ea04157260825f0e36c3dd817fa3f1fde2b0e9a9c694"
+      },
+      "archived_reason": "removed 2026-12-23: final two-asset cull; keep only Astrolabe Reliquary and Spiked Ball Arena in dashboard picker",
+      "archived_at": "2026-12-23T17:45:00+00:00",
+      "updated_at": "2026-12-23T17:45:00+00:00"
+    },
+    {
+      "asset_id": "rotating-barrier-powers",
+      "name": "Rotating Barrier Powers",
+      "version": "1.0.0",
+      "status": "archived",
+      "description": "Segmented rainbow barrier bar rotating inside a rim set with glowing power orbs.",
+      "path": "assets/themes/rotating-barrier-powers",
+      "theme_module": "assets/themes/rotating-barrier-powers/theme.py",
+      "design_sheet": "assets/themes/rotating-barrier-powers/design_sheet.md",
+      "prototypes": [
+        "assets/themes/rotating-barrier-powers/prototypes/opening_scene.png",
+        "assets/themes/rotating-barrier-powers/prototypes/asset_sheet.png",
+        "assets/themes/rotating-barrier-powers/prototypes/representative_composition.png"
+      ],
+      "main_asset": "rainbow barrier bar",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "rotating_sensor_splitter",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.sensors.blade",
+        "split_event": "blade_contact_begin"
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "barrier",
+        "powers",
+        "rainbow",
+        "format-A",
+        "sensor-splitter"
+      ],
+      "reference_url": "https://www.instagram.com/reel/DcOobSqgdp8/",
+      "deletable": true,
+      "created_by": "reference-assets",
+      "sha256": {
+        "assets/themes/rotating-barrier-powers/prototypes/hero_asset.png": "7e5b32fc3c118141746f822fdb68f645eec4c119303f5ffe5618a8eb061bd071",
+        "assets/themes/rotating-barrier-powers/theme.py": "f3b77cfcb211a5320b9b73f5274a7c775b593f75ce82bf99f08e505449fbd903",
+        "assets/themes/rotating-barrier-powers/design_sheet.md": "4be0c62f1d52bacdb6e58f6f7fe2b25e5dca443bdedc1b219e726fb7fddd2b3e",
+        "assets/themes/rotating-barrier-powers/make_design_prototypes.py": "8fdae7435716a28da8ae04a4d6d2f0e016e86e81a9ecf2017ee66989b7dcdbc2",
+        "assets/themes/rotating-barrier-powers/prototypes/opening_scene.png": "30d21089504671b635292a0e4b081151919fca3e68bd690fa15d9f044e544cb9",
+        "assets/themes/rotating-barrier-powers/prototypes/asset_sheet.png": "966dea201edaee292916e64534f07a73ee65107d5c23b4e3c342404dbe996df9",
+        "assets/themes/rotating-barrier-powers/prototypes/representative_composition.png": "036c0115033263fe7ab59396239d1a4c674365ea1ba0fdb417efcfa2c64fd642"
+      },
+      "archived_reason": "removed 2026-12-23: final four-asset cull; keep only Astrolabe Reliquary, Spiked Ball Arena, Sword Crowd Arena, Splitter Funnel Chamber in dashboard picker",
+      "archived_at": "2026-12-23T17:37:00+00:00"
+    },
+    {
+      "asset_id": "versus-split-arenas",
+      "name": "Versus Split Arenas",
+      "version": "1.0.0",
+      "status": "archived",
+      "description": "Two-tone versus chamber with twin mini arenas above and a central splitter rod.",
+      "path": "assets/themes/versus-split-arenas",
+      "theme_module": "assets/themes/versus-split-arenas/theme.py",
+      "design_sheet": "assets/themes/versus-split-arenas/design_sheet.md",
+      "prototypes": [
+        "assets/themes/versus-split-arenas/prototypes/opening_scene.png",
+        "assets/themes/versus-split-arenas/prototypes/asset_sheet.png",
+        "assets/themes/versus-split-arenas/prototypes/representative_composition.png"
+      ],
+      "main_asset": "versus splitter rod",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "rotating_sensor_splitter",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.sensors.blade",
+        "split_event": "blade_contact_begin"
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "versus",
+        "split",
+        "mini-arenas",
+        "format-A",
+        "sensor-splitter"
+      ],
+      "reference_url": "https://www.instagram.com/reel/DMfImJBO_ua/",
+      "deletable": true,
+      "created_by": "reference-assets",
+      "sha256": {
+        "assets/themes/versus-split-arenas/prototypes/hero_asset.png": "befc3557521e00788e669fb17f4d1458b8af7361b7efe18ca6704eba063ed2ba",
+        "assets/themes/versus-split-arenas/theme.py": "ef599b9f3360890d71d4dfc995ddec648794bafeffa5651c349adc20905ad54b",
+        "assets/themes/versus-split-arenas/design_sheet.md": "5de3efbfc628cd7cb0ddea4e66df7570abc50ebca8eedb4de3fc5b4600e20df8",
+        "assets/themes/versus-split-arenas/make_design_prototypes.py": "ef99eae47f2c3e37c579c95de36c8a441bad7ff7d8e308409208cc27b93a4a9a",
+        "assets/themes/versus-split-arenas/prototypes/opening_scene.png": "2c3866fbc7ba21767fe350e4c786b0d6e1ad90aa7211b9eb164a5f3f3be9446e",
+        "assets/themes/versus-split-arenas/prototypes/asset_sheet.png": "c71046a60d603d372ccc825bc43de86c0070cef84a279e63b66ad195748033ee",
+        "assets/themes/versus-split-arenas/prototypes/representative_composition.png": "d99cbb50ccfafad57e83fc1853e87b11f41cf0299670aec9941607591d43535d"
+      },
+      "archived_reason": "removed 2026-12-23: final four-asset cull; keep only Astrolabe Reliquary, Spiked Ball Arena, Sword Crowd Arena, Splitter Funnel Chamber in dashboard picker",
+      "archived_at": "2026-12-23T17:37:00+00:00"
+    },
+    {
+      "asset_id": "rainbow-spike-rim",
+      "name": "Rainbow Spike Rim",
+      "version": "1.0.0",
+      "status": "archived",
+      "description": "Rainbow inward spike rim with a spiked gear ball rolling and meshing inside it.",
+      "path": "assets/themes/rainbow-spike-rim",
+      "theme_module": "assets/themes/rainbow-spike-rim/theme.py",
+      "design_sheet": "assets/themes/rainbow-spike-rim/design_sheet.md",
+      "prototypes": [
+        "assets/themes/rainbow-spike-rim/prototypes/opening_scene.png",
+        "assets/themes/rainbow-spike-rim/prototypes/asset_sheet.png",
+        "assets/themes/rainbow-spike-rim/prototypes/representative_composition.png"
+      ],
+      "main_asset": "rainbow spiked gear ball",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "gear_ball_splitter",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.mover.gear",
+        "split_event": "blade_contact_begin",
+        "mover_defaults": {
+          "kind": "gear_ball",
+          "angular_speed_rad_per_s": 2.0,
+          "gear": {
+            "ring_teeth": 43,
+            "ball_teeth": 12,
+            "module_px": 20,
+            "backlash": 0.92
+          }
+        }
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "rainbow",
+        "spikes",
+        "gear",
+        "format-A",
+        "sensor-splitter"
+      ],
+      "reference_url": "https://www.instagram.com/reel/DZ-3ZCXIdue/",
+      "deletable": true,
+      "created_by": "reference-assets",
+      "sha256": {
+        "assets/themes/rainbow-spike-rim/prototypes/hero_asset.png": "5ddbbba822910efa75ad45a7f3f0b2ba678fe518194f8aebf2ce710967b910c0",
+        "assets/themes/rainbow-spike-rim/theme.py": "124e098e61ec5ea85c46170b40dfda3f5d6b3c20f818a56b86f872a24de592e2",
+        "assets/themes/rainbow-spike-rim/design_sheet.md": "f2a753b9fa491bff49252e14c521beaaf1218c1414efcbb51c915b17cc1d18a0",
+        "assets/themes/rainbow-spike-rim/make_design_prototypes.py": "21b4c411f720861074fe4b115e7c9c25f00e093afa6741db2112a5151b9ba5a6",
+        "assets/themes/rainbow-spike-rim/prototypes/opening_scene.png": "51b19e1a3c33590a02b3913e45147a16c0c6dec091c08eed1a690d373263fca6",
+        "assets/themes/rainbow-spike-rim/prototypes/asset_sheet.png": "1b5feb98fe10dd8606f45cef8870119588a452a91375f4d4fc20b7263689a598",
+        "assets/themes/rainbow-spike-rim/prototypes/representative_composition.png": "122ef463bb81011e5bb10a0ec75e150847e65be8b05bcf2d1e163588b4efcdd6"
+      },
+      "archived_reason": "removed 2026-12-23: final four-asset cull; keep only Astrolabe Reliquary, Spiked Ball Arena, Sword Crowd Arena, Splitter Funnel Chamber in dashboard picker",
+      "archived_at": "2026-12-23T17:37:00+00:00"
+    },
+    {
+      "asset_id": "grow-on-collision-orbs",
+      "name": "Grow On Collision Orbs",
+      "version": "1.0.0",
+      "status": "archived",
+      "description": "Ghost orbs of growing sizes ring the chamber while a splitter rod sweeps the centre.",
+      "path": "assets/themes/grow-on-collision-orbs",
+      "theme_module": "assets/themes/grow-on-collision-orbs/theme.py",
+      "design_sheet": "assets/themes/grow-on-collision-orbs/design_sheet.md",
+      "prototypes": [
+        "assets/themes/grow-on-collision-orbs/prototypes/opening_scene.png",
+        "assets/themes/grow-on-collision-orbs/prototypes/asset_sheet.png",
+        "assets/themes/grow-on-collision-orbs/prototypes/representative_composition.png"
+      ],
+      "main_asset": "orb splitter rod",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "rotating_sensor_splitter",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.sensors.blade",
+        "split_event": "blade_contact_begin"
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "orbs",
+        "growth",
+        "format-A",
+        "sensor-splitter"
+      ],
+      "reference_url": "https://www.instagram.com/reel/DWKBCPwiNDm/",
+      "deletable": true,
+      "created_by": "reference-assets",
+      "sha256": {
+        "assets/themes/grow-on-collision-orbs/prototypes/hero_asset.png": "4905737cefb3edb9d988dc232dcbb98c87a1d824961502e154dac606577b49ee",
+        "assets/themes/grow-on-collision-orbs/theme.py": "3a22f64fa9adccda71597e94f47a92f4ee555b504df65a8cfd6e2c413747f003",
+        "assets/themes/grow-on-collision-orbs/design_sheet.md": "a65fe46e22502598f2820e6add134d1440c712f701f28ad837737f031b4e61f0",
+        "assets/themes/grow-on-collision-orbs/make_design_prototypes.py": "c932d3851210b9f68116edc10c8b59192a4bd3aa067a2da2054c1ed51ea151c2",
+        "assets/themes/grow-on-collision-orbs/prototypes/opening_scene.png": "1033d8827aaf1aaa719e77b9af1533a62adfe08b46c913e20c6afcae44e94293",
+        "assets/themes/grow-on-collision-orbs/prototypes/asset_sheet.png": "c2447f7bbb60b18581d9e1c60af769b73cf2b43e679f267790916f781fd4857d",
+        "assets/themes/grow-on-collision-orbs/prototypes/representative_composition.png": "a5128c570fb41325fb49315c1281d07f2b20884ddaebef2c594955dc7a209e6d"
+      },
+      "archived_reason": "removed 2026-12-23: final four-asset cull; keep only Astrolabe Reliquary, Spiked Ball Arena, Sword Crowd Arena, Splitter Funnel Chamber in dashboard picker",
+      "archived_at": "2026-12-23T17:37:00+00:00"
+    },
+    {
+      "asset_id": "crash-counter-chamber",
+      "name": "Crash Counter Chamber",
+      "version": "1.0.0",
+      "status": "archived",
+      "description": "Green-glowing crash chamber with a dense tick ring and a central splitter rod; no counter text.",
+      "path": "assets/themes/crash-counter-chamber",
+      "theme_module": "assets/themes/crash-counter-chamber/theme.py",
+      "design_sheet": "assets/themes/crash-counter-chamber/design_sheet.md",
+      "prototypes": [
+        "assets/themes/crash-counter-chamber/prototypes/opening_scene.png",
+        "assets/themes/crash-counter-chamber/prototypes/asset_sheet.png",
+        "assets/themes/crash-counter-chamber/prototypes/representative_composition.png"
+      ],
+      "main_asset": "crash splitter rod",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "rotating_sensor_splitter",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.sensors.blade",
+        "split_event": "blade_contact_begin"
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "crash",
+        "green-glow",
+        "ticks",
+        "format-A",
+        "sensor-splitter"
+      ],
+      "reference_url": "https://www.instagram.com/reel/DJNVOVzoFOs/",
+      "deletable": true,
+      "created_by": "reference-assets",
+      "sha256": {
+        "assets/themes/crash-counter-chamber/prototypes/hero_asset.png": "2ddd3f75d2ff30036b4349ae1d12fa096210bcd11a7d4509c6f1ea2cca93fa7f",
+        "assets/themes/crash-counter-chamber/theme.py": "9f709366853f864aea3fe2dca933dd295e1fc3e9ca4cf6394e1634a848753e79",
+        "assets/themes/crash-counter-chamber/design_sheet.md": "45cb8041086b8580b2c24bbd20ed4b4578bf9462fe82499308f235d5969064dc",
+        "assets/themes/crash-counter-chamber/make_design_prototypes.py": "4b89b1fb71f52ab7a42d8dbaac25fa4a08d129d4dd60a6deb0ff9190914cdc76",
+        "assets/themes/crash-counter-chamber/prototypes/opening_scene.png": "fffd3e2d7e1ab9da9121c60f325f4e34679228f1483c72ebdc17f54af47bd665",
+        "assets/themes/crash-counter-chamber/prototypes/asset_sheet.png": "38b72efaa1f70238b4b9bf35db5eee3447d94ade90e7fe556215e4fa3ea1c092",
+        "assets/themes/crash-counter-chamber/prototypes/representative_composition.png": "2ca8841e5bc15e9626ca3836a41c63abb36a9cdef0047f9d12449fa04031f393"
+      },
+      "archived_reason": "removed 2026-12-23: final four-asset cull; keep only Astrolabe Reliquary, Spiked Ball Arena, Sword Crowd Arena, Splitter Funnel Chamber in dashboard picker",
+      "archived_at": "2026-12-23T17:37:00+00:00"
+    },
+    {
+      "asset_id": "escape-concentric-rings",
+      "name": "Escape Concentric Rings",
+      "version": "1.1.0",
+      "status": "archived",
+      "description": "Concentric coloured rings with offset escape gaps, crossed by an orbiting cutter disc.",
+      "path": "assets/themes/escape-concentric-rings",
+      "theme_module": "assets/themes/escape-concentric-rings/theme.py",
+      "design_sheet": "assets/themes/escape-concentric-rings/design_sheet.md",
+      "prototypes": [
+        "assets/themes/escape-concentric-rings/prototypes/opening_scene.png",
+        "assets/themes/escape-concentric-rings/prototypes/asset_sheet.png",
+        "assets/themes/escape-concentric-rings/prototypes/representative_composition.png"
+      ],
+      "main_asset": "ring escape cutter",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "orbit_cutter",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.mover",
+        "split_event": "mover_contact_begin",
+        "mover_defaults": {
+          "kind": "orbit_cutter",
+          "stroke_px": 180,
+          "frequency_hz": 0.55,
+          "base_frequency_hz": 0.55
+        }
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "concentric",
+        "rings",
+        "escape-gaps",
+        "format-A",
+        "impact-splitter"
+      ],
+      "reference_url": "https://www.instagram.com/reel/DJc-xEDoRgJ/",
+      "deletable": true,
+      "created_by": "reference-assets",
+      "sha256": {
+        "assets/themes/escape-concentric-rings/theme.py": "1f370074c4487c7ef156987d6d995fb8dbc8990829ec53c33b15ed1da4bc5b62",
+        "assets/themes/escape-concentric-rings/design_sheet.md": "5d2042e5011b4146aef891520de2622490aef8056fe78ccab0f83bd3ff4eaff0",
+        "assets/themes/escape-concentric-rings/make_design_prototypes.py": "82d9b0525a1272d5f1baaeab1addab841bc1cd9c57b9877ae262f5e738715e7a",
+        "assets/themes/escape-concentric-rings/prototypes/hero_asset.png": "06533baaa9ecf5670c6247902cddd4901a561744c0de1f1eeb08ebaef9243871",
+        "assets/themes/escape-concentric-rings/prototypes/opening_scene.png": "dc8120ebd99c3742bf2ca190d7ef5d630cdb46bdeee0713c7330e40fc8cec253",
+        "assets/themes/escape-concentric-rings/prototypes/asset_sheet.png": "90d473968b8b60e8e6410b16e53d7e4e2fd3d1aa8027a41bd1f9928cd2b808ff",
+        "assets/themes/escape-concentric-rings/prototypes/representative_composition.png": "f1b42b635f839cdc99cdc125bf48c89d2dd706dbf0f8de8ce0972a6652e0a5a9"
+      },
+      "archived_reason": "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing repeated contact across the chamber",
+      "archived_at": "2026-12-23T16:51:19+00:00"
+    },
+    {
+      "asset_id": "neon-race-tracks",
+      "name": "Neon Race Tracks",
+      "version": "1.1.0",
+      "status": "archived",
+      "description": "Three neon race lanes inside the chamber, squeezed by glowing press walls from both sides.",
+      "path": "assets/themes/neon-race-tracks",
+      "theme_module": "assets/themes/neon-race-tracks/theme.py",
+      "design_sheet": "assets/themes/neon-race-tracks/design_sheet.md",
+      "prototypes": [
+        "assets/themes/neon-race-tracks/prototypes/opening_scene.png",
+        "assets/themes/neon-race-tracks/prototypes/asset_sheet.png",
+        "assets/themes/neon-race-tracks/prototypes/representative_composition.png"
+      ],
+      "main_asset": "neon track press walls",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "side_press",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.mover",
+        "split_event": "mover_contact_begin",
+        "mover_defaults": {
+          "kind": "side_press",
+          "stroke_px": 450,
+          "frequency_hz": 0.6,
+          "base_frequency_hz": 0.6
+        }
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "neon",
+        "race-tracks",
+        "format-A",
+        "impact-splitter"
+      ],
+      "reference_url": "https://www.instagram.com/reel/DfnselwAFRL/",
+      "deletable": true,
+      "created_by": "reference-assets",
+      "sha256": {
+        "assets/themes/neon-race-tracks/theme.py": "ed36d458998b8109f5581d70c7d2b8413e952a9e14a9562790690e3ab4c7e824",
+        "assets/themes/neon-race-tracks/design_sheet.md": "0e1348a0938682b5f08fa5353654b3f9f1124d8f96ca14f7805c00d985bfb090",
+        "assets/themes/neon-race-tracks/make_design_prototypes.py": "d77273fd05f9a5e176046a73fcf434f09b615f67516e782fd72accf4b193b42b",
+        "assets/themes/neon-race-tracks/prototypes/hero_asset.png": "912d05d191c65f69ddc2a9104368bbbcdb7201331fa12f54f00609c513d47dd5",
+        "assets/themes/neon-race-tracks/prototypes/opening_scene.png": "9b34c7dc0df20639c40dd7cdfee3135fe9498b905b1e5e728a58e02a7115d180",
+        "assets/themes/neon-race-tracks/prototypes/asset_sheet.png": "b297a04be1c1721057470a71193b3ea38e159c963b0c50f67d5bec4024e63fe1",
+        "assets/themes/neon-race-tracks/prototypes/representative_composition.png": "ccd000ae95cc337d3aa34cc7b7b4afe2ebfde36dd7347053b07ef888a46cddc4"
+      },
+      "archived_reason": "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing repeated contact across the chamber",
+      "archived_at": "2026-12-23T16:51:19+00:00"
+    },
+    {
+      "asset_id": "last-ball-standing-arena",
+      "name": "Last Ball Standing Arena",
+      "version": "1.1.0",
+      "status": "archived",
+      "description": "Glowing pip-ring arena with a champion pedestal and a central splitter rod; pips carry no numbers.",
+      "path": "assets/themes/last-ball-standing-arena",
+      "theme_module": "assets/themes/last-ball-standing-arena/theme.py",
+      "design_sheet": "assets/themes/last-ball-standing-arena/design_sheet.md",
+      "prototypes": [
+        "assets/themes/last-ball-standing-arena/prototypes/opening_scene.png",
+        "assets/themes/last-ball-standing-arena/prototypes/asset_sheet.png",
+        "assets/themes/last-ball-standing-arena/prototypes/representative_composition.png"
+      ],
+      "main_asset": "champion splitter rod",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "rotating_sensor_splitter",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.sensors.blade",
+        "split_event": "blade_contact_begin"
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "arena",
+        "pedestal",
+        "glowing-pips",
+        "format-A",
+        "sensor-splitter"
+      ],
+      "reference_url": "https://www.instagram.com/reel/DhDSiRQwLmF/",
+      "deletable": true,
+      "created_by": "reference-assets",
+      "sha256": {
+        "assets/themes/last-ball-standing-arena/theme.py": "50018246e2065ff8ce78669ede0b5628d883f60313cc4ee0d8bab8c2bcd8631d",
+        "assets/themes/last-ball-standing-arena/design_sheet.md": "5a17c860e84f8950259efa0561888f95958f08f03cf79aab8f46c597da3f477b",
+        "assets/themes/last-ball-standing-arena/make_design_prototypes.py": "b263059853f207e836e9573fd5830b2ac27a52038aafa0093e6c0cd86a17806c",
+        "assets/themes/last-ball-standing-arena/prototypes/hero_asset.png": "8d352b21b91bad144faf60c09619d32991afb6351583f231cee061b56ecbdf14",
+        "assets/themes/last-ball-standing-arena/prototypes/opening_scene.png": "64cc1fb54fe40a397d6eed60ec8dc64215a0b4d057cff7014b0f6c2226c429c1",
+        "assets/themes/last-ball-standing-arena/prototypes/asset_sheet.png": "56f46e5da8ef38a6b8aa9c0fc84bbb67bba94bbf744733d4cf13951af865e196",
+        "assets/themes/last-ball-standing-arena/prototypes/representative_composition.png": "82da2052484f7332e7a1a6b7fd26860e0b9db39a0196124221b0687e24c77a4e"
+      },
+      "archived_reason": "removed 2026-12-23: final four-asset cull; keep only Astrolabe Reliquary, Spiked Ball Arena, Sword Crowd Arena, Splitter Funnel Chamber in dashboard picker",
+      "archived_at": "2026-12-23T17:37:00+00:00"
+    },
+    {
+      "asset_id": "domino-chain-reaction",
+      "name": "Domino Chain Reaction",
+      "version": "1.1.0",
+      "status": "archived",
+      "description": "Rainbow dominoes lean in a chain around the chamber base between two ramps, struck by a floor hammer.",
+      "path": "assets/themes/domino-chain-reaction",
+      "theme_module": "assets/themes/domino-chain-reaction/theme.py",
+      "design_sheet": "assets/themes/domino-chain-reaction/design_sheet.md",
+      "prototypes": [
+        "assets/themes/domino-chain-reaction/prototypes/opening_scene.png",
+        "assets/themes/domino-chain-reaction/prototypes/asset_sheet.png",
+        "assets/themes/domino-chain-reaction/prototypes/representative_composition.png"
+      ],
+      "main_asset": "domino hammer platform",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "bottom_hammer",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.mover",
+        "split_event": "mover_contact_begin",
+        "mover_defaults": {
+          "kind": "bottom_hammer",
+          "stroke_px": 160,
+          "frequency_hz": 0.7,
+          "base_frequency_hz": 0.7
+        }
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "dominoes",
+        "ramps",
+        "rainbow",
+        "format-A",
+        "impact-splitter"
+      ],
+      "reference_url": "https://www.instagram.com/reel/DaX3b1WzJZH/",
+      "deletable": true,
+      "created_by": "reference-assets",
+      "sha256": {
+        "assets/themes/domino-chain-reaction/theme.py": "e924072837a69f7b1ef6e00b0f7386b7437a83579c19ddbc9816760ec4fd4c92",
+        "assets/themes/domino-chain-reaction/design_sheet.md": "d0f708c2be21581d2585a3b4922c26111162aa38a106cae048459821752ac027",
+        "assets/themes/domino-chain-reaction/make_design_prototypes.py": "a08d9357a89ed1b28cf730f31e94b4f74c115936f12b1c3c10ffd91c1eafb37f",
+        "assets/themes/domino-chain-reaction/prototypes/hero_asset.png": "1fa16054e4a49b721a326f5253ea198c6916fc96e67a64a41888963b5fbee7b6",
+        "assets/themes/domino-chain-reaction/prototypes/opening_scene.png": "252877db0f69761377269825db62a44ad48f6742f23ef79f8c094dff86ccc5d8",
+        "assets/themes/domino-chain-reaction/prototypes/asset_sheet.png": "1558d93b6b80e4a8d2c38d3b451464456d13dfc844290c1f557da5aebaa6964e",
+        "assets/themes/domino-chain-reaction/prototypes/representative_composition.png": "173b23145496977fa8ce652fe927cab7c8c18be1b2f9d72f3180a65eafb4bfa9"
+      },
+      "archived_reason": "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing repeated contact across the chamber",
+      "archived_at": "2026-12-23T16:51:19+00:00"
+    },
+    {
+      "asset_id": "break-glass-chamber",
+      "name": "Break Glass Chamber",
+      "version": "1.1.0",
+      "status": "archived",
+      "description": "Split cracked-glass chamber whose two panes are pressed inward from opposite walls.",
+      "path": "assets/themes/break-glass-chamber",
+      "theme_module": "assets/themes/break-glass-chamber/theme.py",
+      "design_sheet": "assets/themes/break-glass-chamber/design_sheet.md",
+      "prototypes": [
+        "assets/themes/break-glass-chamber/prototypes/opening_scene.png",
+        "assets/themes/break-glass-chamber/prototypes/asset_sheet.png",
+        "assets/themes/break-glass-chamber/prototypes/representative_composition.png"
+      ],
+      "main_asset": "glass press panels",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "side_press",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.mover",
+        "split_event": "mover_contact_begin",
+        "mover_defaults": {
+          "kind": "side_press",
+          "stroke_px": 450,
+          "frequency_hz": 0.6,
+          "base_frequency_hz": 0.6
+        }
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "glass",
+        "cracks",
+        "split-panes",
+        "format-A",
+        "impact-splitter"
+      ],
+      "reference_url": "https://www.instagram.com/reel/DeCrZD8ofxP/",
+      "deletable": true,
+      "created_by": "reference-assets",
+      "sha256": {
+        "assets/themes/break-glass-chamber/theme.py": "56916b410eff9415a5b1042de2ced9db527debcbf7fb1d73be0083912f5164e0",
+        "assets/themes/break-glass-chamber/design_sheet.md": "9cc36321ce84968c3c9dec92e4ec43cb3c7e110a87b01fd60b994771850f3f54",
+        "assets/themes/break-glass-chamber/make_design_prototypes.py": "e216b11fd396fcc3f882a4613a7ecd9428d33d270553d1a60507e70bd7ad71ba",
+        "assets/themes/break-glass-chamber/prototypes/hero_asset.png": "7624f0d058f247c00741d3145fca6993ad2595e9c56cf2c5f7502a326a253a55",
+        "assets/themes/break-glass-chamber/prototypes/opening_scene.png": "b124fac2d8caca85aecf9e65815043d305d0c2b99ea310a6ef10e8e002b23780",
+        "assets/themes/break-glass-chamber/prototypes/asset_sheet.png": "5be63bd52ab3e058a14b27860cf3f2be26394114067f559fa4403226fcf3129e",
+        "assets/themes/break-glass-chamber/prototypes/representative_composition.png": "0c990dac6603444b3002d7b737064927743bb318c6a1d3605a97746b0c666fbd"
+      },
+      "archived_reason": "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing repeated contact across the chamber",
+      "archived_at": "2026-12-23T16:51:19+00:00"
+    },
+    {
+      "asset_id": "formation-drop-disc",
+      "name": "Formation Drop Disc",
+      "version": "2.1.0",
+      "status": "registered",
+      "description": "Pitch-black flat-top cylinder: 1600 glossy radial-gradient balls in a flat spiral sheet drop onto the flat top, centre bouncing higher than edges, then line up again. Hook: wait for them to line up again.",
+      "path": "assets/themes/formation-drop-disc",
+      "theme_module": "assets/themes/formation-drop-disc/theme.py",
+      "design_sheet": "assets/themes/formation-drop-disc/design_sheet.md",
+      "prototypes": [
+        "assets/themes/formation-drop-disc/prototypes/opening_scene.png",
+        "assets/themes/formation-drop-disc/prototypes/asset_sheet.png",
+        "assets/themes/formation-drop-disc/prototypes/representative_composition.png"
+      ],
+      "main_asset": "flat cylinder platform + ball sheet",
+      "physics_binding": {
+        "format": "A",
+        "mechanic": "formation_drop",
+        "sensor_id": "blade",
+        "geometry_source": "simulation.formation",
+        "split_event": "formation_reformed",
+        "mover_defaults": {
+          "kind": "formation_drop",
+          "angular_speed_rad_per_s": 0.5
+        },
+        "solid_cutter": false,
+        "contact_mode": "formation_drop_reform",
+        "collision_response": "bounce",
+        "sensor_only": true
+      },
+      "main_asset_image": "prototypes/hero_asset.png",
+      "default_spec": null,
+      "source_run": null,
+      "tags": [
+        "formation",
+        "drop",
+        "disc",
+        "pitch-black",
+        "format-A",
+        "shape",
+        "loop"
+      ],
+      "palette": [
+        "#000000",
+        "#F4F8FC",
+        "#A8B2C0",
+        "#565E6A"
+      ],
+      "background": "#000000",
+      "generation_colors": [
+        "#FF3838",
+        "#FF9C38",
+        "#FFFF38",
+        "#9CFF38",
+        "#38FF38",
+        "#38FF9C",
+        "#38FFFF",
+        "#389CFF",
+        "#3838FF",
+        "#9C38FF",
+        "#FF38FF",
+        "#FF389C"
+      ],
+      "notes": "Flat cylinder (not bowl): dark elliptical top, silver side wall. Disc sheet or image/meme formation sampled into ~1600 coloured balls, vertical column bounce, centre higher than edge, landing notes, reform <45s.",
+      "created_at": "2026-12-24T11:00:00+00:00",
+      "updated_at": "2026-12-24T12:00:00+00:00",
+      "sha256": {
+        "assets/themes/formation-drop-disc/prototypes/hero_asset.png": "c61e0c4a90b84a675636f89bf5933f98f34cf8b368ab1fbc18ed33158999ad23",
+        "assets/themes/formation-drop-disc/theme.py": "0cc91d62ed98a0f50259e395cefd63290d2c0b551ae09559ebf51e23e86222a0",
+        "assets/themes/formation-drop-disc/design_sheet.md": "dd7e2dc166678c4b667c0e28e376dd3f66bfee7a99a4c2ca0dacd2bf96cbc4b7",
+        "assets/themes/formation-drop-disc/prototypes/opening_scene.png": "2fcdcc7b0d8f245f9062b80e1af699a7321616dd050be747b333748afde2c31f",
+        "assets/themes/formation-drop-disc/prototypes/asset_sheet.png": "0a8f2e2c6af1353f9fa8dce47c3eed009c5c678eee85d2b0edb71dc4ce6ec11c",
+        "assets/themes/formation-drop-disc/prototypes/representative_composition.png": "a3bc769f006d0e71d5f2e20620f7ce56df7ad02ba254938afb7e8de82556c3c2",
+        "assets/themes/formation-drop-disc/make_design_prototypes.py": "994fc9589cb6b3e2ff11a70b8e81bede23a4291ef10fc584f3c5bbff38c11133"
       }
     }
   ]

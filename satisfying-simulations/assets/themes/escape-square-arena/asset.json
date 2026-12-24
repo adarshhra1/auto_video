@@ -1,0 +1,72 @@
+{
+  "asset_id": "escape-square-arena",
+  "name": "Escape Square Arena",
+  "version": "1.0.0",
+  "status": "archived",
+  "description": "Square arena walls with a visual escape gap and chevrons, patrolled by an orbiting cutter disc.",
+  "path": "assets/themes/escape-square-arena",
+  "theme_module": "assets/themes/escape-square-arena/theme.py",
+  "design_sheet": "assets/themes/escape-square-arena/design_sheet.md",
+  "prototype_generator": "assets/themes/escape-square-arena/make_design_prototypes.py",
+  "prototypes": [
+    "assets/themes/escape-square-arena/prototypes/opening_scene.png",
+    "assets/themes/escape-square-arena/prototypes/asset_sheet.png",
+    "assets/themes/escape-square-arena/prototypes/representative_composition.png"
+  ],
+  "main_asset": "orbiting escape cutter",
+  "main_asset_image": "prototypes/hero_asset.png",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "orbit_cutter",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.mover",
+    "split_event": "mover_contact_begin",
+    "mover_defaults": {
+      "kind": "orbit_cutter",
+      "stroke_px": 180,
+      "frequency_hz": 0.55,
+      "base_frequency_hz": 0.55
+    }
+  },
+  "default_spec": null,
+  "source_run": null,
+  "palette": [
+    "#92FFAA",
+    "#FFD640",
+    "#64E0FF",
+    "#FF7A59",
+    "#E8FFF0",
+    "#3E7A4C"
+  ],
+  "background": "#0A0F0A",
+  "generation_colors": [
+    "#92FFAA",
+    "#FFD640",
+    "#64E0FF",
+    "#FF7A59",
+    "#E8FFF0"
+  ],
+  "tags": [
+    "square",
+    "escape-gap",
+    "format-A",
+    "impact-splitter"
+  ],
+  "reference_url": "https://www.instagram.com/reel/Dcc8Z-DOt7s/",
+  "deletable": true,
+  "created_by": "reference-assets",
+  "notes": "Similar-not-copy recreation of a missing Notion simulation reference; no text/watermark. reference_url unknown at creation (no per-reference URL on disk), left null rather than invented. Standalone parameterized PIL theme materialized per theme; decor non-colliding.",
+  "created_at": "2026-12-23T14:02:15.091550+00:00",
+  "updated_at": "2026-12-23T16:51:19+00:00",
+  "files": {
+    "assets/themes/escape-square-arena/prototypes/hero_asset.png": "c165b74b396062ff596063c0289d7a4cf9818ea9f8ff2d0a96d5c0871084fd72",
+    "assets/themes/escape-square-arena/theme.py": "d0919f37c81182b47f445e9d4c866fd00d05a724bf15f6027fbf4354cfcaaa7b",
+    "assets/themes/escape-square-arena/design_sheet.md": "65030062813dfa4e9ee5df6b85018e45ee3466530a8e7baa37f0bd783391939f",
+    "assets/themes/escape-square-arena/make_design_prototypes.py": "6ca795800017aad019e24d208b13f057d0152ec098b2cfce7c824be3e13452d5",
+    "assets/themes/escape-square-arena/prototypes/opening_scene.png": "5cbdb8a3715b38b66a2937e517c6d83cf7188ca0def91fd480a575fd012df320",
+    "assets/themes/escape-square-arena/prototypes/asset_sheet.png": "714948eb9164b93e517e238a71e4c7cb627e4b1a6effad93b7dfa3bb44153a26",
+    "assets/themes/escape-square-arena/prototypes/representative_composition.png": "663a14a0b506cf4d115ae3ada150a9323f88fe7def58830bdb1984258f75e7c6"
+  },
+  "archived_reason": "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing repeated contact across the chamber",
+  "archived_at": "2026-12-23T16:51:19+00:00"
+}

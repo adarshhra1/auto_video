@@ -16,6 +16,13 @@ from pathlib import Path
 from typing import Any
 
 from sse.paths import ASSETS_DIR, SSE_ROOT, TEMPLATES_DIR, THEMES_DIR
+from sse.mechanics import (
+    ASSET_MECHANICS,
+    MOVER_CONTRACTS,
+    SOLID_CUTTER_ASSETS,
+    SOLID_CUTTER_CONTACT_MODE,
+    asset_mover_kind,
+)
 
 ASSET_JSON_NAME = "asset.json"
 INDEX_PATH = ASSETS_DIR / "index.json"
@@ -24,10 +31,157 @@ PROTOTYPE_FILENAMES = (
     "asset_sheet.png",
     "representative_composition.png",
 )
+RADIAL_SENSOR_BINDING = {
+    "format": "A",
+    "mechanic": "rotating_sensor_splitter",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.sensors.blade",
+    "split_event": "blade_contact_begin",
+}
+RADIAL_SOLID_BINDING = {
+    **RADIAL_SENSOR_BINDING,
+    "mechanic": "rotating_solid_splitter",
+    "solid_cutter": True,
+    "contact_mode": "solid_bounce_split",
+}
+SUPPORTED_MOVER_BINDINGS = ASSET_MECHANICS
+ARCHIVED_STATUS = "archived"
+ARCHIVED_REASON = (
+    "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing "
+    "repeated contact across the chamber")
 
 
 class AssetError(RuntimeError):
     """Raised when an asset library entry is missing or invalid."""
+
+
+def is_archived(meta: dict[str, Any]) -> bool:
+    """True for assets retired from new work (folder/specs kept)."""
+    return meta.get("status") == ARCHIVED_STATUS
+
+
+def assert_asset_usable(meta: dict[str, Any]) -> None:
+    """Refuse draft/archived assets for new specs and runs.
+
+    Existing specs referencing an archived asset still load and
+    simulate; only creating new work from it is refused.
+    """
+    asset_id = meta.get("asset_id", "(unknown)")
+    if is_archived(meta):
+        reason = meta.get("archived_reason") or ARCHIVED_REASON
+        raise AssetError(f"asset {asset_id!r} is archived ({reason})")
+    if meta.get("status") == "draft":
+        raise AssetError(
+            f"asset {asset_id!r} is still a draft; complete Gate 1-2 "
+            "and register it before using it")
+
+
+def validate_asset_binding(meta: dict[str, Any], spec: dict[str, Any]) -> None:
+    """Fail closed unless the selected visual asset matches the spec mechanic."""
+    binding = meta.get("physics_binding")
+    if not isinstance(binding, dict):
+        raise AssetError(
+            f"asset {meta.get('asset_id', '(unknown)')!r} has no physics_binding; "
+            "declare how its visible mover maps to the simulation before use")
+    if not isinstance(binding, dict) or binding.get("mechanic") not in SUPPORTED_MOVER_BINDINGS:
+        raise AssetError(
+            f"asset {meta.get('asset_id', '(unknown)')!r} has an unsupported "
+            f"physics_binding: {binding!r}")
+    expected_kind = asset_mover_kind(binding["mechanic"])
+    contract = MOVER_CONTRACTS[expected_kind]
+    if spec.get("sub_format") != binding.get("format"):
+        raise AssetError(
+            f"asset {meta.get('asset_id')!r} requires format "
+            f"{binding.get('format')}; spec uses {spec.get('sub_format')!r}")
+    simulation = spec.get("simulation") or {}
+    mover = simulation.get("mover") or {"kind": "radial_sweep"}
+    if mover.get("kind") != expected_kind:
+        raise AssetError(
+            f"asset {meta.get('asset_id')!r} requires mover {expected_kind!r}; "
+            f"spec uses {mover.get('kind')!r}")
+    if expected_kind == "formation_drop":
+        # Formation asset: no splitter sensor; spec must carry a
+        # formation block and the chamber disc collider.
+        if not isinstance(simulation.get("formation"), dict):
+            raise AssetError(
+                f"asset {meta.get('asset_id')!r} requires "
+                "simulation.formation (shape/drop/reform block)")
+        colliders = simulation.get("colliders") or []
+        chamber = next((i for i in colliders if isinstance(i, dict)
+                        and i.get("id") == "chamber"), None)
+        if not isinstance(chamber, dict) or chamber.get("shape") != "wall_segments":
+            raise AssetError(
+                f"asset {meta.get('asset_id')!r} requires the chamber disc collider")
+        return
+    sensors = simulation.get("sensors") or []
+    sensor = next((item for item in sensors
+                   if item.get("id") == binding["sensor_id"]), None)
+    if not isinstance(sensor, dict) or sensor.get("shape") != "segment":
+        raise AssetError(
+            f"asset {meta.get('asset_id')!r} requires the radial segment sensor "
+            f"{binding['sensor_id']!r}")
+    asset_id = meta.get("asset_id")
+    solid_cutter = binding.get("solid_cutter") is True
+    if asset_id in SOLID_CUTTER_ASSETS and not solid_cutter:
+        raise AssetError(
+            f"asset {asset_id!r} requires a solid cutter binding "
+            "(physics_binding.solid_cutter=true); balls must bounce "
+            "back from the splitter surface and split on contact")
+    if solid_cutter:
+        if binding.get("contact_mode") != SOLID_CUTTER_CONTACT_MODE:
+            raise AssetError(
+                f"asset {asset_id!r} solid cutter requires contact_mode "
+                f"{SOLID_CUTTER_CONTACT_MODE!r}")
+        if sensor.get("sensor_only") is not False:
+            raise AssetError(
+                f"asset {asset_id!r} expects a solid cutter; "
+                "simulation.sensors.blade.sensor_only must be false")
+        if sensor.get("collision_response") != "bounce":
+            raise AssetError(
+                f"asset {asset_id!r} expects a solid cutter; "
+                "simulation.sensors.blade.collision_response must be 'bounce'")
+    elif sensor.get("sensor_only") is not True:
+        raise AssetError(
+            f"asset {asset_id!r} expects a sensor-only cutter; "
+            "the visual cutter must not imply physical pushing")
+    colliders = simulation.get("colliders") or []
+    chamber = next((item for item in colliders
+                    if isinstance(item, dict) and item.get("id") == "chamber"), None)
+    if not isinstance(chamber, dict) or chamber.get("shape") != "wall_segments":
+        raise AssetError(
+            f"asset {meta.get('asset_id')!r} requires the chamber wall collider")
+    if sensor.get("center") != chamber.get("center"):
+        raise AssetError(
+            f"asset {meta.get('asset_id')!r} requires the cutter and chamber "
+            "to share the same centre")
+    rules = simulation.get("rules") or []
+    if isinstance(rules, dict):
+        rule = rules.get("split_rule") or {}
+    else:
+        rule = next((item for item in rules
+                     if isinstance(item, dict)
+                     and item.get("id") == "split_rule"), {})
+    if solid_cutter:
+        if rule.get("blade_contact_mode") != SOLID_CUTTER_CONTACT_MODE:
+            raise AssetError(
+                f"asset {asset_id!r} expects split_rule.blade_contact_mode "
+                f"{SOLID_CUTTER_CONTACT_MODE!r}")
+        if rule.get("blade_collision_response") != "bounce":
+            raise AssetError(
+                f"asset {asset_id!r} expects "
+                "split_rule.blade_collision_response 'bounce'")
+        if rule.get("blade_passes_through") is not False:
+            raise AssetError(
+                f"asset {asset_id!r} solid cutter must not pass through balls")
+    if binding["split_event"] != contract.split_event:
+        raise AssetError(
+            f"asset {meta.get('asset_id')!r} declares split event "
+            f"{binding['split_event']!r}; mover contract requires "
+            f"{contract.split_event!r}")
+    if rule.get("event") != contract.split_event:
+        raise AssetError(
+            f"asset {meta.get('asset_id')!r} expects split event "
+            f"{contract.split_event!r}")
 
 
 def file_sha256(path: Path) -> str:
@@ -174,12 +328,17 @@ def list_assets() -> list[dict[str, Any]]:
                 _rel(asset_dir / "prototypes" / name) for name in PROTOTYPE_FILENAMES
             ],
             "main_asset": meta.get("main_asset", ""),
+            "physics_binding": meta.get("physics_binding"),
             "main_asset_image": meta.get("main_asset_image"),
             "default_spec": meta.get("default_spec"),
             "source_run": meta.get("source_run"),
             "tags": meta.get("tags", []),
             "sha256": meta.get("files", {}),
         })
+        if meta.get("archived_reason"):
+            assets[-1]["archived_reason"] = meta["archived_reason"]
+        if meta.get("archived_at"):
+            assets[-1]["archived_at"] = meta["archived_at"]
     return assets
 
 
@@ -216,10 +375,17 @@ def verify_asset(asset_id: str | None = None) -> dict[str, Any]:
         except AssetError as exc:
             errors.append(str(exc))
             continue
-        if meta.get("status") == "draft":
-            checked.append({"asset_id": current_id, "status": "draft", "ok": True, "skipped": True})
+        if meta.get("status") in ("draft", ARCHIVED_STATUS):
+            checked.append({"asset_id": current_id,
+                            "status": meta["status"],
+                            "ok": True, "skipped": True})
             continue
         local_errors: list[str] = []
+        binding = meta.get("physics_binding") or {}
+        if binding.get("mechanic") not in SUPPORTED_MOVER_BINDINGS:
+            local_errors.append(
+                f"{current_id}: physics_binding must declare a supported "
+                "format-A mover contract")
         missing = [str(path.relative_to(asset_dir)) for path in _required_asset_files(asset_dir) if not path.is_file()]
         if missing:
             local_errors.append(f"{current_id}: missing required files: {', '.join(missing)}")
@@ -316,6 +482,11 @@ def register_asset_dir(
         )
     meta_path = asset_dir / ASSET_JSON_NAME
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.is_file() else {}
+    if is_archived(meta):
+        raise AssetError(
+            f"asset {meta.get('asset_id') or asset_dir.name!r} is "
+            "archived; registering it again is refused "
+            f"({meta.get('archived_reason') or ARCHIVED_REASON})")
     meta["asset_id"] = asset_id or meta.get("asset_id") or asset_dir.name
     if name is not None:
         meta["name"] = name
@@ -370,6 +541,7 @@ def scaffold_asset(asset_id: str, *, name: str, description: str) -> Path:
             _rel(asset_dir / "prototypes" / filename) for filename in PROTOTYPE_FILENAMES
         ],
         "main_asset": "",
+        "physics_binding": dict(RADIAL_SENSOR_BINDING),
         "main_asset_image": None,
         "default_spec": None,
         "source_run": None,
@@ -402,11 +574,8 @@ def materialize_asset(
     run_dir = Path(run_dir)
     asset_dir = resolve_asset_dir(asset_id)
     meta = load_asset(asset_id)
-    if meta.get("status") == "draft":
-        raise AssetError(
-            f"asset {asset_id!r} is still a draft; complete Gate 1-2 and run "
-            f"`pipeline.py assets register {_rel(asset_dir)}`"
-        )
+    assert_asset_usable(meta)
+    validate_asset_binding(meta, spec)
     theme_rel = str(spec["simulation"]["renderer"].get("theme_module") or "theme.py")
     theme_target = run_dir / theme_rel
     theme_target.parent.mkdir(parents=True, exist_ok=True)

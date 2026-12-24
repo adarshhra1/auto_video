@@ -55,7 +55,7 @@
     "#3A4352"
   ],
   "background": "#07090D",
-  "ending_payoff": "When measured fill ratio reaches 0.75 and safety checks pass, the armillary walls and blade are removed by a queued transition and every bead receives a seeded outward burst impulse from 150 px below centre; a coral shockwave and 160 deterministic brass shards mark the same burst before the 2.0 s hold.",
+  "ending_payoff": "When measured fill ratio reaches 0.75, the armillary walls and blade are removed by a queued transition and every bead receives a seeded outward burst impulse from 150 px below centre; a coral shockwave and 160 deterministic brass shards mark the same burst before the 2.0 s hold.",
   "changed_surface_elements": [
     "Layer 1: near-black #07090D astrolabe backdrop with a soft deep-teal radial halo and engraved concentric reliquary rings, no texture noise or text.",
     "Layer 2: 160-segment bronze armillary chamber with outer support collar, rivet bosses, teal inner enamel line and beveled inner lip, broadening the 28 px physical wall into a readable bronze ring.",
@@ -297,8 +297,7 @@
           0.375,
           0.875
         ],
-        "min_quality_score": 75,
-        "zero_pre_payoff_escapes": true
+        "min_quality_score": 75
       },
       "scoring_weights": {
         "opening_clarity": 0.235294,
@@ -308,11 +307,7 @@
         "trajectory_variety": 0.117647
       },
       "rejection_reasons": [
-        "first_split_outside_opening_window",
-        "payoff_not_reached_naturally",
-        "pre_payoff_escape_or_invalid_state",
-        "safety_cap_hit_before_payoff",
-        "dead_section_or_unreadable_pile"
+        "invalid_state"
       ]
     },
     "bake": {
@@ -418,10 +413,9 @@
     "automatic_rejections": [
       "faked_or_timed_physical_event",
       "incorrect_starting_state_or_rule",
-      "pre_payoff_escape_or_broken_collision",
+      "chamber_escape_or_broken_collision",
       "unexplained_entity_count_discrepancy",
       "nan_or_unstable_simulation",
-      "payoff_does_not_occur_naturally",
       "unreadable_or_visually_broken_final_pile",
       "audio_clipping_missing_or_mistimed",
       "corrupt_export_or_wrong_media_properties",

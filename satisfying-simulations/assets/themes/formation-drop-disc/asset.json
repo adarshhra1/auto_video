@@ -1,0 +1,77 @@
+{
+  "asset_id": "formation-drop-disc",
+  "name": "Formation Drop Disc",
+  "version": "2.1.0",
+  "status": "registered",
+  "description": "Pitch-black flat-top cylinder: 1600 glossy radial-gradient balls in a flat spiral sheet drop onto the flat top, centre bouncing higher than edges, then line up again. Hook: wait for them to line up again.",
+  "path": "assets/themes/formation-drop-disc",
+  "theme_module": "assets/themes/formation-drop-disc/theme.py",
+  "design_sheet": "assets/themes/formation-drop-disc/design_sheet.md",
+  "prototypes": [
+    "assets/themes/formation-drop-disc/prototypes/opening_scene.png",
+    "assets/themes/formation-drop-disc/prototypes/asset_sheet.png",
+    "assets/themes/formation-drop-disc/prototypes/representative_composition.png"
+  ],
+  "main_asset": "flat cylinder platform + ball sheet",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "formation_drop",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.formation",
+    "split_event": "formation_reformed",
+    "mover_defaults": {
+      "kind": "formation_drop",
+      "angular_speed_rad_per_s": 0.5
+    },
+    "solid_cutter": false,
+    "contact_mode": "formation_drop_reform",
+    "collision_response": "bounce",
+    "sensor_only": true
+  },
+  "main_asset_image": "prototypes/hero_asset.png",
+  "default_spec": null,
+  "source_run": null,
+  "tags": [
+    "formation",
+    "drop",
+    "disc",
+    "pitch-black",
+    "format-A",
+    "shape",
+    "loop"
+  ],
+  "files": {
+    "assets/themes/formation-drop-disc/theme.py": "0cc91d62ed98a0f50259e395cefd63290d2c0b551ae09559ebf51e23e86222a0",
+    "assets/themes/formation-drop-disc/design_sheet.md": "dd7e2dc166678c4b667c0e28e376dd3f66bfee7a99a4c2ca0dacd2bf96cbc4b7",
+    "assets/themes/formation-drop-disc/make_design_prototypes.py": "994fc9589cb6b3e2ff11a70b8e81bede23a4291ef10fc584f3c5bbff38c11133",
+    "assets/themes/formation-drop-disc/prototypes/opening_scene.png": "2fcdcc7b0d8f245f9062b80e1af699a7321616dd050be747b333748afde2c31f",
+    "assets/themes/formation-drop-disc/prototypes/asset_sheet.png": "0a8f2e2c6af1353f9fa8dce47c3eed009c5c678eee85d2b0edb71dc4ce6ec11c",
+    "assets/themes/formation-drop-disc/prototypes/representative_composition.png": "a3bc769f006d0e71d5f2e20620f7ce56df7ad02ba254938afb7e8de82556c3c2",
+    "assets/themes/formation-drop-disc/prototypes/hero_asset.png": "c61e0c4a90b84a675636f89bf5933f98f34cf8b368ab1fbc18ed33158999ad23"
+  },
+  "palette": [
+    "#000000",
+    "#F4F8FC",
+    "#A8B2C0",
+    "#565E6A"
+  ],
+  "background": "#000000",
+  "generation_colors": [
+    "#FF3838",
+    "#FF9C38",
+    "#FFFF38",
+    "#9CFF38",
+    "#38FF38",
+    "#38FF9C",
+    "#38FFFF",
+    "#389CFF",
+    "#3838FF",
+    "#9C38FF",
+    "#FF38FF",
+    "#FF389C"
+  ],
+  "notes": "Flat cylinder (not bowl): dark elliptical top, silver side wall. Disc sheet or image/meme formation sampled into ~1600 coloured balls, vertical column bounce, centre higher than edge, landing notes, reform <45s.",
+  "created_at": "2026-12-24T11:00:00+00:00",
+  "updated_at": "2026-12-24T12:00:00+00:00",
+  "prototype_generator": "assets/themes/formation-drop-disc/make_design_prototypes.py"
+}

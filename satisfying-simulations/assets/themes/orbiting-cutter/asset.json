@@ -1,0 +1,67 @@
+{
+  "asset_id": "orbiting-cutter",
+  "name": "Orbiting Cutter",
+  "version": "2.0.0",
+  "status": "archived",
+  "description": "A toothed saw disc on a truss arm orbits the chamber centre hub, its hot rim ending exactly at the sensor tip, crossing balls on a repeatable path.",
+  "theme_module": "assets/themes/orbiting-cutter/theme.py",
+  "design_sheet": "assets/themes/orbiting-cutter/design_sheet.md",
+  "prototype_generator": "assets/themes/orbiting-cutter/make_design_prototypes.py",
+  "prototypes": [
+    "assets/themes/orbiting-cutter/prototypes/opening_scene.png",
+    "assets/themes/orbiting-cutter/prototypes/asset_sheet.png",
+    "assets/themes/orbiting-cutter/prototypes/representative_composition.png"
+  ],
+  "main_asset": "orbiting cutter",
+  "main_asset_image": "prototypes/hero_asset.png",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "orbit_cutter",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.mover",
+    "split_event": "mover_contact_begin",
+    "mover_defaults": {
+      "kind": "orbit_cutter",
+      "stroke_px": 180,
+      "frequency_hz": 0.55,
+      "base_frequency_hz": 0.55
+    }
+  },
+  "default_spec": null,
+  "source_run": null,
+  "palette": [
+    "#FFE0AD",
+    "#FF9742",
+    "#37DCC7",
+    "#F15B4C",
+    "#A37EFF"
+  ],
+  "background": "#080B0F",
+  "generation_colors": [
+    "#FFE0AD",
+    "#FF9742",
+    "#37DCC7",
+    "#F15B4C",
+    "#A37EFF"
+  ],
+  "tags": [
+    "orbit-cutter",
+    "format-A",
+    "impact-splitter",
+    "rich-render"
+  ],
+  "notes": "Designed machine renderer; the visible mover uses baked positions from the matching Pymunk sensor configuration and stays inside the original sensor envelope.",
+  "created_at": "2026-12-23T09:45:12.033233+00:00",
+  "updated_at": "2026-12-23T16:51:19+00:00",
+  "files": {
+    "assets/themes/orbiting-cutter/prototypes/hero_asset.png": "4f8ba1ce18342c3cfd7e7839d7120172fbe9c2c9c18302163bb1ce32329046d0",
+    "assets/themes/orbiting-cutter/theme.py": "3845aa2bcb7b0c9571e0634f3595dfef2ea2de034aa99f4572d42d93c4484b35",
+    "assets/themes/orbiting-cutter/design_sheet.md": "f8d9aff949a0495cc770d4044f0752318a01bf1ebb72fc3d97464e413e179ac3",
+    "assets/themes/orbiting-cutter/make_design_prototypes.py": "071ee55758aafcdf5a089609fd35910a7591521a575b3f1a4cf1bd0443c4e45c",
+    "assets/themes/orbiting-cutter/prototypes/opening_scene.png": "3703309b2b4beaa8360d763b6aeea78db5fe0379caf71684793727dca2f2339d",
+    "assets/themes/orbiting-cutter/prototypes/asset_sheet.png": "22a299c6ea97167f8d5ee913ecd39ada6a0d653fe8d6deec223feb02ea914ce0",
+    "assets/themes/orbiting-cutter/prototypes/representative_composition.png": "519cdd5e351ec41c6ec84c27309ff0238df6f0b5fb14e69ae6ba5eb554de26b0"
+  },
+  "archived_reason": "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing repeated contact across the chamber",
+  "archived_at": "2026-12-23T16:51:19+00:00"
+}

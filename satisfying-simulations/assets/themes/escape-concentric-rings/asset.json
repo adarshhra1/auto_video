@@ -1,0 +1,73 @@
+{
+  "asset_id": "escape-concentric-rings",
+  "name": "Escape Concentric Rings",
+  "version": "1.1.0",
+  "status": "archived",
+  "description": "Concentric coloured rings with offset escape gaps, crossed by an orbiting cutter disc.",
+  "path": "assets/themes/escape-concentric-rings",
+  "theme_module": "assets/themes/escape-concentric-rings/theme.py",
+  "design_sheet": "assets/themes/escape-concentric-rings/design_sheet.md",
+  "prototype_generator": "assets/themes/escape-concentric-rings/make_design_prototypes.py",
+  "prototypes": [
+    "assets/themes/escape-concentric-rings/prototypes/opening_scene.png",
+    "assets/themes/escape-concentric-rings/prototypes/asset_sheet.png",
+    "assets/themes/escape-concentric-rings/prototypes/representative_composition.png"
+  ],
+  "main_asset": "ring escape cutter",
+  "main_asset_image": "prototypes/hero_asset.png",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "orbit_cutter",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.mover",
+    "split_event": "mover_contact_begin",
+    "mover_defaults": {
+      "kind": "orbit_cutter",
+      "stroke_px": 180,
+      "frequency_hz": 0.55,
+      "base_frequency_hz": 0.55
+    }
+  },
+  "default_spec": null,
+  "source_run": null,
+  "palette": [
+    "#8C7AFF",
+    "#FFB84D",
+    "#64E0FF",
+    "#FF7AC2",
+    "#92FFAA",
+    "#4E447E"
+  ],
+  "background": "#0A0818",
+  "generation_colors": [
+    "#8C7AFF",
+    "#FFB84D",
+    "#64E0FF",
+    "#FF7AC2",
+    "#92FFAA"
+  ],
+  "tags": [
+    "concentric",
+    "rings",
+    "escape-gaps",
+    "format-A",
+    "impact-splitter"
+  ],
+  "reference_url": "https://www.instagram.com/reel/DJc-xEDoRgJ/",
+  "deletable": true,
+  "created_by": "reference-assets",
+  "notes": "Similar-not-copy recreation of a missing Notion simulation reference; no text/watermark. reference_url unknown at creation (no per-reference URL on disk), left null rather than invented. Standalone parameterized PIL theme materialized per theme; decor non-colliding.",
+  "created_at": "2026-12-23T14:02:15.091550+00:00",
+  "updated_at": "2026-12-23T16:51:19+00:00",
+  "files": {
+    "assets/themes/escape-concentric-rings/theme.py": "1f370074c4487c7ef156987d6d995fb8dbc8990829ec53c33b15ed1da4bc5b62",
+    "assets/themes/escape-concentric-rings/design_sheet.md": "5d2042e5011b4146aef891520de2622490aef8056fe78ccab0f83bd3ff4eaff0",
+    "assets/themes/escape-concentric-rings/make_design_prototypes.py": "82d9b0525a1272d5f1baaeab1addab841bc1cd9c57b9877ae262f5e738715e7a",
+    "assets/themes/escape-concentric-rings/prototypes/hero_asset.png": "06533baaa9ecf5670c6247902cddd4901a561744c0de1f1eeb08ebaef9243871",
+    "assets/themes/escape-concentric-rings/prototypes/opening_scene.png": "dc8120ebd99c3742bf2ca190d7ef5d630cdb46bdeee0713c7330e40fc8cec253",
+    "assets/themes/escape-concentric-rings/prototypes/asset_sheet.png": "90d473968b8b60e8e6410b16e53d7e4e2fd3d1aa8027a41bd1f9928cd2b808ff",
+    "assets/themes/escape-concentric-rings/prototypes/representative_composition.png": "f1b42b635f839cdc99cdc125bf48c89d2dd706dbf0f8de8ce0972a6652e0a5a9"
+  },
+  "archived_reason": "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing repeated contact across the chamber",
+  "archived_at": "2026-12-23T16:51:19+00:00"
+}

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping
@@ -159,6 +160,9 @@ def resolve_ffprobe_path(env: Mapping[str, str] | None = None) -> Path:
         return Path(configured).expanduser()
     if DEFAULT_FFPROBE.is_file():
         return DEFAULT_FFPROBE
+    on_path = shutil.which("ffprobe")
+    if on_path:
+        return Path(on_path)
     return DEFAULT_FFPROBE
 
 
@@ -239,8 +243,11 @@ def load_config(
     configured_ffprobe = values.get("FFPROBE_PATH", "").strip()
     if configured_ffprobe:
         ffprobe_path = Path(configured_ffprobe).expanduser()
-    else:
+    elif DEFAULT_FFPROBE.is_file():
         ffprobe_path = DEFAULT_FFPROBE
+    else:
+        on_path = shutil.which("ffprobe")
+        ffprobe_path = Path(on_path) if on_path else DEFAULT_FFPROBE
     return MetaConfig(
         api_version=api_version,
         app_id=values.get("META_APP_ID", "").strip(),

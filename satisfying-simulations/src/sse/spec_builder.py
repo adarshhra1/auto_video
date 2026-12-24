@@ -21,7 +21,12 @@ import json
 from pathlib import Path
 from typing import Any
 
-from sse.assets import AssetError, infer_asset_id, load_asset
+from sse.assets import AssetError, assert_asset_usable, infer_asset_id, load_asset
+from sse.mechanics import (
+    apply_radial_blade_start_angle,
+    apply_zero_gravity_defaults,
+    asset_mover_kind,
+)
 from sse.paths import APPROVED_SPECS_DIR, SSE_ROOT
 from sse.validation.spec import validate_spec
 
@@ -110,10 +115,21 @@ def _apply_overrides(
     base_blade = next(sensor for sensor in base["simulation"]["sensors"] if sensor.get("id") == "blade")
     nominal_speed = float(base_blade["angular_speed_rad_per_s"]) / old_speed
     blade["angular_speed_rad_per_s"] = round(nominal_speed * new_speed, 4)
+    # Gear/other angular movers record the same speed in
+    # simulation.mover; keep sensor, mover and rule record in sync.
+    if isinstance(sim.get("mover"), dict) and "angular_speed_rad_per_s" in sim["mover"]:
+        sim["mover"]["angular_speed_rad_per_s"] = blade["angular_speed_rad_per_s"]
 
     split = next(rule for rule in sim["rules"] if rule.get("id") == "split_rule")
     base_split = next(rule for rule in base["simulation"]["rules"] if rule.get("id") == "split_rule")
-    for key in ("up_px_per_s", "side_px_per_s"):
+    impulse_mode = base_split["impulse"].get("mode", "fountain_up")
+    impulse_keys = (
+        ("speed_px_per_s",)
+        if impulse_mode == "random_direction"
+        else ("tangential_px_per_s", "perpendicular_px_per_s")
+        if impulse_mode == "inherit_tangential"
+        else ("up_px_per_s", "side_px_per_s"))
+    for key in impulse_keys:
         base_bounds = base_split["impulse"][key]
         scaled = [
             int(round(float(value) / old_bounce * new_bounce))
@@ -127,10 +143,8 @@ def _apply_overrides(
         round(1.5 / new_speed, 6),
         round(3.5 / new_speed, 6),
     ]
-    thresholds["payoff_seconds"] = [
-        round(35.0 / timing_mult, 6),
-        round(45.0 / timing_mult, 6),
-    ]
+    thresholds.pop("payoff_seconds", None)
+    thresholds.pop("zero_pre_payoff_escapes", None)
     base_max_speed = float(base["simulation"]["max_speed_px_per_second"])
     max_speed_cap = 1700.0 * max(new_speed, new_bounce)
     if base_max_speed <= max_speed_cap:
@@ -157,10 +171,10 @@ def _apply_overrides(
     }
     changed = spec.setdefault("changed_rule_numbers", {})
     changed["blade_angular_speed_rad_per_s"] = blade["angular_speed_rad_per_s"]
-    changed["split_up_impulse_min_px_per_s"] = split["impulse"]["up_px_per_s"][0]
-    changed["split_up_impulse_max_px_per_s"] = split["impulse"]["up_px_per_s"][1]
-    changed["split_side_impulse_min_px_per_s"] = split["impulse"]["side_px_per_s"][0]
-    changed["split_side_impulse_max_px_per_s"] = split["impulse"]["side_px_per_s"][1]
+    for key in impulse_keys:
+        stem = key.removesuffix("_px_per_s")
+        changed[f"split_{stem}_impulse_min_px_per_s"] = split["impulse"][key][0]
+        changed[f"split_{stem}_impulse_max_px_per_s"] = split["impulse"][key][1]
     changed["max_speed_px_per_second"] = sim["max_speed_px_per_second"]
 
 
@@ -178,7 +192,15 @@ def build_spec(
     sets: list[str] | None = None,
     output: Path | None = None,
     overwrite: bool = False,
+    tune_payoff: bool = False,
+    payoff_grid: list[float] | None = None,
 ) -> tuple[dict[str, Any], Path]:
+    # tune_payoff: after all overrides/sets, grid-tune mover speed on
+    # the exact final spec (seed/music as built) for a 32-40 s burst
+    # (<=42.5 s acceptable); provenance lands in spec.payoff_tuning.
+    # Without it, inherited payoff_tuning metadata is dropped whenever
+    # seed/duration/speed/bounce/sets change the physics, because the
+    # recorded attempts would no longer describe this spec.
     base_path = resolve_spec_ref(base_ref)
     base = json.loads(base_path.read_text(encoding="utf-8"))
     spec = copy.deepcopy(base)
@@ -200,12 +222,30 @@ def build_spec(
             meta = load_asset(asset_id)
         except AssetError as exc:
             raise ValueError(str(exc)) from exc
-        if meta.get("status") == "draft":
-            raise ValueError(f"asset {asset_id!r} is a draft; register it before using it")
+        try:
+            assert_asset_usable(meta)
+        except AssetError as exc:
+            raise ValueError(str(exc)) from exc
         vd = spec["visual_design"]
         vd["asset_id"] = asset_id
         vd["design_sheet_path"] = meta["design_sheet"]
         vd["prototype_paths"] = list(meta["prototypes"])
+
+    # New radial specs get the prompt-contact blade start angle
+    # (explicit --set below can still override it); gear/other
+    # movers keep their inherited angle.
+    asset_kind = None
+    if asset_id is not None:
+        asset_kind = asset_mover_kind(
+            (meta.get("physics_binding") or {}).get("mechanic", ""))
+    if asset_kind in (None, "radial_sweep"):
+        apply_radial_blade_start_angle(spec)
+    # Zero-gravity is the default for the two simple assets on every
+    # NEW spec (2026-12-23); explicit --set below can override.
+    apply_zero_gravity_defaults(spec)
+    # Hook question + live ball count overlay default (2026-12-24).
+    from sse.rendering.overlay import apply_overlay_defaults
+    apply_overlay_defaults(spec)
 
     if speed_multiplier is not None or bounce_multiplier is not None:
         _apply_overrides(
@@ -222,6 +262,15 @@ def build_spec(
             raise ValueError(f"--set expects path=json_value, got {assignment!r}")
         dotted, raw_value = assignment.split("=", 1)
         _set_path(spec, dotted.strip(), _parse_set_value(raw_value))
+
+    if tune_payoff:
+        from sse.simulation.payoff_tuning import tune_payoff_speed
+
+        tune_payoff_speed(spec, grid_multipliers=payoff_grid)
+    elif (seed is not None or duration is not None
+          or speed_multiplier is not None or bounce_multiplier is not None
+          or sets):
+        spec.pop("payoff_tuning", None)
 
     errors = validate_spec(spec)
     if errors:

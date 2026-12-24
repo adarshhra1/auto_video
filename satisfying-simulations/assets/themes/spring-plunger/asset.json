@@ -1,0 +1,67 @@
+{
+  "asset_id": "spring-plunger",
+  "name": "Spring Plunger",
+  "version": "2.0.0",
+  "status": "archived",
+  "description": "A mushroom-headed plunger on a shaded violet coil spring cycles upward from a ringed pedestal and splits balls it meets.",
+  "theme_module": "assets/themes/spring-plunger/theme.py",
+  "design_sheet": "assets/themes/spring-plunger/design_sheet.md",
+  "prototype_generator": "assets/themes/spring-plunger/make_design_prototypes.py",
+  "prototypes": [
+    "assets/themes/spring-plunger/prototypes/opening_scene.png",
+    "assets/themes/spring-plunger/prototypes/asset_sheet.png",
+    "assets/themes/spring-plunger/prototypes/representative_composition.png"
+  ],
+  "main_asset": "spring plunger",
+  "main_asset_image": "prototypes/hero_asset.png",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "spring_plunger",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.mover",
+    "split_event": "mover_contact_begin",
+    "mover_defaults": {
+      "kind": "spring_plunger",
+      "stroke_px": 240,
+      "frequency_hz": 0.6,
+      "base_frequency_hz": 0.6
+    }
+  },
+  "default_spec": null,
+  "source_run": null,
+  "palette": [
+    "#FFE0AD",
+    "#FF9742",
+    "#37DCC7",
+    "#F15B4C",
+    "#A37EFF"
+  ],
+  "background": "#080B0F",
+  "generation_colors": [
+    "#FFE0AD",
+    "#FF9742",
+    "#37DCC7",
+    "#F15B4C",
+    "#A37EFF"
+  ],
+  "tags": [
+    "spring-plunger",
+    "format-A",
+    "impact-splitter",
+    "rich-render"
+  ],
+  "notes": "Designed machine renderer; the visible mover uses baked positions from the matching Pymunk sensor configuration and stays inside the original sensor envelope.",
+  "created_at": "2026-12-23T09:45:11.922550+00:00",
+  "updated_at": "2026-12-23T16:51:19+00:00",
+  "files": {
+    "assets/themes/spring-plunger/prototypes/hero_asset.png": "eeef646fffd696b192a8d4f63fd8a52acb436875848aec2cbcb2c8551b27bbcf",
+    "assets/themes/spring-plunger/theme.py": "3845aa2bcb7b0c9571e0634f3595dfef2ea2de034aa99f4572d42d93c4484b35",
+    "assets/themes/spring-plunger/design_sheet.md": "f5e5c02b6e20cbfabf09a7bc4deef95f3991877f5a60a5abec565e2a78c98e47",
+    "assets/themes/spring-plunger/make_design_prototypes.py": "071ee55758aafcdf5a089609fd35910a7591521a575b3f1a4cf1bd0443c4e45c",
+    "assets/themes/spring-plunger/prototypes/opening_scene.png": "52f540a8666e7a39ca455a545bbe5dc63a4e89ab6a8193eecf46ca6b53146717",
+    "assets/themes/spring-plunger/prototypes/asset_sheet.png": "510972ed3e1a0cd496be0b54db72f14496aae86aaeef7cbffd38f0e11b884c26",
+    "assets/themes/spring-plunger/prototypes/representative_composition.png": "e747c9e5a977323dcea9a96c2102e3aa251e49cd1f14311e41dfdf4cc29d69f9"
+  },
+  "archived_reason": "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing repeated contact across the chamber",
+  "archived_at": "2026-12-23T16:51:19+00:00"
+}

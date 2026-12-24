@@ -24,7 +24,8 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from sse.assets import file_sha256  # noqa: E402
+from sse.assets import file_sha256, infer_asset_id  # noqa: E402
+from sse.music import require_music_file  # noqa: E402
 from sse.run import update_manifest  # noqa: E402
 
 PYTHON = ROOT.parent / ".venv" / "bin" / "python"
@@ -105,7 +106,7 @@ def main() -> int:
         description="Build one new satisfying simulation video from an approved JSON spec."
     )
     parser.add_argument("spec", type=Path, help="New approved JSON spec to build")
-    source = parser.add_mutually_exclusive_group(required=True)
+    source = parser.add_mutually_exclusive_group(required=False)
     source.add_argument(
         "--asset",
         help="Reusable asset id from assets/themes/ (preferred)",
@@ -114,6 +115,11 @@ def main() -> int:
         "--design-run",
         type=Path,
         help="Legacy: existing run whose theme.py and design prototypes should be reused",
+    )
+    parser.add_argument(
+        "--skip-payoff-tuning",
+        action="store_true",
+        help="Do not auto-tune mover speed even if the spec requests payoff tuning",
     )
     args = parser.parse_args()
 
@@ -125,6 +131,55 @@ def main() -> int:
         parser.error(f"spec does not exist: {spec_path}")
     if design_run is not None and not (design_run / "theme.py").is_file():
         parser.error(f"design run has no theme.py: {design_run}")
+    if args.asset is None and design_run is None:
+        try:
+            spec_data = json.loads(spec_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            parser.error(f"could not read spec to infer visual asset: {exc}")
+        args.asset = infer_asset_id(spec_data)
+        if args.asset is None:
+            parser.error(
+                "no --asset or --design-run supplied, and the spec does not "
+                "identify a registered visual asset")
+
+    # spec.music: fail clearly before seed search/bake/render if the
+    # assigned track file is missing (no silent clicks-only fallback).
+    try:
+        require_music_file(json.loads(spec_path.read_text(encoding="utf-8")))
+    except FileNotFoundError as exc:
+        parser.error(str(exc))
+
+    # Automatic payoff tuning: a spec with payoff_tuning.enabled and
+    # no chosen multiplier yet gets its mover speed grid-tuned on the
+    # exact final spec (seed/music as built) before validation, and
+    # the tuned spec is written back so the run spec, seed search
+    # tiers and provenance all describe the same speed. Already-tuned
+    # specs are never re-tuned here.
+    spec_data = json.loads(spec_path.read_text(encoding="utf-8"))
+    tuning = spec_data.get("payoff_tuning")
+    if (not args.skip_payoff_tuning and isinstance(tuning, dict)
+            and tuning.get("enabled") is True
+            and tuning.get("chosen_multiplier") is None):
+        from sse.simulation.payoff_tuning import tune_payoff_speed
+
+        print("\n== Auto-tune payoff mover speed ==", flush=True)
+        result = tune_payoff_speed(
+            spec_data,
+            grid_multipliers=tuning.get("grid_multipliers") or None,
+            target_window_seconds=tuple(
+                tuning.get("target_window_seconds") or (32.0, 40.0)),
+            max_burst_seconds=float(tuning.get("max_burst_seconds") or 42.5),
+        )
+        spec_path.write_text(
+            json.dumps(spec_data, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8")
+        print(json.dumps({
+            "status": result["status"],
+            "chosen_multiplier": result["chosen_multiplier"],
+            "chosen_mover_speed": result["chosen_mover_speed"],
+            "chosen_burst_seconds": result["chosen_burst_seconds"],
+            "chosen_peak_entity_count": result["chosen_peak_entity_count"],
+        }, indent=2), flush=True)
 
     run_step("Validate spec", ["validate", str(spec_path)])
     new_run_args = ["new-run", str(spec_path), "--reuse-existing"]

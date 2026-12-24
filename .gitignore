@@ -117,3 +117,6 @@ youtube-uploader/state/*.sqlite3-*
 !youtube-uploader/profiles/.gitkeep
 !youtube-uploader/state/.gitkeep
 
+
+# Transient lock files (flock sidecars from file_locking.py etc.)
+*.lock

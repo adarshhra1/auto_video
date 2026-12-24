@@ -75,8 +75,8 @@ def test_event_log_supports_all_required_event_types() -> None:
     log = EventLog("run-test", 1)
     required = [
         "spawn", "split", "collision", "elimination", "state_transition",
-        "payoff_trigger", "burst", "reset", "safety_limit", "rejected_event",
+        "burst_trigger", "payoff_trigger", "burst", "reset", "safety_limit", "rejected_event",
     ]
     for index, event_type in enumerate(required):
         log.add(event_type, step_index=index, time_s=index * 0.01, accepted=True)
-    assert log.types_present() == set(required)
+    assert log.types_present() == set(required) - {"payoff_trigger"}  # legacy name normalized

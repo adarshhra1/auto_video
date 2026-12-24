@@ -1,35 +1,40 @@
 {
   "asset_id": "astrolabe-reliquary",
   "name": "The Astrolabe Reliquary",
-  "description": "Nocturnal brass-and-glass astrolabe shrine: 160-segment riveted bronze armillary chamber, beveled ivory/brass sword needle, five-generation ember-glass beads, burst-only bronze shards and coral shock ring on near-black ink.",
+  "description": "Simple pitch-black chamber: thin segmented brass ring, plain ivory/white long sword on a brass centre pivot, glossy stage-colour balls with a deterministic spectrum hue per generation, brass shard burst and spill. No starfield, nebula, glow, trails or text.",
   "default_spec": "specs/approved/astrolabe-reliquary-001.json",
   "source_run": "runs/2026-12-22_astrolabe-reliquary-001",
   "tags": [
     "astrolabe",
-    "bronze",
-    "glass",
-    "nocturnal",
+    "brass",
+    "ivory-sword",
+    "pitch-black",
     "format-A",
     "sword-splitter"
   ],
-  "version": "1.0.0",
+  "version": "1.2.0",
   "palette": [
-    "#F7E8C3",
-    "#E0A84C",
-    "#62D8CF",
-    "#FF7A59",
-    "#9A86F5",
-    "#3A4352"
+    "#000000",
+    "#FAF8F0",
+    "#BA8C42",
+    "#E8C480"
   ],
-  "background": "#07090D",
+  "background": "#000000",
   "generation_colors": [
-    "#F7E8C3",
-    "#E0A84C",
-    "#62D8CF",
-    "#FF7A59",
-    "#9A86F5"
+    "#FF3838",
+    "#FF9C38",
+    "#FFFF38",
+    "#9CFF38",
+    "#38FF38",
+    "#38FF9C",
+    "#38FFFF",
+    "#389CFF",
+    "#3838FF",
+    "#9C38FF",
+    "#FF38FF",
+    "#FF389C"
   ],
-  "notes": "theme.py is byte-identical to the approved 001/002 runs. Draws only from baked frame data; no external images, no text overlays. Prototype generator supports --spec/--theme/--out-dir.",
+  "notes": "v1.2 simple pitch-black simplification; geometry unchanged (chamber r=460 at (540,960), blade sensor 40->462, ball r=15). Spec background is a flat fill, so a black spec gives pure #000000 corners. Generation colour is a deterministic 30-degree hue step spectrum. Draws only from baked frame data; no text overlays (spec on_screen_text stays false). Solid cutter (2026-12-24): visible splitter is a real collider; balls bounce back from its surface and split on contact, superseding sensor-only.",
   "status": "registered",
   "theme_module": "assets/themes/astrolabe-reliquary/theme.py",
   "design_sheet": "assets/themes/astrolabe-reliquary/design_sheet.md",
@@ -40,16 +45,27 @@
     "assets/themes/astrolabe-reliquary/prototypes/representative_composition.png"
   ],
   "created_at": "2026-12-23T03:07:22.635611+00:00",
-  "updated_at": "2026-12-23T04:46:45.449520+00:00",
+  "updated_at": "2026-12-23T17:52:53.774031+00:00",
   "files": {
-    "assets/themes/astrolabe-reliquary/prototypes/hero_asset.png": "dc93ce893b8f5c11775b801b885f765276b12baee530c0532b2174d0d3fdf435",
-    "assets/themes/astrolabe-reliquary/theme.py": "9f07f116760645d90cb12670591700aafbc9088800e6d3f5bd0f4e80f7010d3b",
-    "assets/themes/astrolabe-reliquary/design_sheet.md": "2dc80d9e5bc2c46461de9c3dd1dd02771b0bb5b6c2f3f24958fdd81ca470eb0f",
-    "assets/themes/astrolabe-reliquary/make_design_prototypes.py": "9e9c1a40183f34612fe39dfcf996b114d9e7dacfce94a636db7ba9e6970dccb3",
-    "assets/themes/astrolabe-reliquary/prototypes/opening_scene.png": "a141405ba64f6a2dd5e628c4286a0a8934b439f183765a975fc0cae65d318ced",
-    "assets/themes/astrolabe-reliquary/prototypes/asset_sheet.png": "34c1489bc096249bdc8150bb8295479d197d575cf961457c6228e177afe46d15",
-    "assets/themes/astrolabe-reliquary/prototypes/representative_composition.png": "b6e552410d9656888c24182a38e03e05cb09928fe013bfb2c2b3a0d829024933"
+    "assets/themes/astrolabe-reliquary/prototypes/hero_asset.png": "1faab6780418a72d827042988fc96b97119b5a594c08fcbc89e036899d47e0ef",
+    "assets/themes/astrolabe-reliquary/theme.py": "56ef550e1a4b20589e01098d0c6db9ab83cda81debd5532caed7cda6a2d5fc20",
+    "assets/themes/astrolabe-reliquary/design_sheet.md": "c1569a700a9a850dcfdba4a421c24396a55c7d84f885a87de6f514069d11f44e",
+    "assets/themes/astrolabe-reliquary/make_design_prototypes.py": "139a4e6d21a3759d527139945dca27284c65815df8a8ceb19c79455e5110dd8c",
+    "assets/themes/astrolabe-reliquary/prototypes/opening_scene.png": "a16397d1ee86d744ac98982799fc4efa2a7d809da8d77a801e4b7444fd179ca9",
+    "assets/themes/astrolabe-reliquary/prototypes/asset_sheet.png": "1b2ed53edcee933b0f797b07f8d6900e0ca3b29a8ebb46f972ec6121703bb1e1",
+    "assets/themes/astrolabe-reliquary/prototypes/representative_composition.png": "f7cf886c9a801ecd5502917ef0280b7cc319b79b7d2c60210cf91b0b36a5ee76"
   },
   "main_asset": "ceremonial sword blade (sword)",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "rotating_solid_splitter",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.sensors.blade",
+    "split_event": "blade_contact_begin",
+    "solid_cutter": true,
+    "contact_mode": "solid_bounce_split",
+    "collision_response": "bounce",
+    "sensor_only": false
+  },
   "main_asset_image": "prototypes/hero_asset.png"
 }

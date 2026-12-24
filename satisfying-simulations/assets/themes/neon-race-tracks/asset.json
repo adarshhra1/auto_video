@@ -1,0 +1,72 @@
+{
+  "asset_id": "neon-race-tracks",
+  "name": "Neon Race Tracks",
+  "version": "1.1.0",
+  "status": "archived",
+  "description": "Three neon race lanes inside the chamber, squeezed by glowing press walls from both sides.",
+  "path": "assets/themes/neon-race-tracks",
+  "theme_module": "assets/themes/neon-race-tracks/theme.py",
+  "design_sheet": "assets/themes/neon-race-tracks/design_sheet.md",
+  "prototype_generator": "assets/themes/neon-race-tracks/make_design_prototypes.py",
+  "prototypes": [
+    "assets/themes/neon-race-tracks/prototypes/opening_scene.png",
+    "assets/themes/neon-race-tracks/prototypes/asset_sheet.png",
+    "assets/themes/neon-race-tracks/prototypes/representative_composition.png"
+  ],
+  "main_asset": "neon track press walls",
+  "main_asset_image": "prototypes/hero_asset.png",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "side_press",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.mover",
+    "split_event": "mover_contact_begin",
+    "mover_defaults": {
+      "kind": "side_press",
+      "stroke_px": 450,
+      "frequency_hz": 0.6,
+      "base_frequency_hz": 0.6
+    }
+  },
+  "default_spec": null,
+  "source_run": null,
+  "palette": [
+    "#FF3FD8",
+    "#3FE8FF",
+    "#FFE83F",
+    "#7AFF5C",
+    "#FF7A3F",
+    "#4A2E7A"
+  ],
+  "background": "#080612",
+  "generation_colors": [
+    "#FF3FD8",
+    "#3FE8FF",
+    "#FFE83F",
+    "#7AFF5C",
+    "#FF7A3F"
+  ],
+  "tags": [
+    "neon",
+    "race-tracks",
+    "format-A",
+    "impact-splitter"
+  ],
+  "reference_url": "https://www.instagram.com/reel/DfnselwAFRL/",
+  "deletable": true,
+  "created_by": "reference-assets",
+  "notes": "Similar-not-copy recreation of a missing Notion simulation reference; no text/watermark. reference_url unknown at creation (no per-reference URL on disk), left null rather than invented. Standalone parameterized PIL theme materialized per theme; decor non-colliding.",
+  "created_at": "2026-12-23T14:02:15.091550+00:00",
+  "updated_at": "2026-12-23T16:51:19+00:00",
+  "files": {
+    "assets/themes/neon-race-tracks/theme.py": "ed36d458998b8109f5581d70c7d2b8413e952a9e14a9562790690e3ab4c7e824",
+    "assets/themes/neon-race-tracks/design_sheet.md": "0e1348a0938682b5f08fa5353654b3f9f1124d8f96ca14f7805c00d985bfb090",
+    "assets/themes/neon-race-tracks/make_design_prototypes.py": "d77273fd05f9a5e176046a73fcf434f09b615f67516e782fd72accf4b193b42b",
+    "assets/themes/neon-race-tracks/prototypes/hero_asset.png": "912d05d191c65f69ddc2a9104368bbbcdb7201331fa12f54f00609c513d47dd5",
+    "assets/themes/neon-race-tracks/prototypes/opening_scene.png": "9b34c7dc0df20639c40dd7cdfee3135fe9498b905b1e5e728a58e02a7115d180",
+    "assets/themes/neon-race-tracks/prototypes/asset_sheet.png": "b297a04be1c1721057470a71193b3ea38e159c963b0c50f67d5bec4024e63fe1",
+    "assets/themes/neon-race-tracks/prototypes/representative_composition.png": "ccd000ae95cc337d3aa34cc7b7b4afe2ebfde36dd7347053b07ef888a46cddc4"
+  },
+  "archived_reason": "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing repeated contact across the chamber",
+  "archived_at": "2026-12-23T16:51:19+00:00"
+}

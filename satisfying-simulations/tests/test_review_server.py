@@ -77,7 +77,7 @@ def test_page_lists_entries_with_video_and_controls(tmp_path):
     assert status == 200
     for name in ("alpha", "beta", "gamma"):
         assert name in page
-        assert f'src="/video/{name}"' in page
+        assert f'src="/video/{name}?v=' in page  # cache-busted
     assert "<video controls" in page
     assert "Approve" in page and "Request revision" in page
     assert 'class="bulk"' in page  # bulk checkboxes for awaiting

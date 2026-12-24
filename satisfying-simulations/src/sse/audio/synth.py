@@ -6,7 +6,13 @@ Only accepted simulation events make sound:
   pitch mapped from contact position and generation),
 * one distinct, stronger layered burst sound per ``burst`` event plus a few
   restrained deterministic particle pops,
-* no music, no voiceover, no sound for rejected contacts.
+* formation ``formation_landing`` collisions aggregated per 100 ms and
+  radial band into soft pentatonic landing notes (pitch by band, gain by
+  impact velocity and landing count, pan by x) so the bounce pattern
+  itself is the rhythm when no song is used,
+* no voiceover, no sound for rejected contacts. Background music
+  (spec.music) is mixed under these clicks afterwards by sse.music
+  via pipeline cmd_audio; this synth stays clicks-only.
 
 Output is a 48 kHz stereo 16-bit WAV plus an audio event map so timing can be
 audited against the baked event log. Simultaneous voices are capped by the
@@ -42,11 +48,82 @@ def _split_frequency(event: dict[str, Any]) -> float:
     return PENTATONIC_HZ[max(0, min(n - 1, note))]
 
 
+def _landing_frequency(event: dict[str, Any]) -> float:
+    """Radial band -> pentatonic pitch (centre higher, edge lower)."""
+    generation = int(event.get("generation") or 0)
+    band = max(0, min(11, generation))
+    note = len(PENTATONIC_HZ) - 1 - band
+    return PENTATONIC_HZ[max(0, min(len(PENTATONIC_HZ) - 1, note))]
+
+
+def _landing_cues(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Aggregate floor landings into audible notes, not 54k clicks.
+
+    Group by 100 ms bucket + radial band (generation), keep the three
+    strongest bands per bucket. Gain follows impact velocity and how
+    many balls landed together; pan follows mean x. Deterministic.
+    """
+    groups: dict[tuple[int, int], dict[str, Any]] = {}
+    for index, event in enumerate(events):
+        if event.get("accepted") is not True:
+            continue
+        if event.get("type") != "collision" or \
+                event.get("rule_id") != "formation_landing":
+            continue
+        t = float(event["time_s"])
+        bucket = int(t * 10)
+        band = max(0, min(11, int(event.get("generation") or 0)))
+        pos = event.get("position_before") or [540.0, 960.0]
+        vel = event.get("velocity_before") or [0.0, 0.0]
+        impact = abs(float(vel[1])) if len(vel) > 1 else 0.0
+        group = groups.setdefault((bucket, band), {
+            "bucket": bucket, "band": band, "count": 0,
+            "time_sum": 0.0, "x_sum": 0.0, "impact_max": 0.0,
+            "first_index": index, "event": event})
+        group["count"] += 1
+        group["time_sum"] += t
+        group["x_sum"] += float(pos[0])
+        group["impact_max"] = max(group["impact_max"], impact)
+    by_bucket: dict[int, list[dict[str, Any]]] = {}
+    for group in groups.values():
+        by_bucket.setdefault(group["bucket"], []).append(group)
+    cues: list[dict[str, Any]] = []
+    for bucket in sorted(by_bucket):
+        ranked = sorted(
+            by_bucket[bucket],
+            key=lambda g: (-(g["count"] * max(1.0, g["impact_max"])),
+                           g["band"]))[:3]
+        for group in sorted(ranked, key=lambda g: g["band"]):
+            count = int(group["count"])
+            impact = float(group["impact_max"])
+            velocity_gain = max(0.35, min(1.0, impact / 760.0))
+            count_gain = min(1.0, 0.45 + 0.18 * math.log1p(count))
+            gain = round(0.42 * velocity_gain * count_gain, 4)
+            mean_x = group["x_sum"] / max(1, count)
+            pan = max(-0.65, min(0.65, (mean_x / 1080.0 - 0.5) * 1.3))
+            cues.append({
+                "event_index": int(group["first_index"]),
+                "event_type": "collision",
+                "time_s": round(group["time_sum"] / max(1, count), 6),
+                "kind": "landing_note",
+                "frequency_hz": round(_landing_frequency(group["event"]), 3),
+                "duration_s": 0.24,
+                "gain": gain,
+                "pan": round(pan, 3),
+                "derived": False,
+                "landing_count": count,
+                "radial_band": int(group["band"]),
+                "impact_speed_px_per_s": round(impact, 1),
+            })
+    return cues
+
+
 def map_events_to_cues(
     events: list[dict[str, Any]],
     *,
     seed: int,
     particle_pops: int = 8,
+    landing_notes: bool = True,
 ) -> list[dict[str, Any]]:
     cues: list[dict[str, Any]] = []
     burst_cues: list[dict[str, Any]] = []
@@ -98,7 +175,8 @@ def map_events_to_cues(
                     "derived": True,
                     "derived_from": "burst",
                 })
-    all_cues = cues + burst_cues
+    landing_cues = _landing_cues(events) if landing_notes else []
+    all_cues = cues + burst_cues + landing_cues
     all_cues.sort(key=lambda cue: (cue["time_s"], 0 if cue["event_type"] == "burst" else 1, cue["event_index"]))
     return all_cues
 
@@ -132,6 +210,20 @@ def _render_particle_pop(freq: float, duration: float, gain: float, sample_rate:
     env = np.minimum(1.0, t / 0.001) * np.exp(-t / 0.009)
     env *= _half_sine_envelope(n)
     return np.sin(2.0 * math.pi * freq * t) * env * gain
+
+
+def _render_landing_note(freq: float, duration: float, gain: float,
+                         sample_rate: int) -> np.ndarray:
+    """Soft bell-like landing note with a gentle decay."""
+    n = max(1, int(round(duration * sample_rate)))
+    t = np.arange(n, dtype=np.float64) / sample_rate
+    env = np.minimum(1.0, t / 0.002) * np.exp(-t / 0.07)
+    body = (np.sin(2.0 * math.pi * freq * t)
+            + 0.35 * np.sin(2.0 * math.pi * freq * 2.0 * t)
+            * np.exp(-t / 0.035)
+            + 0.12 * np.sin(2.0 * math.pi * freq * 3.01 * t)
+            * np.exp(-t / 0.018))
+    return body * env * gain
 
 
 def _render_burst(base_freq: float, duration: float, gain: float, sample_rate: int, seed: int) -> np.ndarray:
@@ -173,7 +265,9 @@ def synthesize_audio(
         raise ValueError("max_simultaneous_voices must be 6-10")
     total_samples = max(1, int(round(float(duration_seconds) * sample_rate)))
     mix = np.zeros((total_samples, 2), dtype=np.float64)
-    cues = map_events_to_cues(events, seed=seed)
+    cues = map_events_to_cues(
+        events, seed=seed,
+        landing_notes=config.get("landing_notes") is not False)
 
     # Apply the polyphony cap in chronological order: reserve burst/particle
     # cues first at equal times, skip split cues when saturated.
@@ -197,6 +291,8 @@ def synthesize_audio(
         kind = cue["kind"]
         if kind == "split_pop":
             mono = _render_split_pop(cue["frequency_hz"], cue["duration_s"], cue["gain"], sample_rate)
+        elif kind == "landing_note":
+            mono = _render_landing_note(cue["frequency_hz"], cue["duration_s"], cue["gain"], sample_rate)
         elif kind == "particle_pop":
             mono = _render_particle_pop(cue["frequency_hz"], cue["duration_s"], cue["gain"], sample_rate)
         elif kind == "burst":
@@ -264,6 +360,13 @@ def synthesize_audio(
         ),
         "particle_pop_cues": sum(
             1 for cue in sounded if cue["kind"] == "particle_pop" and cue["sounded"]
+        ),
+        "landing_cues": sum(
+            1 for cue in sounded if cue["kind"] == "landing_note" and cue["sounded"]
+        ),
+        "landing_events_aggregated": sum(
+            int(cue.get("landing_count") or 0) for cue in sounded
+            if cue["kind"] == "landing_note" and cue["sounded"]
         ),
         "out_wav": None if out_wav is None else str(out_wav),
         "event_map_path": None if event_map_path is None else str(event_map_path),

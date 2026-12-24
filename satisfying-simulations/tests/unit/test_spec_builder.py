@@ -28,6 +28,8 @@ def test_build_spec_reuses_asset_and_scales_override(tmp_path) -> None:
     assert spec["visual_design"]["design_sheet_path"].startswith("assets/themes/astrolabe-reliquary/")
     assert len(spec["visual_design"]["prototype_paths"]) == 3
     assert spec["simulation"]["sensors"][0]["angular_speed_rad_per_s"] == pytest.approx(2.9)
+    # New radial specs start the blade at 45 deg (prompt contact).
+    assert spec["simulation"]["sensors"][0]["initial_angle_deg"] == 45.0
     split = next(r for r in spec["simulation"]["rules"] if r["id"] == "split_rule")
     assert split["impulse"]["up_px_per_s"] == [1200, 1700]
     assert split["impulse"]["side_px_per_s"] == [300, 700]

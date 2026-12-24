@@ -1,0 +1,62 @@
+{
+  "asset_id": "molten-glass-kiln",
+  "name": "Molten Glass Kiln",
+  "version": "1.1.0",
+  "status": "archived",
+  "archived_reason": "removed 2026-12-23: final four-asset cull; keep only Astrolabe Reliquary, Spiked Ball Arena, Sword Crowd Arena, Splitter Funnel Chamber in dashboard picker",
+  "archived_at": "2026-12-23T17:37:00+00:00",
+  "description": "Foundry brick kiln with angularly lit iron/copper plates, glowing vents, furnace-cavity interior, forged sensor-aligned radial glass cutter, glossy molten marbles with trails, and a flash/heat-ring/spark refractory-shard burst.",
+  "theme_module": "assets/themes/molten-glass-kiln/theme.py",
+  "design_sheet": "assets/themes/molten-glass-kiln/design_sheet.md",
+  "prototype_generator": "assets/themes/molten-glass-kiln/make_design_prototypes.py",
+  "prototypes": [
+    "assets/themes/molten-glass-kiln/prototypes/opening_scene.png",
+    "assets/themes/molten-glass-kiln/prototypes/asset_sheet.png",
+    "assets/themes/molten-glass-kiln/prototypes/representative_composition.png"
+  ],
+  "main_asset": "radial molten-glass cutter arm",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "rotating_sensor_splitter",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.sensors.blade",
+    "split_event": "blade_contact_begin"
+  },
+  "main_asset_image": "prototypes/hero_asset.png",
+  "default_spec": null,
+  "source_run": null,
+  "palette": [
+    "#FFE0AD",
+    "#FF9742",
+    "#37DCC7",
+    "#F15B4C",
+    "#A37EFF"
+  ],
+  "background": "#080B0F",
+  "generation_colors": [
+    "#FFE0AD",
+    "#FF9742",
+    "#37DCC7",
+    "#F15B4B",
+    "#A37EFF"
+  ],
+  "tags": [
+    "kiln",
+    "molten-glass",
+    "iron",
+    "radial-cutter",
+    "format-A"
+  ],
+  "notes": "v1.1 rich-material upgrade; sensor/chamber geometry still read from spec, defaults unchanged. Independent visual theme; cutter follows baked blade_angle, the current format-A sensor-cutter motion. No text or external images.",
+  "created_at": "2026-12-23T08:41:17.989097+00:00",
+  "updated_at": "2026-12-23T14:28:43.374661+00:00",
+  "files": {
+    "assets/themes/molten-glass-kiln/theme.py": "833bd23f03e844dc75a4b500224e5eec614af0c1c06e70c21e764cedd45e0169",
+    "assets/themes/molten-glass-kiln/design_sheet.md": "a17d325994e8cfe3affd96d1ab6d58b545c121b7db9f64d4bd16073365fc1547",
+    "assets/themes/molten-glass-kiln/make_design_prototypes.py": "16d6927ae9b56d11785163bee5bb553d8e912d7213d66f198b808ef2480f3994",
+    "assets/themes/molten-glass-kiln/prototypes/opening_scene.png": "be511918460560bcddc93230505dd5e376ce4488605b18340167ecf611ae05f2",
+    "assets/themes/molten-glass-kiln/prototypes/asset_sheet.png": "cb7337176e3fe9030eba700eba29d432ba2ed6b2e4ca3aa143ecdc9231354f6b",
+    "assets/themes/molten-glass-kiln/prototypes/representative_composition.png": "23138080e20cfd6b2385e9ea01208d31c4fd703743d3718e65b76e2e8d01a1a8",
+    "assets/themes/molten-glass-kiln/prototypes/hero_asset.png": "2be53b0ddaede66455c126c74ffdb0398c2d75f0c1be6c04b5bab650a83921ab"
+  }
+}

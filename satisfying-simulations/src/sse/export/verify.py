@@ -152,11 +152,20 @@ def verify_export(path: Path, spec: dict[str, Any] | None = None) -> dict[str, A
         duration = float(fmt.get("duration", 0.0))
     except (TypeError, ValueError):
         duration = 0.0
+    warnings: list[str] = []
+    # No fixed duration/payoff window (Adarsh rule 2026-12-23: payoff
+    # whenever it happens). Burst timing depends on physics/music, so
+    # a 14s video is as valid as a 20s one. Only sanity: positive and
+    # within the 180s Shorts ceiling. Spec range is advisory warning.
+    if duration <= 0:
+        errors.append("duration is zero or missing")
+    elif duration > 180.5:
+        errors.append(f"duration {duration:.3f}s exceeds 180s Shorts limit")
     if spec is not None:
         export = spec.get("export", {})
-        dur_range = export.get("duration_seconds_range", [33, 55] if spec.get("sub_format") == "A" else [12, 45])
-        if not (float(dur_range[0]) - 0.15 <= duration <= float(dur_range[1]) + 0.15):
-            errors.append(f"duration {duration:.3f}s outside export range {dur_range}")
+        dur_range = export.get("duration_seconds_range")
+        if dur_range and not (float(dur_range[0]) - 0.15 <= duration <= float(dur_range[1]) + 0.15):
+            warnings.append(f"duration {duration:.3f}s outside advisory export range {dur_range}")
         expected_max_tp = float(spec.get("simulation", {}).get("audio", {}).get("true_peak_max_dbtp", -1.5))
     else:
         expected_max_tp = -1.5
@@ -187,6 +196,7 @@ def verify_export(path: Path, spec: dict[str, Any] | None = None) -> dict[str, A
         "path": str(path),
         "passed": not errors,
         "errors": errors,
+        "warnings": warnings,
         "duration": round(duration, 3),
         "loudness_lufs": input_i,
         "true_peak_dbtp": input_tp,

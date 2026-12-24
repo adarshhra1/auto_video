@@ -1,0 +1,83 @@
+{
+  "asset_id": "spiked-ball-arena",
+  "name": "Spiked Ball Arena",
+  "version": "1.2.0",
+  "status": "registered",
+  "description": "Simple pitch-black arena: silver internal ring gear with one silver spiked gear ball rolling inside and scooping the bottom pile, teeth meshing continuously, splitting glossy stage-colour balls. No robot, no arm, no starfield, nebula, glow, trails or text.",
+  "path": "assets/themes/spiked-ball-arena",
+  "theme_module": "assets/themes/spiked-ball-arena/theme.py",
+  "design_sheet": "assets/themes/spiked-ball-arena/design_sheet.md",
+  "prototypes": [
+    "assets/themes/spiked-ball-arena/prototypes/opening_scene.png",
+    "assets/themes/spiked-ball-arena/prototypes/asset_sheet.png",
+    "assets/themes/spiked-ball-arena/prototypes/representative_composition.png"
+  ],
+  "main_asset": "spiked gear ball",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "gear_ball_solid_splitter",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.mover.gear",
+    "split_event": "blade_contact_begin",
+    "mover_defaults": {
+      "kind": "gear_ball",
+      "angular_speed_rad_per_s": 2.0,
+      "gear": {
+        "ring_teeth": 43,
+        "ball_teeth": 12,
+        "module_px": 20,
+        "backlash": 0.92
+      }
+    },
+    "solid_cutter": true,
+    "contact_mode": "solid_bounce_split",
+    "collision_response": "bounce",
+    "sensor_only": false
+  },
+  "main_asset_image": "prototypes/hero_asset.png",
+  "default_spec": null,
+  "source_run": null,
+  "tags": [
+    "gear",
+    "spikes",
+    "meshing",
+    "silver",
+    "pitch-black",
+    "format-A",
+    "solid-splitter"
+  ],
+  "files": {
+    "assets/themes/spiked-ball-arena/prototypes/hero_asset.png": "fffe32f029d5a57376fb57e2935b731b19820f8f178d5a09c9f8d17ad17e514b",
+    "assets/themes/spiked-ball-arena/theme.py": "a81f9da3805ab4db1770932b9d97c62794afc21041844ea36b4b88229729d6ad",
+    "assets/themes/spiked-ball-arena/design_sheet.md": "7d3a061bbc81689efd345b88da74d4a7be4d1853060cd73f449fb050c2295d32",
+    "assets/themes/spiked-ball-arena/make_design_prototypes.py": "6e0b9eb7b3cf3b602381ace13ba39de3162a5337a112208ff81f68d9be6c2224",
+    "assets/themes/spiked-ball-arena/prototypes/opening_scene.png": "da750d42a65dc58d5cd6db4dff9dca89d7c9c164763a59fb3b98d98626459591",
+    "assets/themes/spiked-ball-arena/prototypes/asset_sheet.png": "f3fae371e36890a4ae7e7abbdd3e5e8b14fe6d83ae636b448049a905ccca065e",
+    "assets/themes/spiked-ball-arena/prototypes/representative_composition.png": "b1a36959c4cf88b8a771439694bcb64bd5ebd55e66c306749d9ef3b778d6215c"
+  },
+  "palette": [
+    "#000000",
+    "#F4F8FC",
+    "#A8B2C0",
+    "#565E6A"
+  ],
+  "background": "#000000",
+  "generation_colors": [
+    "#FF3838",
+    "#FF9C38",
+    "#FFFF38",
+    "#9CFF38",
+    "#38FF38",
+    "#38FF9C",
+    "#38FFFF",
+    "#389CFF",
+    "#3838FF",
+    "#9C38FF",
+    "#FF38FF",
+    "#FF389C"
+  ],
+  "notes": "v1.2 simple pitch-black simplification; gear geometry/meshing unchanged (ring 43 teeth, ball 12, module 20, backlash 0.92; drawn teeth are the exact collider/sensor polygons). Spec background is a flat fill, so a black spec gives pure #000000 corners. Generation colour is a deterministic 30-degree hue step spectrum. Burst removes ring gear and gear ball; silver shards plus baked ball spill. No text overlays. Solid cutter (2026-12-24): visible splitter is a real collider; balls bounce back from its surface and split on contact, superseding sensor-only.",
+  "prototype_generator": "assets/themes/spiked-ball-arena/make_design_prototypes.py",
+  "created_at": "2026-12-23T17:52:53.806592+00:00",
+  "updated_at": "2026-12-23T17:52:53.806603+00:00"
+}

@@ -30,10 +30,16 @@ from sse.bake.baker import bake_simulation  # noqa: E402
 from sse.export.exporter import mux_master  # noqa: E402
 from sse.export.verify import verify_export  # noqa: E402
 from sse.finalize import finalize_run  # noqa: E402
+from sse.music import (  # noqa: E402
+    mix_music_under_clicks,
+    music_config,
+    require_music_file,
+)
 from sse.rendering.artifacts import extract_cover, make_contact_sheet  # noqa: E402
 from sse.rendering.renderer import render_from_bake  # noqa: E402
 from sse.run import create_run, file_sha256, load_and_validate_spec, update_manifest  # noqa: E402
 from sse.simulation.engine import SwordSplitterEngine  # noqa: E402
+from sse.simulation.payoff_tuning import tune_payoff_speed  # noqa: E402
 from sse.simulation.seed_search import evaluate_seed, search_seeds  # noqa: E402
 from sse.spec_builder import build_spec, refresh_spec_index  # noqa: E402
 from sse.validation.doctor import run_doctor  # noqa: E402
@@ -88,6 +94,12 @@ def cmd_new_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _parse_grid(raw: str | None) -> list[float] | None:
+    if not raw:
+        return None
+    return [float(v) for v in raw.split(",") if v.strip()]
+
+
 def cmd_new_spec(args: argparse.Namespace) -> int:
     try:
         spec, rel_path = build_spec(
@@ -103,6 +115,8 @@ def cmd_new_spec(args: argparse.Namespace) -> int:
             sets=args.set,
             output=args.out,
             overwrite=args.overwrite,
+            tune_payoff=args.tune_payoff,
+            payoff_grid=_parse_grid(args.payoff_grid),
         )
     except (ValueError, FileExistsError, FileNotFoundError) as exc:
         _print({"created": False, "error": str(exc)})
@@ -114,8 +128,49 @@ def cmd_new_spec(args: argparse.Namespace) -> int:
         "asset_id": spec["visual_design"].get("asset_id"),
         "seed": spec["seed"],
         "duration_seconds": spec["duration_seconds"],
+        "payoff_tuning": spec.get("payoff_tuning"),
     })
     return 0
+
+
+def cmd_tune_payoff(args: argparse.Namespace) -> int:
+    """Grid-tune mover speed for a 32-40s burst on the exact spec.
+
+    Writes the tuned spec to --out (or back in place with
+    --in-place). Grid multipliers are relative to the spec's current
+    mover speed, so re-tuning an already tuned spec searches around
+    its tuned speed. Music is evaluated exactly as final: enabled
+    music couples to the mover, disabled music is clicks-only.
+    """
+    spec_path = Path(args.spec)
+    spec = load_and_validate_spec(spec_path)
+    require_music_file(spec)
+    tuning = tune_payoff_speed(
+        spec,
+        seed=args.seed,
+        grid_multipliers=_parse_grid(args.payoff_grid),
+    )
+    errors = validate_spec(spec)
+    if errors:
+        _print({"tuned": False, "errors": errors})
+        return 1
+    out_path = spec_path if args.in_place else Path(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(
+        json.dumps(spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    _print({
+        "tuned": True,
+        "spec": str(out_path),
+        "status": tuning["status"],
+        "chosen_multiplier": tuning["chosen_multiplier"],
+        "chosen_mover_speed": tuning["chosen_mover_speed"],
+        "chosen_burst_seconds": tuning["chosen_burst_seconds"],
+        "chosen_first_split_seconds": tuning["chosen_first_split_seconds"],
+        "chosen_peak_entity_count": tuning["chosen_peak_entity_count"],
+        "attempts": tuning["attempts"],
+    })
+    return 0 if tuning["status"] in (
+        "burst_in_target_window", "burst_within_max") else 1
 
 
 def _split_csv(raw: str | None) -> list[str] | None:
@@ -228,6 +283,7 @@ def cmd_simulate(args: argparse.Namespace) -> int:
         "state": engine.state,
         "time_s": round(engine.time_s, 4),
         "first_split_time_s": engine.first_split_time,
+        "burst_time_s": engine.burst_time,
         "payoff_time_s": engine.burst_time,
         "entity_count": engine.entity_count,
         "fill_ratio": round(engine.fill_ratio, 6),
@@ -245,6 +301,7 @@ def cmd_seed_search(args: argparse.Namespace) -> int:
     else:
         spec = load_and_validate_spec(Path(args.spec))
         out_dir = None
+    require_music_file(spec)  # fail before long work if track missing
     if args.single_seed is not None:
         result = evaluate_seed(spec, args.single_seed)
         _print(result)
@@ -278,6 +335,7 @@ def cmd_seed_search(args: argparse.Namespace) -> int:
 def cmd_bake(args: argparse.Namespace) -> int:
     run_dir = Path(args.run_dir)
     spec, spec_path = _run_spec(run_dir)
+    require_music_file(spec)  # fail before long work if track missing
     seed = args.seed
     if seed is None:
         selected_path = run_dir / "selected-seed.json"
@@ -318,21 +376,35 @@ def cmd_audio(args: argparse.Namespace) -> int:
     event_map = run_dir / "audio" / "audio_event_map.json"
     loop_seconds = float((meta.get("loop_transition") or {}).get("seconds", 0.0))
     audio_duration = float(meta["duration_seconds"]) + loop_seconds
+    # spec.music: clear failure before synthesis if the track is missing.
+    song_path = require_music_file(spec)
+    music_cfg = music_config(spec)
+    clicks_wav = run_dir / "audio" / "audio_clicks.wav" if song_path else out_wav
     stats = synthesize_audio(
         events,
         audio_duration,
         spec["simulation"]["audio"],
         seed=int(meta["seed"]),
-        out_wav=out_wav,
+        out_wav=clicks_wav,
         event_map_path=event_map,
     )
     stats["presentation_fade_seconds"] = loop_seconds
+    artifacts = {
+        "audio_master": "audio/audio_master.wav",
+        "audio_event_map": "audio/audio_event_map.json",
+    }
+    if song_path is not None:
+        # Song trimmed/faded/scaled under clicks -> audio_master.wav;
+        # exporter loudnorms (-14 LUFS) and AAC-encodes from there.
+        stats["music"] = mix_music_under_clicks(
+            clicks_wav, song_path, out_wav, audio_duration, music_cfg
+        )
+        artifacts["audio_clicks"] = "audio/audio_clicks.wav"
+    else:
+        stats["music"] = {"enabled": False}
     update_manifest(run_dir, {
         "status": "audio_synthesized",
-        "artifacts": {
-            "audio_master": "audio/audio_master.wav",
-            "audio_event_map": "audio/audio_event_map.json",
-        },
+        "artifacts": artifacts,
         "audio": stats,
     })
     _print(stats)
@@ -487,7 +559,21 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--set", action="append", default=[], help="Repeatable path=json_value override")
     p.add_argument("--out", type=Path, default=None)
     p.add_argument("--overwrite", action="store_true")
+    p.add_argument("--tune-payoff", action="store_true",
+                   help="Grid-tune mover speed for a 32-40s burst (<=42.5s ok) on the exact built spec")
+    p.add_argument("--payoff-grid", default=None,
+                   help="Comma-separated mover speed multipliers for --tune-payoff")
     p.set_defaults(func=cmd_new_spec)
+
+    p = sub.add_parser("tune-payoff", help="Grid-tune mover speed for a 32-40s burst on an existing spec")
+    p.add_argument("spec", type=Path)
+    dest = p.add_mutually_exclusive_group(required=True)
+    dest.add_argument("--out", type=Path, default=None, help="Write tuned spec here")
+    dest.add_argument("--in-place", action="store_true", help="Rewrite the spec file with the tuned speed")
+    p.add_argument("--seed", type=int, default=None)
+    p.add_argument("--payoff-grid", default=None,
+                   help="Comma-separated mover speed multipliers (relative to current speed)")
+    p.set_defaults(func=cmd_tune_payoff)
 
     p = sub.add_parser("assets", help="Inspect and manage reusable visual assets")
     p.add_argument(

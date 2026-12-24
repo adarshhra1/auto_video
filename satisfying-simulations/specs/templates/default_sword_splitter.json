@@ -133,7 +133,7 @@
         },
         "inner_radius_px": 40,
         "outer_radius_px": 460,
-        "initial_angle_deg": -90,
+        "initial_angle_deg": 45,
         "angular_speed_rad_per_s": 1.45,
         "collision_response": "none"
       }

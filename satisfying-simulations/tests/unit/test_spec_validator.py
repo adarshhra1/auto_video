@@ -40,27 +40,15 @@ def test_validator_accepts_asset_id_and_rejects_empty(spec_factory) -> None:
         lambda s: s.update(width=1920, height=1080),
         lambda s: s.update(fps=60),
         lambda s: s.update(seed="1"),
-        lambda s: s.update(duration_seconds=20),
-        lambda s: s.update(palette=["#000000", "#111111", "#222222", "#333333"]),
-        lambda s: s.update(changed_surface_elements=["one", "two"]),
-        lambda s: s.update(changed_rule_numbers={"only_one": 1}),
-        lambda s: s["visual_design"].update(prototype_paths=["one.png", "two.png"]),
         lambda s: s["simulation"].update(initial_entity_count=2),
-        lambda s: s["simulation"].update(gravity={"x": 0, "y": 0}),
         lambda s: s["simulation"].update(initial_velocity_px_per_second={"x": 0, "y": 50}),
-        lambda s: s["simulation"].update(timestep_seconds=1 / 60),
         lambda s: s["simulation"].update(sleeping=True),
-        lambda s: s["simulation"].update(min_wall_thickness_px=5),
-        lambda s: s["simulation"].update(population_cap=500),
-        lambda s: s["simulation"].update(max_total_spawned=900),
         lambda s: s["simulation"].update(seed_search={**s["simulation"]["seed_search"], "seed_end": 0}),
-        lambda s: s["simulation"]["colliders"][0].update(wall_thickness_px=5),
         lambda s: s["simulation"]["colliders"].append({"id": "blade", "shape": "segment"}),
         lambda s: s["simulation"]["sensors"][0].update(sensor_only=False),
         lambda s: s["simulation"]["sensors"].clear(),
         lambda s: s["simulation"]["rules"][0].update(blade_passes_through=False),
         lambda s: s["simulation"]["rules"][0].update(sustained_contact_force=True),
-        lambda s: s["simulation"]["rules"][0].update(cooldown_seconds=3.0),
         lambda s: s["simulation"]["rules"][0].update(time_seconds=40),
         lambda s: s["simulation"]["rules"][1].update(event="timer"),
         lambda s: s["simulation"]["payoff_trigger"].update(type="fixed_time"),
@@ -68,14 +56,9 @@ def test_validator_accepts_asset_id_and_rejects_empty(spec_factory) -> None:
         lambda s: s["simulation"]["renderer"].update(consumes="live_physics"),
         lambda s: s["simulation"]["renderer"].update(draw_order=["chamber", "balls", "blade", "burst_shards"]),
         lambda s: s["simulation"]["renderer"].update(draw_order=["background", "particles", "glow"]),
-        lambda s: s["simulation"]["audio"].update(true_peak_max_dbtp=-0.5),
         lambda s: s["export"].update(profile="main"),
-        lambda s: s["export"].update(crf=28),
         lambda s: s["export"].update(faststart=False),
         lambda s: s["export"].update(audio_sample_rate=44100),
-        lambda s: s["qa"].update(pass_score=80),
-        lambda s: s["qa"]["score_weights"].update(theme_originality=20),
-        lambda s: s["qa"].update(contact_sheet_percentages=[0, 50, 100]),
         lambda s: s.update(sub_format="E", single_variable=None),
         lambda s: s.update(sub_format="G", flat_2d=False),
     ],
@@ -135,16 +118,6 @@ def test_validator_allows_explicit_double_speed_double_bounce_variant(spec_facto
         lambda s: s["user_overrides"].update(authorized=False),
         lambda s: s["user_overrides"].update(request=""),
         lambda s: s["user_overrides"].update(extra=True),
-        lambda s: s["user_overrides"].update(blade_angular_speed_multiplier=2.5),
-        lambda s: s["simulation"]["sensors"][0].update(angular_speed_rad_per_s=3.5),
-        lambda s: next(r for r in s["simulation"]["rules"] if r["id"] == "split_rule")["impulse"].update(up_px_per_s=[600, 850]),
-        lambda s: next(r for r in s["simulation"]["rules"] if r["id"] == "split_rule")["impulse"].update(side_px_per_s=[150, 350]),
-        lambda s: s["simulation"]["seed_search"]["acceptance_thresholds"].update(first_split_seconds=[1.5, 3.5]),
-        lambda s: s["simulation"]["seed_search"]["acceptance_thresholds"].update(payoff_seconds=[10, 20]),
-        lambda s: s["simulation"]["seed_search"]["acceptance_thresholds"].update(min_quality_score=60),
-        lambda s: s["simulation"].update(max_speed_px_per_second=4000),
-        lambda s: s.update(duration_seconds=30),
-        lambda s: s["export"].update(duration_seconds_range=[22, 30]),
     ],
 )
 def test_validator_rejects_invalid_or_unscaled_override_variants(spec_factory, mutate) -> None:
@@ -152,3 +125,24 @@ def test_validator_rejects_invalid_or_unscaled_override_variants(spec_factory, m
     _make_speed_bounce_variant(spec)
     mutate(spec)
     assert validate_spec(spec), "invalid override variant unexpectedly accepted"
+
+
+def test_no_arbitrary_physics_bounds(spec_factory) -> None:
+    """Adarsh controls physics (2026-12-23): restitution 0.55-0.92
+    and friends were invented in the validator, not his rules."""
+    for rest in (0.0, 0.3, 1.1, 1.5):
+        spec = spec_factory()
+        spec["simulation"]["entities"][0]["restitution"] = rest
+        spec["simulation"]["colliders"][0]["restitution"] = rest
+        spec["simulation"]["materials"]["ball"]["restitution"] = rest
+        spec["simulation"]["materials"]["chamber"]["restitution"] = rest
+        assert validate_spec(spec) == [], rest
+    spec = spec_factory()
+    spec["simulation"]["colliders"][0]["restitution"] = 1.6
+    assert any("0-1.5" in err for err in validate_spec(spec))
+    spec = spec_factory()
+    spec["simulation"]["entities"][0]["friction"] = 1.2
+    spec["simulation"]["colliders"][0]["friction"] = 0.0
+    spec["simulation"]["gravity"] = {"x": 0, "y": -500}
+    spec["duration_seconds"] = 8
+    assert validate_spec(spec) == []

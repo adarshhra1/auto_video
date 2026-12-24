@@ -89,11 +89,12 @@ def test_bake_and_load_roundtrip_writes_all_artifacts(spec_factory, tmp_path) ->
     assert json.loads((tmp_path / "baked" / "bake.json").read_text())["state_hash"] == meta["state_hash"]
 
 
-def test_bake_fails_when_payoff_not_reached_naturally(spec_factory) -> None:
+def test_bake_succeeds_when_burst_not_reached(spec_factory) -> None:
+    # No payoff rules (2026-12-23): no burst within duration still bakes.
     spec = spec_factory()
-    spec["duration_seconds"] = 3.0  # stops before fill threshold could ever be reached
-    with pytest.raises(BakeError, match="before reaching payoff"):
-        bake_simulation(spec)
+    spec["duration_seconds"] = 3.0
+    result = bake_simulation(spec)
+    assert result["meta"]["burst_time_s"] is None
 
 
 def test_load_bake_detects_corrupted_frames(spec_factory, tmp_path) -> None:

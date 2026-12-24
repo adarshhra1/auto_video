@@ -1,0 +1,67 @@
+{
+  "asset_id": "bottom-hammer",
+  "name": "Bottom Hammer",
+  "version": "2.0.0",
+  "status": "archived",
+  "description": "A riveted forge hammer with a glowing strike plate, chrome piston and hazard-striped floor housing strikes upward from the chamber floor.",
+  "theme_module": "assets/themes/bottom-hammer/theme.py",
+  "design_sheet": "assets/themes/bottom-hammer/design_sheet.md",
+  "prototype_generator": "assets/themes/bottom-hammer/make_design_prototypes.py",
+  "prototypes": [
+    "assets/themes/bottom-hammer/prototypes/opening_scene.png",
+    "assets/themes/bottom-hammer/prototypes/asset_sheet.png",
+    "assets/themes/bottom-hammer/prototypes/representative_composition.png"
+  ],
+  "main_asset": "bottom hammer",
+  "main_asset_image": "prototypes/hero_asset.png",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "bottom_hammer",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.mover",
+    "split_event": "mover_contact_begin",
+    "mover_defaults": {
+      "kind": "bottom_hammer",
+      "stroke_px": 160,
+      "frequency_hz": 0.7,
+      "base_frequency_hz": 0.7
+    }
+  },
+  "default_spec": null,
+  "source_run": null,
+  "palette": [
+    "#FFE0AD",
+    "#FF9742",
+    "#37DCC7",
+    "#F15B4C",
+    "#A37EFF"
+  ],
+  "background": "#080B0F",
+  "generation_colors": [
+    "#FFE0AD",
+    "#FF9742",
+    "#37DCC7",
+    "#F15B4C",
+    "#A37EFF"
+  ],
+  "tags": [
+    "bottom-hammer",
+    "format-A",
+    "impact-splitter",
+    "rich-render"
+  ],
+  "notes": "Designed machine renderer; the visible mover uses baked positions from the matching Pymunk sensor configuration and stays inside the original sensor envelope.",
+  "created_at": "2026-12-23T09:45:11.691858+00:00",
+  "updated_at": "2026-12-23T16:51:19+00:00",
+  "files": {
+    "assets/themes/bottom-hammer/prototypes/hero_asset.png": "b6c39a8f14c41d17c94f6398874b61a2e1a3b3d9e29b26b9319e8e32622bc278",
+    "assets/themes/bottom-hammer/theme.py": "3845aa2bcb7b0c9571e0634f3595dfef2ea2de034aa99f4572d42d93c4484b35",
+    "assets/themes/bottom-hammer/design_sheet.md": "cd684e61cc68b2dc11c079e6b0b1138b0272d97087be0fbddd47d1f42ff3c12c",
+    "assets/themes/bottom-hammer/make_design_prototypes.py": "071ee55758aafcdf5a089609fd35910a7591521a575b3f1a4cf1bd0443c4e45c",
+    "assets/themes/bottom-hammer/prototypes/opening_scene.png": "6841174574154a917653dc698d47d8955a62f1f230e265aa0bb72809573f10f8",
+    "assets/themes/bottom-hammer/prototypes/asset_sheet.png": "0bc5bbfb2b2f05e4150b6ed966638f7e9a2f53e0ce4e69301b7a6467372acf2d",
+    "assets/themes/bottom-hammer/prototypes/representative_composition.png": "41bb1d8ec0e4f47431ba5a66c61a7a4335b6782a2094bf80bd11c579148d4520"
+  },
+  "archived_reason": "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing repeated contact across the chamber",
+  "archived_at": "2026-12-23T16:51:19+00:00"
+}

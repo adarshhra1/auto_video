@@ -1,0 +1,67 @@
+{
+  "asset_id": "last-ball-standing-arena",
+  "name": "Last Ball Standing Arena",
+  "version": "1.1.0",
+  "status": "archived",
+  "archived_reason": "removed 2026-12-23: final four-asset cull; keep only Astrolabe Reliquary, Spiked Ball Arena, Sword Crowd Arena, Splitter Funnel Chamber in dashboard picker",
+  "archived_at": "2026-12-23T17:37:00+00:00",
+  "description": "Glowing pip-ring arena with a champion pedestal and a central splitter rod; pips carry no numbers.",
+  "path": "assets/themes/last-ball-standing-arena",
+  "theme_module": "assets/themes/last-ball-standing-arena/theme.py",
+  "design_sheet": "assets/themes/last-ball-standing-arena/design_sheet.md",
+  "prototype_generator": "assets/themes/last-ball-standing-arena/make_design_prototypes.py",
+  "prototypes": [
+    "assets/themes/last-ball-standing-arena/prototypes/opening_scene.png",
+    "assets/themes/last-ball-standing-arena/prototypes/asset_sheet.png",
+    "assets/themes/last-ball-standing-arena/prototypes/representative_composition.png"
+  ],
+  "main_asset": "champion splitter rod",
+  "main_asset_image": "prototypes/hero_asset.png",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "rotating_sensor_splitter",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.sensors.blade",
+    "split_event": "blade_contact_begin"
+  },
+  "default_spec": null,
+  "source_run": null,
+  "palette": [
+    "#FFB84D",
+    "#FF5C5C",
+    "#64E0FF",
+    "#92FFAA",
+    "#FFF2D8",
+    "#8C5E2E"
+  ],
+  "background": "#120A04",
+  "generation_colors": [
+    "#FFB84D",
+    "#FF5C5C",
+    "#64E0FF",
+    "#92FFAA",
+    "#FFF2D8"
+  ],
+  "tags": [
+    "arena",
+    "pedestal",
+    "glowing-pips",
+    "format-A",
+    "sensor-splitter"
+  ],
+  "reference_url": "https://www.instagram.com/reel/DhDSiRQwLmF/",
+  "deletable": true,
+  "created_by": "reference-assets",
+  "notes": "Similar-not-copy recreation of a missing Notion simulation reference; no text/watermark. reference_url unknown at creation (no per-reference URL on disk), left null rather than invented. Standalone parameterized PIL theme materialized per theme; decor non-colliding.",
+  "created_at": "2026-12-23T14:02:15.091550+00:00",
+  "updated_at": "2026-12-23T14:35:07.913419+00:00",
+  "files": {
+    "assets/themes/last-ball-standing-arena/theme.py": "50018246e2065ff8ce78669ede0b5628d883f60313cc4ee0d8bab8c2bcd8631d",
+    "assets/themes/last-ball-standing-arena/design_sheet.md": "5a17c860e84f8950259efa0561888f95958f08f03cf79aab8f46c597da3f477b",
+    "assets/themes/last-ball-standing-arena/make_design_prototypes.py": "b263059853f207e836e9573fd5830b2ac27a52038aafa0093e6c0cd86a17806c",
+    "assets/themes/last-ball-standing-arena/prototypes/hero_asset.png": "8d352b21b91bad144faf60c09619d32991afb6351583f231cee061b56ecbdf14",
+    "assets/themes/last-ball-standing-arena/prototypes/opening_scene.png": "64cc1fb54fe40a397d6eed60ec8dc64215a0b4d057cff7014b0f6c2226c429c1",
+    "assets/themes/last-ball-standing-arena/prototypes/asset_sheet.png": "56f46e5da8ef38a6b8aa9c0fc84bbb67bba94bbf744733d4cf13951af865e196",
+    "assets/themes/last-ball-standing-arena/prototypes/representative_composition.png": "82da2052484f7332e7a1a6b7fd26860e0b9db39a0196124221b0687e24c77a4e"
+  }
+}

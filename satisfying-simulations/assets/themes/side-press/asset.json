@@ -1,0 +1,67 @@
+{
+  "asset_id": "side-press",
+  "name": "Side Press",
+  "version": "2.0.0",
+  "status": "archived",
+  "description": "Two hydraulic ram plates on chrome piston rods close from wall-mounted cylinder barrels, gauges reading the squeeze, and split balls on contact.",
+  "theme_module": "assets/themes/side-press/theme.py",
+  "design_sheet": "assets/themes/side-press/design_sheet.md",
+  "prototype_generator": "assets/themes/side-press/make_design_prototypes.py",
+  "prototypes": [
+    "assets/themes/side-press/prototypes/opening_scene.png",
+    "assets/themes/side-press/prototypes/asset_sheet.png",
+    "assets/themes/side-press/prototypes/representative_composition.png"
+  ],
+  "main_asset": "side press",
+  "main_asset_image": "prototypes/hero_asset.png",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "side_press",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.mover",
+    "split_event": "mover_contact_begin",
+    "mover_defaults": {
+      "kind": "side_press",
+      "stroke_px": 450,
+      "frequency_hz": 0.6,
+      "base_frequency_hz": 0.6
+    }
+  },
+  "default_spec": null,
+  "source_run": null,
+  "palette": [
+    "#FFE0AD",
+    "#FF9742",
+    "#37DCC7",
+    "#F15B4C",
+    "#A37EFF"
+  ],
+  "background": "#080B0F",
+  "generation_colors": [
+    "#FFE0AD",
+    "#FF9742",
+    "#37DCC7",
+    "#F15B4C",
+    "#A37EFF"
+  ],
+  "tags": [
+    "side-press",
+    "format-A",
+    "impact-splitter",
+    "rich-render"
+  ],
+  "notes": "Designed machine renderer; the visible mover uses baked positions from the matching Pymunk sensor configuration and stays inside the original sensor envelope.",
+  "created_at": "2026-12-23T09:45:11.812430+00:00",
+  "updated_at": "2026-12-23T16:51:19+00:00",
+  "files": {
+    "assets/themes/side-press/prototypes/hero_asset.png": "1bfb8e969bb7e42dada6a46ee880edae854cf44464d1b5a5fa0b7583d3b87369",
+    "assets/themes/side-press/theme.py": "3845aa2bcb7b0c9571e0634f3595dfef2ea2de034aa99f4572d42d93c4484b35",
+    "assets/themes/side-press/design_sheet.md": "121b0d3b4cf93dae3ec55d6c40dc350faca8aef84cbc21ef907c80bcac9f7b9f",
+    "assets/themes/side-press/make_design_prototypes.py": "071ee55758aafcdf5a089609fd35910a7591521a575b3f1a4cf1bd0443c4e45c",
+    "assets/themes/side-press/prototypes/opening_scene.png": "eda14f89aa7f1ba169bd4a157d55aed8b217c2e39776ab7611b3fd99d3bd8c5a",
+    "assets/themes/side-press/prototypes/asset_sheet.png": "c33998461702d71eaaab4cc32c597e1b3e6ac0b4d0d006bd8072d57bef1ffeb5",
+    "assets/themes/side-press/prototypes/representative_composition.png": "d3a76839a3654389302025dfb1a2a9a05bb586f9d5f6002f7bcc8131d1300fef"
+  },
+  "archived_reason": "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing repeated contact across the chamber",
+  "archived_at": "2026-12-23T16:51:19+00:00"
+}

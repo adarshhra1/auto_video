@@ -16,7 +16,9 @@ def _engine(spec: dict) -> SwordSplitterEngine:
 
 def _place_ball_on_blade(engine: SwordSplitterEngine) -> None:
     entity = engine.entities["e0"]
-    entity.body.position = (engine.center[0], engine.center[1] - 140.0)
+    angle = engine.blade_initial_angle
+    entity.body.position = (engine.center[0] + 140.0 * math.cos(angle),
+                            engine.center[1] + 140.0 * math.sin(angle))
     entity.body.velocity = (0.0, 0.0)
 
 
@@ -47,6 +49,37 @@ def test_blade_is_sensor_only_and_never_in_colliders(template_spec) -> None:
     assert all(not hasattr(shape, "entity_id") for shape in engine.wall_shapes)
     assert engine.blade_shape.collision_type == engine.categories["blade_sensor"]
     assert template_spec["simulation"]["sensors"][0]["sensor_only"] is True
+
+
+@pytest.mark.parametrize(
+    ("kind", "shape_count"),
+    [("radial_sweep", 1), ("bottom_hammer", 1),
+     ("side_press", 2), ("spring_plunger", 1), ("orbit_cutter", 1)],
+)
+def test_registered_movers_keep_isolated_sensor_layouts_and_motion(
+        spec_factory, kind, shape_count):
+    spec = spec_factory()
+    if kind != "radial_sweep":
+        spec["simulation"]["mover"] = {
+            "kind": kind,
+            "stroke_px": 180.0,
+            "frequency_hz": 0.7,
+            "base_frequency_hz": 0.7,
+        }
+        split = next(rule for rule in spec["simulation"]["rules"]
+                     if rule["id"] == "split_rule")
+        split["event"] = "mover_contact_begin"
+    engine = _engine(spec)
+    assert len(engine.mover_shapes) == shape_count
+    assert all(shape.sensor for shape in engine.mover_shapes)
+    before = [(body.position.x, body.position.y, body.angle)
+              for body in engine.mover_bodies]
+    for _ in range(120):
+        engine.step_substep()
+    after = [(body.position.x, body.position.y, body.angle)
+             for body in engine.mover_bodies]
+    assert after != before
+    assert len(engine.snapshot()["movers"]) == shape_count
 
 
 def test_stationary_ball_on_blade_splits_into_two_moving_children(spec_factory) -> None:
@@ -133,8 +166,8 @@ def test_fill_ratio_formula_and_natural_burst_transition(spec_factory) -> None:
     assert engine.wall_shapes == []
     assert engine.blade_shape.role == "removed"
     types = engine.event_log.types_present()
-    assert {"payoff_trigger", "state_transition", "burst", "split", "spawn", "collision"} <= types
-    payoff = next(e for e in engine.event_log.events if e["type"] == "payoff_trigger")
+    assert {"burst_trigger", "state_transition", "burst", "split", "spawn", "collision"} <= types
+    payoff = next(e for e in engine.event_log.events if e["type"] == "burst_trigger")
     assert payoff["fill_ratio_before"] >= 0.005
     burst = next(e for e in engine.event_log.events if e["type"] == "burst")
     assert burst["accepted"] is True
@@ -189,7 +222,7 @@ def test_wall_seams_contain_high_speed_impacts(spec_factory) -> None:
             break
         engine.step_substep()
     assert engine.state == "running"
-    assert not any(v["rule"] == "pre_payoff_escape" for v in engine.safety_violations)
+    assert not any(v["rule"] == "chamber_escape" for v in engine.safety_violations)
 
 
 def test_ball_ball_collision_transfers_momentum(spec_factory) -> None:
@@ -220,7 +253,7 @@ def test_spawn_rate_cap_blocks_split_and_logs_safety_limit(spec_factory) -> None
     assert engine.entity_count == 1
     limits = [e for e in engine.event_log.events if e["type"] == "safety_limit"]
     assert limits and limits[0]["rule_id"] == "spawn_rate_cap"
-    assert engine.safety_violations[0]["rule"] == "spawn_rate_cap"
+    assert not engine.safety_violations
 
 
 def test_event_ordering_and_required_log_fields(spec_factory) -> None:
@@ -259,7 +292,9 @@ def test_determinism_same_seed_identical_event_log_and_state(spec_factory) -> No
     b.run(max_seconds=6.0)
     assert a.event_log.sha256() == b.event_log.sha256()
     assert a.snapshot() == b.snapshot()
-    assert a.first_split_time == pytest.approx(2.225)
+    # Template blade starts at 45 deg: prompt first split, not the
+    # old -90 deg half-turn wait (2.225 s).
+    assert a.first_split_time == pytest.approx(0.487, abs=0.01)
 
 
 def test_ball_wall_collision_bounces_and_stays_contained(spec_factory) -> None:
@@ -279,7 +314,7 @@ def test_ball_wall_collision_bounces_and_stays_contained(spec_factory) -> None:
             break
     assert bounced is True
     assert ball.body.position.y < engine.center[1] + engine.inner_radius
-    assert not any(v["rule"] == "pre_payoff_escape" for v in engine.safety_violations)
+    assert not any(v["rule"] == "chamber_escape" for v in engine.safety_violations)
 
 
 def test_max_total_spawned_cap_intervenes(spec_factory) -> None:
@@ -291,20 +326,20 @@ def test_max_total_spawned_cap_intervenes(spec_factory) -> None:
     assert engine.entity_count == 1
     limits = [e for e in engine.event_log.events if e["type"] == "safety_limit"]
     assert limits and limits[0]["rule_id"] == "max_total_spawned"
-    assert engine.safety_violations[0]["rule"] == "max_total_spawned"
+    assert not engine.safety_violations
 
 
-def test_pre_payoff_escape_is_detected_and_logged(spec_factory) -> None:
+def test_chamber_escape_is_detected_and_logged(spec_factory) -> None:
     engine = _engine(spec_factory())
     ball = engine.entities["e0"]
     ball.body.position = (1100.0, 960.0)  # well outside the chamber
     engine.step_substep()
     assert engine.state == "invalid"
-    assert engine.invalid_reason == "pre_payoff_escape"
+    assert engine.invalid_reason == "chamber_escape"
     assert engine.finished is True
     limit = next(
         e for e in engine.event_log.events
-        if e["type"] == "safety_limit" and e["rule_id"] == "pre_payoff_escape"
+        if e["type"] == "safety_limit" and e["rule_id"] == "chamber_escape"
     )
     assert limit["accepted"] is False
 

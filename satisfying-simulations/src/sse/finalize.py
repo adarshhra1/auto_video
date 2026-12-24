@@ -48,7 +48,8 @@ def _resolve_asset_path(run_dir: Path, rel: str) -> Path | None:
 
 
 def _choose_cover_frame(run_dir: Path, spec: dict[str, Any], meta: dict[str, Any]) -> dict[str, Any]:
-    payoff = float(meta["payoff_time_s"])
+    burst = meta.get("burst_time_s", meta.get("payoff_time_s"))
+    burst = float(burst) if burst is not None else float(meta["duration_seconds"])
     threshold = 0.75
     for rule in spec["simulation"]["rules"]:
         if rule.get("id") == "burst_rule":
@@ -62,7 +63,7 @@ def _choose_cover_frame(run_dir: Path, spec: dict[str, Any], meta: dict[str, Any
                 continue
             frame = json.loads(line)
             time_s = float(frame["time_s"])
-            if time_s >= payoff - 1e-6:
+            if time_s >= burst - 1e-6:
                 break
             fill = float(frame["fill_ratio"])
             if fill <= threshold + 1e-6 and (best is None or fill >= best["fill_ratio"]):
@@ -74,7 +75,7 @@ def _choose_cover_frame(run_dir: Path, spec: dict[str, Any], meta: dict[str, Any
                 }
     if best is None:
         best = {
-            "time_s": max(0.0, payoff - 1.0 / 30.0),
+            "time_s": max(0.0, burst - 1.0 / 30.0),
             "fill_ratio": None,
             "entity_count": None,
             "frame_index": None,
@@ -150,15 +151,16 @@ def finalize_run(run_dir: Path) -> dict[str, Any]:
     )
 
     loop_seconds = float((meta.get("loop_transition") or {}).get("seconds", 0.4))
-    payoff = float(meta["payoff_time_s"])
+    burst = meta.get("burst_time_s", meta.get("payoff_time_s"))
+    burst = float(burst) if burst is not None else float(meta["duration_seconds"])
     hold_end = max(0.0, float(meta["duration_seconds"]) - 0.05)
     key_frame_times = {
         "frame_0000_first_frame.jpg": 0.0,
         "frame_first_split.jpg": float(meta.get("first_split_time_s") or duration * 0.05),
-        "frame_dense_90pct.jpg": max(0.0, payoff * 0.9),
+        "frame_dense_90pct.jpg": max(0.0, burst * 0.9),
         "frame_dense_preburst_cover.jpg": float(cover_frame["time_s"]),
-        "frame_payoff_burst.jpg": min(duration - 0.05, payoff + 1.0 / 30.0),
-        "frame_burst_plus.jpg": min(duration - 0.05, payoff + 0.6),
+        "frame_burst.jpg": min(duration - 0.05, burst + 1.0 / 30.0),
+        "frame_burst_plus.jpg": min(duration - 0.05, burst + 0.6),
         "frame_hold_end.jpg": min(duration - 0.05, hold_end),
         "frame_loop_fade.jpg": min(duration - 0.05, float(meta["duration_seconds"]) + loop_seconds * 0.5),
         "frame_final.jpg": max(0.0, duration - 0.05),
@@ -251,7 +253,7 @@ def finalize_run(run_dir: Path) -> dict[str, Any]:
             "frame_count": meta.get("frame_count"),
             "duration_seconds": meta.get("duration_seconds"),
             "first_split_time_s": meta.get("first_split_time_s"),
-            "payoff_time_s": meta.get("payoff_time_s"),
+            "burst_time_s": meta.get("burst_time_s", meta.get("payoff_time_s")),
             "peak_entity_count": meta.get("peak_entity_count"),
             "event_count": meta.get("event_count"),
             "state_hash": meta.get("state_hash"),

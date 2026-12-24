@@ -87,7 +87,15 @@ def _resolve_caption(args: argparse.Namespace, *, required: bool) -> str | None:
 def _apply_ffprobe_override(config: Any, ffprobe: Path | None) -> Any:
     if ffprobe is None:
         return config
-    return replace(config, ffprobe_path=Path(ffprobe).expanduser())
+    candidate = Path(ffprobe).expanduser()
+    if candidate.is_file():
+        return replace(config, ffprobe_path=candidate)
+    # Stale/missing override (e.g. repo .venv moved): fall back to a
+    # working ffprobe instead of failing doctor/validate outright.
+    fallback = resolve_ffprobe_path()
+    if fallback.is_file():
+        return replace(config, ffprobe_path=fallback)
+    return replace(config, ffprobe_path=candidate)
 
 
 def cmd_validate(args: argparse.Namespace) -> int:

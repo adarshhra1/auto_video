@@ -1,0 +1,67 @@
+{
+  "asset_id": "sword-crowd-arena",
+  "name": "Sword Crowd Arena",
+  "version": "1.0.0",
+  "status": "archived",
+  "description": "Bright white arena ring ringed by a tiny crowd, with a broad ceremonial sword sweeping the centre.",
+  "path": "assets/themes/sword-crowd-arena",
+  "theme_module": "assets/themes/sword-crowd-arena/theme.py",
+  "design_sheet": "assets/themes/sword-crowd-arena/design_sheet.md",
+  "prototype_generator": "assets/themes/sword-crowd-arena/make_design_prototypes.py",
+  "prototypes": [
+    "assets/themes/sword-crowd-arena/prototypes/opening_scene.png",
+    "assets/themes/sword-crowd-arena/prototypes/asset_sheet.png",
+    "assets/themes/sword-crowd-arena/prototypes/representative_composition.png"
+  ],
+  "main_asset": "arena sword",
+  "main_asset_image": "prototypes/hero_asset.png",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "rotating_sensor_splitter",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.sensors.blade",
+    "split_event": "blade_contact_begin"
+  },
+  "default_spec": null,
+  "source_run": null,
+  "palette": [
+    "#FFC84D",
+    "#FF5C7A",
+    "#64E0FF",
+    "#92FFAA",
+    "#FFFFFF",
+    "#8C84B8"
+  ],
+  "background": "#0C0A12",
+  "generation_colors": [
+    "#FFC84D",
+    "#FF5C7A",
+    "#64E0FF",
+    "#92FFAA",
+    "#FFFFFF"
+  ],
+  "tags": [
+    "sword",
+    "crowd",
+    "white-ring",
+    "format-A",
+    "sensor-splitter"
+  ],
+  "reference_url": "https://www.instagram.com/reel/DMIZa_ehqYi/",
+  "deletable": true,
+  "created_by": "reference-assets",
+  "notes": "Similar-not-copy recreation of a missing Notion simulation reference; no text/watermark. reference_url unknown at creation (no per-reference URL on disk), left null rather than invented. Standalone parameterized PIL theme materialized per theme; decor non-colliding.",
+  "created_at": "2026-12-23T14:02:15.091550+00:00",
+  "updated_at": "2026-12-23T17:45:00+00:00",
+  "files": {
+    "assets/themes/sword-crowd-arena/prototypes/hero_asset.png": "9b5d5a377759e56def66a5d75a068566f2b08f20c2129e66f952bd40488bc635",
+    "assets/themes/sword-crowd-arena/theme.py": "c6054742f8728edbe963ea488eaf0c22bc2c7580fd3ef0995fb5f99071e360c4",
+    "assets/themes/sword-crowd-arena/design_sheet.md": "ae3d03afe4e45d501ba045dbafee1c7fc22e636d93cf500599ca3d9df58492c1",
+    "assets/themes/sword-crowd-arena/make_design_prototypes.py": "ab551ce3f173123280c4018b6c69aea12b45973572971c0dc47e3c3aa72575d4",
+    "assets/themes/sword-crowd-arena/prototypes/opening_scene.png": "a5a9f38a2ab52318eabbc8ee1c2a53d66065da1ec03d56b14663f471a11a0002",
+    "assets/themes/sword-crowd-arena/prototypes/asset_sheet.png": "ef41ea80adf00acbf9631b494a896a58d5ec309329097daef0d6e39eb59e677e",
+    "assets/themes/sword-crowd-arena/prototypes/representative_composition.png": "6b708c53bf48e7f23e18ea04157260825f0e36c3dd817fa3f1fde2b0e9a9c694"
+  },
+  "archived_reason": "removed 2026-12-23: final two-asset cull; keep only Astrolabe Reliquary and Spiked Ball Arena in dashboard picker",
+  "archived_at": "2026-12-23T17:45:00+00:00"
+}

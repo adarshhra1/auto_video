@@ -5,26 +5,33 @@ Runner consumes Ready stories top-down and moves them to Used on successful uplo
 A batch of N videos needs N stories: the agent MUST top this bank up to at least N Ready stories (search for engaging short random stories) before planning. N is set by Adarsh per request; never assume a number.
 
 ## Used
+- No single monarch butterfly completes the full migration cycle. Several generations are born along the route, yet the final generation somehow finds the same Mexican forests its great-grandparents left. (batch_videos 2026-12-24)
+- Tsutomu Yamaguchi was in Hiroshima on a work trip when the atomic bomb fell in 1945. Badly burned, he went home to Nagasaki, and was there when the second bomb fell three days later. He survived both. (batch_videos 2026-12-24)
+- Polish soldiers adopted an orphaned bear cub in Iran in 1942 and named him Wojtek. To take him with the unit, they officially enlisted him as a private with his own pay book. At Monte Cassino, he helped carry crates of artillery shells. (batch_videos 2026-12-24)
+- In 1919, a huge tank in Boston burst and sent a wave of molasses through the streets faster than people could run. Buildings were flattened by syrup. For decades after, locals said the area still smelled sweet on hot days. (batch_videos 2026-12-24)
+- In 1904, the Olympic marathon was run in brutal heat, on dusty roads, with almost no water. One runner rode in a car for part of the way, another was given strychnine by his trainers, and the winner had to be helped across the line. (batch_videos 2026-12-24)
+- A flight attendant named Vesna Vulovic fell more than 10,000 metres inside a broken section of a plane in 1972, and lived. She woke up in hospital asking for a cigarette, and later went back to work for the same airline. (batch_videos 2026-12-24)
+- Park ranger Roy Sullivan was struck by lightning seven times between 1942 and 1977 and survived every strike. Guinness lists him as the only person struck seven times. (batch_videos 2026-12-24)
+- Inky the octopus escaped a New Zealand aquarium in 2016 by squeezing out of his tank, crawling across the floor and slipping down a drainpipe that led to the sea. He was never found. (batch_videos 2026-12-24)
+- Violet Jessop worked on the Olympic when it crashed, the Titanic when it sank, and the Britannic when it hit a mine. She survived all three sister ships, then kept working at sea until she retired. (batch_videos 2026-12-24)
+- In 1835, a New York newspaper ran a series claiming a famous astronomer had found winged bat-people living on the Moon. Readers believed it for weeks. The paper never apologised, it just said it was a satire that got out of hand. (batch_videos 2026-12-24)
+- Teaching began at Oxford in 1096, which makes the university older than the Aztec Empire. Tenochtitlan, the Aztec capital, was not founded until 1325, more than two centuries later. (batch_videos 2026-12-23)
+- In 1945, a farmer in Colorado chopped off a chicken's head and the bird refused to die. Mike the Headless Chicken lived for 18 more months, toured the country as a sideshow, and was fed with an eyedropper. (batch_videos 2026-12-23)
+- A wealthy Toronto lawyer who died in 1926 left money to the woman who had the most children in the decade after his death. The Great Stork Derby ran for ten years, drew huge crowds and court fights, and ended with four mothers splitting the prize. (batch_videos 2026-12-23)
+- During the Second World War, an American unit fought with inflatable tanks, fake radio traffic, and sound effects played from giant speakers. The Ghost Army fooled German forces into watching the wrong place, again and again. (batch_videos 2026-12-23)
+- In the summer of 1858, London's river smelled so bad that Parliament soaked its curtains in chemicals and still could not work. The Great Stink forced the city to finally build a modern sewer system, in 18 days of debate. (batch_videos 2026-12-23)
+- In 1962, three girls at a school in Tanganyika started laughing and could not stop. It spread to 95 students, the school closed, and when they went home it spread to their villages. It lasted for months. (batch_videos 2026-12-23)
+- In 897, a dead pope was dug up, dressed in his robes, seated on a throne, and put on trial by his successor. He was found guilty. His body was stripped of its robes and thrown into a river. (batch_videos 2026-12-23)
+- A park ranger named Roy Sullivan was struck by lightning seven times between 1942 and 1977. It took a toenail, his eyebrows, and set his hair on fire more than once. He survived every single strike. (batch_videos 2026-12-23)
+- In 1518, a woman in Strasbourg started dancing in the street and could not stop for days. Dozens joined her, then hundreds. Nobody ever proved why, and the city eventually hired musicians, hoping they would dance it out. (batch_videos 2026-12-23)
 - Pig War, 1859 (Instagram reel DhQiCQxy8rW, 2026-12-22)
 - Great Emu War, 1932 (YouTube Short XwM9pkQGveI, 2026-12-23)
 
 ## Ready
 
-- In 1518, a woman in Strasbourg started dancing in the street and could not stop for days. Dozens joined her, then hundreds. Nobody ever proved why, and the city eventually hired musicians, hoping they would dance it out.
-- In 1962, three girls at a school in Tanganyika started laughing and could not stop. It spread to 95 students, the school closed, and when they went home it spread to their villages. It lasted for months.
-- A park ranger named Roy Sullivan was struck by lightning seven times between 1942 and 1977. It took a toenail, his eyebrows, and set his hair on fire more than once. He survived every single strike.
-- In 897, a dead pope was dug up, dressed in his robes, seated on a throne, and put on trial by his successor. He was found guilty. His body was stripped of its robes and thrown into a river.
-- In 1835, a New York newspaper ran a series claiming a famous astronomer had found winged bat-people living on the Moon. Readers believed it for weeks. The paper never apologised, it just said it was a satire that got out of hand.
-- In the summer of 1858, London's river smelled so bad that Parliament soaked its curtains in chemicals and still could not work. The Great Stink forced the city to finally build a modern sewer system, in 18 days of debate.
-- Violet Jessop worked on the Olympic when it crashed, the Titanic when it sank, and the Britannic when it hit a mine. She survived all three sister ships, then kept working at sea until she retired.
-- During the Second World War, an American unit fought with inflatable tanks, fake radio traffic, and sound effects played from giant speakers. The Ghost Army fooled German forces into watching the wrong place, again and again.
-- In 1919, a huge tank in Boston burst and sent a wave of molasses through the streets faster than people could run. Buildings were flattened by syrup. For decades after, locals said the area still smelled sweet on hot days.
 - Two cousins in England photographed what looked like fairies dancing in their garden, and even Sherlock Holmes's creator believed them. They kept the secret for over 60 years. The fairies were paper cutouts held up with hatpins.
 - France once tried to change time itself. In 1793, a day became 10 hours, each hour 100 minutes, each minute 100 seconds. New clocks were made. Almost nobody used them, and the whole system was dropped within two years.
 - In 1814, a giant vat at a London brewery burst and sent a wave of beer through a poor neighbourhood, demolishing houses. Crowds arrived with pots and cups to collect it. The brewery was taken to court, and the jury called it an act of God.
-- A flight attendant named Vesna Vulovic fell more than 10,000 metres inside a broken section of a plane in 1972, and lived. She woke up in hospital asking for a cigarette, and later went back to work for the same airline.
-- In 1904, the Olympic marathon was run in brutal heat, on dusty roads, with almost no water. One runner rode in a car for part of the way, another was given strychnine by his trainers, and the winner had to be helped across the line.
-- Polish soldiers adopted an orphaned bear cub in Iran in 1942 and named him Wojtek. To take him with the unit, they officially enlisted him as a private with his own pay book. At Monte Cassino, he helped carry crates of artillery shells.
 - In 1918, a carrier pigeon named Cher Ami flew through enemy fire with a message from a surrounded American battalion. He was shot through the chest and leg, but still delivered the note that stopped friendly artillery from shelling them.
 - A stray dog wandered onto a Yale training field in 1917 and attached himself to an infantry unit. Smuggled to France, Sergeant Stubby warned soldiers of gas attacks, found wounded men, and came home one of the most decorated dogs of the war.
 - In 1739, Britain went to war with Spain in a conflict named after a captain's ear. Robert Jenkins said Spanish coast guards had cut it off years earlier. The War of Jenkins' Ear lasted almost a decade.
@@ -32,9 +39,6 @@ A batch of N videos needs N stories: the agent MUST top this bank up to at least
 - In the 1630s, Dutch traders became obsessed with rare tulip bulbs, signing contracts for flowers still in the ground. Prices climbed to absurd levels, then collapsed in February 1637. The tulips, unimpressed, bloomed anyway.
 - The shortest war in recorded history lasted about 38 minutes. In 1896, Zanzibar's new sultan refused British demands, British warships opened fire on his palace, and by the time breakfast would have ended, the war was over.
 - In 1925, a Greek soldier chased his stray dog across the border into Bulgaria and was shot. Greece invaded in response, the League of Nations stepped in, and the whole thing became known as the War of the Stray Dog.
-- A wealthy Toronto lawyer who died in 1926 left money to the woman who had the most children in the decade after his death. The Great Stork Derby ran for ten years, drew huge crowds and court fights, and ended with four mothers splitting the prize.
-- In 1945, a farmer in Colorado chopped off a chicken's head and the bird refused to die. Mike the Headless Chicken lived for 18 more months, toured the country as a sideshow, and was fed with an eyedropper.
-- Tsutomu Yamaguchi was in Hiroshima on a work trip when the atomic bomb fell in 1945. Badly burned, he went home to Nagasaki, and was there when the second bomb fell three days later. He survived both.
 - In 1848, a railroad worker named Phineas Gage survived an iron rod blasting through his skull. He walked away talking, but friends said the man who recovered was no longer quite the same person.
 - On Christmas Eve 1971, a plane broke apart over the Amazon rainforest. Seventeen-year-old Juliane Koepcke fell nearly two miles still strapped to her seat, survived, then walked through the jungle for 11 days until she found help.
 - In 1994, Italian athlete Mauro Prosperi got lost in a sandstorm during a desert ultramarathon in the Sahara. He survived nine days on bats, snakes and his own urine, and walked out of the desert in Algeria, hundreds of kilometres off course.
@@ -43,10 +47,101 @@ A batch of N videos needs N stories: the agent MUST top this bank up to at least
 - In 2017, a missing Oxford comma cost a Maine dairy company millions. A list in state law could be read two ways, truck drivers sued for overtime, and the court agreed the grammar was genuinely ambiguous. The company settled.
 - Nintendo was founded in 1889, decades before video games. It started by making hand-painted playing cards in Kyoto, and over the years tried taxis, instant rice and love hotels before Mario showed up.
 - Samsung began in 1938 as a small trading company selling dried fish, noodles and groceries. Its founder started with a truck and a few employees. The phones came much, much later.
-- Teaching began at Oxford in 1096, which makes the university older than the Aztec Empire. Tenochtitlan, the Aztec capital, was not founded until 1325, more than two centuries later.
 - Cleopatra lived closer in time to the iPhone than to the building of the Great Pyramid. The pyramid was already about 2,500 years old when she was born, older to her than she is to us.
 - Wombats poop in cubes. Their intestines shape the droppings into little blocks, which they stack around their territory as signposts. The cubes do not roll away, which is exactly the point.
 - An octopus has three hearts and blue blood. Two hearts pump blood to the gills, the third pumps it to the body, and that third heart stops beating when the octopus swims. Crawling is literally easier on its heart.
 - Archaeologists have found pots of honey in ancient Egyptian tombs that are thousands of years old and still edible. Honey is so low in water and so acidic that bacteria cannot grow in it. It basically never spoils.
 - Scotland's national animal is the unicorn. It has appeared on Scottish royal arms for centuries, chosen as a symbol of purity and power, and as the natural enemy of the lion on England's arms.
 - In 1977, astronomers picked up a powerful radio signal from deep space that lasted 72 seconds. One of them circled the printout and wrote Wow! in the margin. Nobody has ever found the signal again, or explained it.
+- In 1952, Albert Einstein was offered the presidency of Israel. He turned it down, saying he lacked the aptitude and experience for dealing with people. The offer was real, and so was the polite refusal.
+- A day on Venus lasts longer than a year on Venus. The planet spins so slowly that it finishes a trip around the Sun before it finishes one full turn. It also spins backwards compared with most planets.
+- The Eiffel Tower grows taller in summer. Heat makes its iron expand, adding roughly 15 centimetres to its height on hot days. In winter, it shrinks back down again.
+- Bananas are berries, but strawberries are not. Botanists classify fruit by how they develop from a flower, not by how they look in a shop. By that rule, grapes and tomatoes are berries too.
+- In 1965, a sandwich was smuggled into space. Astronaut John Young hid a corned beef sandwich in his spacesuit pocket and shared it in orbit. NASA was not amused, and loose crumbs in zero gravity became a serious topic.
+- Sea otters hold hands while they sleep so they do not drift away from each other. Mothers also wrap their pups in kelp like a tiny anchor. It is practical, not just cute.
+- The first oranges were not orange. Oranges from Southeast Asia were green, and warm climates can keep the skin green even when the fruit is ripe. The orange colour shows up more in cooler weather.
+- In 1930, a man named Charles Osborne started hiccuping and did not stop for 68 years. Doctors never found a cure that worked for long. The hiccups finally stopped on their own in 1990.
+- In 2016, an octopus named Inky escaped a New Zealand aquarium overnight, crossed the floor, and squeezed down a 50 metre drainpipe into the sea. Staff found only his wet tracks. He was never seen again.
+- A New Zealand sheep named Shrek hid in caves for six years to avoid being shorn. When he was finally caught in 2004, his wool weighed about 27 kilograms, enough for many suits.
+- For 20 years, a cat named Stubbs was honorary mayor of Talkeetna, Alaska. He had no real power, but tourists came from around the world to meet him and he drank water from a wine glass.
+- A dolphin named Pelorus Jack guided ships through a dangerous stretch of New Zealand water for more than 20 years. Sailors treated him like a pilot, and the government eventually passed a law to protect him.
+- Unsinkable Sam was a ship cat who survived the sinking of three warships during the Second World War. After the third, he retired to a home for sailors and never went to sea again.
+- In 1925, a sled dog named Togo led his team through a blizzard for more than 400 kilometres to deliver diphtheria medicine to Nome, Alaska. Balto ran the final leg and got the fame, but Togo ran the hardest part.
+- Hachiko waited at a Tokyo train station every day for his owner, even after the man died at work in 1925. He kept returning for almost ten years until his own death.
+- A tortoise named Timothy lived through the Crimean War era, both world wars, and died in 2004 at an estimated age of 160. She was thought male for most of her life, until an X-ray in the 1950s proved otherwise.
+- In 1888, a dog named Bamse joined a Norwegian naval ship as a crew member. He had his own helmet, rode the bus alone by showing a pass, and once pushed a sailor who had fallen into the water back to shore.
+- A cat named Félicette became the first cat in space in 1963, launched by France on a short suborbital flight. She landed safely by parachute and was known simply as C341 before the press gave her a name.
+- In 1971, a man named Gary Dahl sold pet rocks in cardboard boxes with air holes and a care manual. The joke gift made him a millionaire within months, then demand vanished just as fast.
+- The town of Monowi, Nebraska, has a population of one. Elsie Eiler is mayor, clerk, treasurer, librarian and bartender, and she files taxes to herself and grants her own liquor licence.
+- In 2008, a man in Japan realised someone was living secretly in his closet. A 58 year old woman had been there for a year, showering when he was out and leaving almost no trace.
+- A British soldier named Jack Churchill fought in the Second World War carrying a longbow, a claymore sword and bagpipes. He said any officer who went into action without his sword was improperly dressed.
+- In 2013, a man in Sweden tried to split an atom in his kitchen using radioactive material bought online. Police found his home reactor, arrested him, and he was fined for unauthorised handling of radiation.
+- Tardigrades, animals smaller than a grain of sand, have survived exposure to open space, extreme radiation, and temperatures near absolute zero by drying into a glass-like state and reviving when water returns.
+- Marie Curie's laboratory notebooks from the 1890s are still so radioactive that researchers who read them in Paris must wear protective clothing and sign a liability waiver first.
+- Iceland's Althing, founded around 930, is one of the world's oldest parliaments. Viking settlers gathered outdoors at Thingvellir each summer to make laws, settle disputes, and hear them recited aloud.
+- A mantis shrimp punches with club-like arms that accelerate faster than a bullet leaving a gun. The strike creates cavitation bubbles that collapse with heat, light, and a second shockwave.
+- In 1968, American businessman Robert McCulloch bought London Bridge, had it dismantled stone by stone, shipped to Arizona, and rebuilt it over a canal in Lake Havasu City.
+- An axolotl can regrow not only its limbs and tail, but also parts of its heart, spinal cord, and brain, usually without scarring. Scientists study it hoping to unlock similar repair in humans.
+- The platypus hunts underwater with its eyes, ears, and nostrils closed, sensing tiny electrical signals from prey through its bill. Males also carry venom in spurs on their hind feet.
+- Crows can remember individual human faces for years and warn other crows about people who threatened them. Some crows have also been recorded leaving small objects where people regularly feed them.
+- Builders of China's Great Wall mixed sticky rice soup with slaked lime to make mortar. The organic-inorganic blend proved so strong that sections have survived earthquakes and centuries of weathering.
+- Saturn's moon Enceladus sprays salty water from cracks near its south pole into space. Some of that spray falls back as snow, while some escapes and helps form one of Saturn's faint rings.
+- A blue whale's tongue can weigh as much as an elephant, and its heart is about the size of a small car. Despite that scale, it feeds mainly on tiny shrimp-like krill filtered through baleen.
+- Sloths move so slowly that algae grow in grooves in their fur, tinting them green and helping them blend into the rainforest canopy. The algae may also provide nutrients when sloths groom themselves.
+- Greenland sharks may live for around 400 years, growing barely a centimetre a year in the cold North Atlantic. A shark swimming today could have been born before the telescope was invented.
+- In ancient Pompeii, many homes had no kitchens, so residents bought hot food from street counters called thermopolia. Archaeologists found serving jars, paintings of food, and even remains of meals.
+- Roman concrete can heal small cracks when rainwater reaches pockets of lime inside it, forming new crystals that seal the damage. That chemistry helps explain why some Roman harbours still stand.
+- The first webcam watched a coffee pot. Cambridge researchers set it up in 1991 so they could check from their desks whether the Trojan Room coffee pot was full before walking over.
+- Sharks appeared more than 450 million years ago, long before trees or dinosaurs existed. They have survived all five major mass extinctions, outlasting countless species that once shared their oceans.
+- Horseshoe crabs have blue, copper-based blood that clots around certain bacterial toxins. For decades, that reaction has been used to test vaccines and medical devices for dangerous contamination.
+- Cuttlefish can change colour and texture in a fraction of a second to match sand, rock, or seaweed, even though they are thought to be colourblind. Their skin contains light-sensitive proteins too.
+- Koalas have fingerprints so similar to human ones that they can be hard to tell apart under a microscope. They likely evolved for gripping eucalyptus branches and carefully selecting leaves.
+- Reindeer eyes change colour with the seasons, from gold in summer to blue in winter. The shift helps them gather scarce Arctic light and spot predators and food in months of near darkness.
+- When Napoleon asked for rabbits to hunt, his men released tame farm rabbits that expected feeding. Instead of fleeing, the hungry crowd swarmed the emperor, climbing his legs in search of food.
+- Astronauts aboard the International Space Station see about 16 sunrises and sunsets every day as it circles Earth every 90 minutes at roughly 28,000 kilometres per hour.
+- The Moon is drifting away from Earth by about 3.8 centimetres a year. Laser reflectors left by Apollo astronauts let scientists measure the distance with millimetre precision.
+- Apollo's guidance computer stored software in rope memory, literally woven by hand. Wires threaded through or around magnetic cores represented ones and zeros, so the program could not be erased.
+- Voyager 1 carries a golden record with greetings in 55 languages, sounds of Earth, and music from different cultures. It is now billions of kilometres away in interstellar space.
+- Giraffes have only seven neck vertebrae, the same number as humans and most other mammals. Each bone is simply stretched enormously, with the longest reaching about 28 centimetres.
+- Peregrine falcons dive at more than 320 kilometres per hour, making them the fastest animals on Earth. Baffles in their nostrils slow incoming air so they can keep breathing during the stoop.
+- Sea cucumbers defend themselves by expelling sticky threads, and some species eject internal organs through their rear end to distract predators. The missing organs can grow back within weeks.
+- Isaac Newton left Cambridge when plague closed the university in 1665. During his time at home he developed key ideas on gravity, optics, and calculus that reshaped modern science.
+- In 1928, Alexander Fleming noticed a mould had killed bacteria around it on a forgotten dish. That mould produced penicillin, which later became the first widely used antibiotic.
+- The human brain uses roughly 20 watts of power while awake, enough to dimly power a light bulb, consuming about a fifth of the body's energy despite being only 2 percent of its weight.
+- Woolly mammoths were still alive when Egypt's Great Pyramid was built. A small population survived on Wrangel Island in the Arctic until roughly 1700 BCE, thousands of years after mainland herds vanished.
+- Honeybees can learn the concept of zero. In experiments, bees trained to choose the smaller number eventually picked an empty card over one dot, showing they understood nothing as a quantity.
+- In 132 AD, Zhang Heng built a bronze seismometer in China: when distant tremors shook it, a dragon dropped a ball into a frog's mouth below, pointing officials toward the earthquake's direction before messengers arrived.
+- Many Easter Island moai are not just heads. Excavations revealed full stone torsos buried up to their necks by soil, some carved with petroglyphs that were hidden underground for centuries.
+- Platypuses glow blue-green under ultraviolet light. Scientists discovered the fluorescence in museum specimens in 2020, though exactly how it helps these nocturnal, egg-laying mammals remains unclear.
+- A male Japanese pufferfish spends about a week sculpting a huge geometric circle in sand, decorating its ridges with shells. The pattern guides water flow and helps impress a mate.
+- Great frigatebirds can stay airborne for weeks over the ocean, taking tiny naps lasting seconds while gliding. They may sleep less than an hour a day without ever landing on water.
+- Cells taken from Henrietta Lacks in 1951 without her knowledge became the first immortal human cell line. HeLa cells later helped develop vaccines, cancer treatments and countless laboratory discoveries.
+- To prove stomach ulcers were caused by bacteria, Australian doctor Barry Marshall drank a culture of Helicobacter pylori in 1984, developed gastritis, then cured himself with antibiotics.
+- In 1961, Soviet doctor Leonid Rogozov was the only medic at an Antarctic station when his appendix inflamed. Using local anaesthetic and a mirror, he removed it himself and recovered.
+- Mathematician Gladys West modelled Earth's irregular shape from satellite data in the 1970s and 1980s. Her precise calculations became part of the foundation that made modern GPS navigation possible.
+- Film star Hedy Lamarr co-invented a frequency-hopping radio system in 1942 to guide torpedoes without jamming. The idea was ignored then, but later influenced Wi-Fi, Bluetooth and GPS.
+- Chinese scientist Tu Youyou searched ancient medical texts for malaria remedies and found sweet wormwood mentioned. Her extraction work produced artemisinin, now a cornerstone treatment saving millions.
+- Many Tibetans carry a version of the EPAS1 gene inherited from Denisovans, extinct human relatives. It helps their bodies cope with thin mountain air without dangerously thickening their blood.
+- The Bajau people of Southeast Asia, who dive for food, have unusually large spleens shaped by natural selection. A bigger spleen releases more oxygen-rich blood cells during long breath-hold dives.
+- Antarctica's Blood Falls pours rust-red water from a glacier because iron-rich brine, trapped underground for millions of years, oxidises when it finally reaches air and sunlight.
+- Lake Baikal in Siberia holds about a fifth of Earth's unfrozen fresh surface water and is home to the world's only exclusively freshwater seal species, the nerpa.
+- Venice stands on millions of wooden piles driven into lagoon mud. Starved of oxygen underwater, the timber did not rot; over centuries it hardened into a stone-like foundation.
+- Buried in Arctic permafrost, Svalbard's Global Seed Vault stores backup copies of over a million seed samples, a frozen insurance policy against war, disaster and crop disease.
+- Gobekli Tepe in Turkey was built about 11,500 years ago, before farming villages and pottery. Its carved stone pillars suggest hunter-gatherers organised large construction far earlier than expected.
+- A hand stencil in an Indonesian cave on Sulawesi is at least 45,500 years old, making it among the oldest known figurative artworks and evidence that early humans told stories in images.
+- Inca officials recorded taxes, census data and stores on quipu, bundles of knotted coloured strings. The knot positions encoded numbers in a decimal system that messengers carried across the empire.
+- Delhi's Iron Pillar has resisted rust for roughly 1,600 years. Its high phosphorus content helped form a protective surface layer, a metallurgical trick explained only in modern times.
+- Australia's superb lyrebird can imitate chainsaws, camera shutters and other birds with startling accuracy. Males weave these borrowed sounds into courtship displays to impress watching females.
+- A parasitic fungus infects carpenter ants, steers them to bite a leaf at a precise height, then grows a stalk from the dead ant's head to shower spores onto ants below.
+- Planarian flatworms can regrow a whole body from a tiny fragment, including a new brain. Experiments even suggest regenerated worms may retain some learned behaviour from before decapitation.
+- Elephants communicate through ground vibrations felt in their feet and trunks. A low rumble can travel kilometres through earth, warning distant herds long before airborne sound arrives.
+- A pistol shrimp snaps its oversized claw so fast it creates a collapsing bubble nearly as hot as the Sun's surface for an instant, stunning prey with a shockwave rather than a bite.
+- The kakapo, a flightless nocturnal parrot from New Zealand, breeds only every few years when rimu trees fruit heavily, which is one reason its recovery from near extinction is so slow.
+- Arctic terns migrate from pole to pole, flying roughly 70,000 kilometres a year between Arctic breeding grounds and Antarctic waters, chasing summer across the entire planet.
+- Mary Anning, a working-class fossil hunter in Lyme Regis, helped uncover the first complete Ichthyosaurus skeleton as a teenager and later a plesiosaur, reshaping science with little credit.
+- Charred scrolls from Herculaneum were buried by Vesuvius in AD 79 and crumble if unrolled. Using X-rays and AI, researchers have now read hidden Greek words inside one without opening it.
+- The Library of Alexandria is often imagined burning in one night, but it likely declined over centuries through funding cuts, politics and several fires. Knowledge usually leaks away slowly, not in a single blaze.
+- In 1908, something exploded over Siberia's Tunguska forest with the force of a large bomb, flattening about 80 million trees. No crater was found; a meteor airburst is the leading explanation.
+- A single strand of spider silk, scaled to the thickness of a pencil, could theoretically stop a flying jumbo jet. Weight for weight, some silks rival steel in tensile strength.
+- The Sahara was green about 6,000 years ago, dotted with lakes and grasslands where hippos and giraffes lived. Rock paintings in today's desert show swimmers in what is now one of Earth's driest places.
+- Scotland has more than 400 words and expressions for snow in Scots, from feefle, swirling snow, to flinkdrinkin, a light snow. Language stretches to name what people live with every winter.

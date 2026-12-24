@@ -343,3 +343,28 @@ def test_no_fixed_payoff_time_in_generated_variant():
     assert abs(sum(ss["scoring_weights"].values()) - 1.0) < 1e-6
     assert validate_spec(v["spec"]) == []
     assert 64.524 / 0.85 >= 75
+
+
+def test_new_radial_variants_start_blade_at_45_seed_untouched():
+    seed = copy.deepcopy(SEED)
+    assert seed["simulation"]["sensors"][0]["initial_angle_deg"] == -90
+    variants = generate_variants(seed, "2026-12-24", count=3)
+    for v in variants:
+        blade = v["spec"]["simulation"]["sensors"][0]
+        assert blade["initial_angle_deg"] == 45.0
+        assert v["changed_parameters"]["blade_initial_angle_deg"] == 45.0
+        assert_invariants(v["spec"])
+    # The seed spec itself is never rewritten.
+    assert seed["simulation"]["sensors"][0]["initial_angle_deg"] == -90
+
+
+def test_gear_variants_keep_inherited_blade_angle():
+    seed = copy.deepcopy(SEED)
+    seed["simulation"]["mover"] = {
+        "kind": "gear_ball", "angular_speed_rad_per_s": 2.0,
+        "gear": {"ring_teeth": 43, "ball_teeth": 12,
+                 "module_px": 20, "backlash": 0.92}}
+    variants = generate_variants(seed, "2026-12-24", count=2)
+    for v in variants:
+        assert v["spec"]["simulation"]["sensors"][0]["initial_angle_deg"] == -90
+        assert "blade_initial_angle_deg" not in v["changed_parameters"]

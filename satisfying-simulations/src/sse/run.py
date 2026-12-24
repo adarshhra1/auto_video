@@ -42,6 +42,26 @@ def file_sha256(path: Path) -> str:
 
 def load_and_validate_spec(spec_path: Path) -> dict[str, Any]:
     spec = json.loads(Path(spec_path).read_text(encoding="utf-8"))
+    # Beat-drop rule (2026-12-24): stamp effective pre/post speeds
+    # in memory so a legacy spec renders at >=4x post-drop speed
+    # and 70%/100% volume; the file on disk is not rewritten and
+    # direct validate_spec still fails a <4x record.
+    music = spec.get("music")
+    if isinstance(music, dict) and music.get("enabled"):
+        sim = spec.get("simulation") or {}
+        mover = sim.get("mover") or {}
+        base = mover.get("angular_speed_rad_per_s",
+                         mover.get("frequency_hz"))
+        if not isinstance(base, (int, float)) or not base:
+            blade = next(
+                (x for x in sim.get("sensors") or []
+                 if isinstance(x, dict) and x.get("id") == "blade"),
+                None)
+            base = (blade or {}).get("angular_speed_rad_per_s")
+        if isinstance(base, (int, float)) and base:
+            from sse.music import stamp_beat_drop_speeds
+
+            stamp_beat_drop_speeds(spec, float(base))
     errors = validate_spec(spec)
     if errors:
         raise ValueError("spec validation failed:\n" + "\n".join(f" - {e}" for e in errors))
@@ -128,10 +148,12 @@ def create_run(
         from sse.assets import load_asset
 
         meta = load_asset(str(requested_asset))
-        if meta.get("status") == "draft":
-            raise ValueError(
-                f"asset {requested_asset!r} is still a draft; complete Gate 1-2 and register it"
-            )
+        from sse.assets import AssetError, assert_asset_usable
+
+        try:
+            assert_asset_usable(meta)
+        except AssetError as exc:
+            raise ValueError(str(exc)) from exc
     runs_dir = Path(runs_dir or RUNS_DIR)
     vid = slugify(video_id or spec["video_id"])
     date_part = datetime.now().strftime("%Y-%m-%d")
@@ -163,6 +185,13 @@ def create_run(
                     f"{old.get('video_id')!r}, not {vid!r}; refusing reuse.")
         if not requested_asset and isinstance(old.get("asset"), dict):
             requested_asset = old["asset"].get("asset_id") or None
+        if requested_asset:
+            from sse.assets import AssetError, assert_asset_usable, load_asset
+
+            try:
+                assert_asset_usable(load_asset(str(requested_asset)))
+            except AssetError as exc:
+                raise ValueError(str(exc)) from exc
         for sub in RUN_SUBDIRS:
             (run_dir / sub).mkdir(parents=True, exist_ok=True)
         run_spec = run_dir / "spec.json"

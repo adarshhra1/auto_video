@@ -1,0 +1,67 @@
+{
+  "asset_id": "versus-split-arenas",
+  "name": "Versus Split Arenas",
+  "version": "1.0.0",
+  "status": "archived",
+  "archived_reason": "removed 2026-12-23: final four-asset cull; keep only Astrolabe Reliquary, Spiked Ball Arena, Sword Crowd Arena, Splitter Funnel Chamber in dashboard picker",
+  "archived_at": "2026-12-23T17:37:00+00:00",
+  "description": "Two-tone versus chamber with twin mini arenas above and a central splitter rod.",
+  "path": "assets/themes/versus-split-arenas",
+  "theme_module": "assets/themes/versus-split-arenas/theme.py",
+  "design_sheet": "assets/themes/versus-split-arenas/design_sheet.md",
+  "prototype_generator": "assets/themes/versus-split-arenas/make_design_prototypes.py",
+  "prototypes": [
+    "assets/themes/versus-split-arenas/prototypes/opening_scene.png",
+    "assets/themes/versus-split-arenas/prototypes/asset_sheet.png",
+    "assets/themes/versus-split-arenas/prototypes/representative_composition.png"
+  ],
+  "main_asset": "versus splitter rod",
+  "main_asset_image": "prototypes/hero_asset.png",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "rotating_sensor_splitter",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.sensors.blade",
+    "split_event": "blade_contact_begin"
+  },
+  "default_spec": null,
+  "source_run": null,
+  "palette": [
+    "#3FA9FF",
+    "#FF5C5C",
+    "#FFD640",
+    "#92FFAA",
+    "#FFFFFF",
+    "#4E5E8C"
+  ],
+  "background": "#0A0C16",
+  "generation_colors": [
+    "#3FA9FF",
+    "#FF5C5C",
+    "#FFD640",
+    "#92FFAA",
+    "#FFFFFF"
+  ],
+  "tags": [
+    "versus",
+    "split",
+    "mini-arenas",
+    "format-A",
+    "sensor-splitter"
+  ],
+  "reference_url": "https://www.instagram.com/reel/DMfImJBO_ua/",
+  "deletable": true,
+  "created_by": "reference-assets",
+  "notes": "Similar-not-copy recreation of a missing Notion simulation reference; no text/watermark. reference_url unknown at creation (no per-reference URL on disk), left null rather than invented. Standalone parameterized PIL theme materialized per theme; decor non-colliding.",
+  "created_at": "2026-12-23T14:02:15.091550+00:00",
+  "updated_at": "2026-12-23T14:02:15.091550+00:00",
+  "files": {
+    "assets/themes/versus-split-arenas/prototypes/hero_asset.png": "befc3557521e00788e669fb17f4d1458b8af7361b7efe18ca6704eba063ed2ba",
+    "assets/themes/versus-split-arenas/theme.py": "ef599b9f3360890d71d4dfc995ddec648794bafeffa5651c349adc20905ad54b",
+    "assets/themes/versus-split-arenas/design_sheet.md": "5de3efbfc628cd7cb0ddea4e66df7570abc50ebca8eedb4de3fc5b4600e20df8",
+    "assets/themes/versus-split-arenas/make_design_prototypes.py": "ef99eae47f2c3e37c579c95de36c8a441bad7ff7d8e308409208cc27b93a4a9a",
+    "assets/themes/versus-split-arenas/prototypes/opening_scene.png": "2c3866fbc7ba21767fe350e4c786b0d6e1ad90aa7211b9eb164a5f3f3be9446e",
+    "assets/themes/versus-split-arenas/prototypes/asset_sheet.png": "c71046a60d603d372ccc825bc43de86c0070cef84a279e63b66ad195748033ee",
+    "assets/themes/versus-split-arenas/prototypes/representative_composition.png": "d99cbb50ccfafad57e83fc1853e87b11f41cf0299670aec9941607591d43535d"
+  }
+}

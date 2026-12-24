@@ -1,0 +1,73 @@
+{
+  "asset_id": "break-glass-chamber",
+  "name": "Break Glass Chamber",
+  "version": "1.1.0",
+  "status": "archived",
+  "description": "Split cracked-glass chamber whose two panes are pressed inward from opposite walls.",
+  "path": "assets/themes/break-glass-chamber",
+  "theme_module": "assets/themes/break-glass-chamber/theme.py",
+  "design_sheet": "assets/themes/break-glass-chamber/design_sheet.md",
+  "prototype_generator": "assets/themes/break-glass-chamber/make_design_prototypes.py",
+  "prototypes": [
+    "assets/themes/break-glass-chamber/prototypes/opening_scene.png",
+    "assets/themes/break-glass-chamber/prototypes/asset_sheet.png",
+    "assets/themes/break-glass-chamber/prototypes/representative_composition.png"
+  ],
+  "main_asset": "glass press panels",
+  "main_asset_image": "prototypes/hero_asset.png",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "side_press",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.mover",
+    "split_event": "mover_contact_begin",
+    "mover_defaults": {
+      "kind": "side_press",
+      "stroke_px": 450,
+      "frequency_hz": 0.6,
+      "base_frequency_hz": 0.6
+    }
+  },
+  "default_spec": null,
+  "source_run": null,
+  "palette": [
+    "#7EE8FA",
+    "#FFFFFF",
+    "#FFD640",
+    "#FF7AC2",
+    "#92FFAA",
+    "#3E6B7A"
+  ],
+  "background": "#061014",
+  "generation_colors": [
+    "#7EE8FA",
+    "#FFFFFF",
+    "#FFD640",
+    "#FF7AC2",
+    "#92FFAA"
+  ],
+  "tags": [
+    "glass",
+    "cracks",
+    "split-panes",
+    "format-A",
+    "impact-splitter"
+  ],
+  "reference_url": "https://www.instagram.com/reel/DeCrZD8ofxP/",
+  "deletable": true,
+  "created_by": "reference-assets",
+  "notes": "Similar-not-copy recreation of a missing Notion simulation reference; no text/watermark. reference_url unknown at creation (no per-reference URL on disk), left null rather than invented. Standalone parameterized PIL theme materialized per theme; decor non-colliding.",
+  "created_at": "2026-12-23T14:02:15.091550+00:00",
+  "updated_at": "2026-12-23T16:51:19+00:00",
+  "files": {
+    "assets/themes/break-glass-chamber/theme.py": "56916b410eff9415a5b1042de2ced9db527debcbf7fb1d73be0083912f5164e0",
+    "assets/themes/break-glass-chamber/design_sheet.md": "9cc36321ce84968c3c9dec92e4ec43cb3c7e110a87b01fd60b994771850f3f54",
+    "assets/themes/break-glass-chamber/make_design_prototypes.py": "e216b11fd396fcc3f882a4613a7ecd9428d33d270553d1a60507e70bd7ad71ba",
+    "assets/themes/break-glass-chamber/prototypes/hero_asset.png": "7624f0d058f247c00741d3145fca6993ad2595e9c56cf2c5f7502a326a253a55",
+    "assets/themes/break-glass-chamber/prototypes/opening_scene.png": "b124fac2d8caca85aecf9e65815043d305d0c2b99ea310a6ef10e8e002b23780",
+    "assets/themes/break-glass-chamber/prototypes/asset_sheet.png": "5be63bd52ab3e058a14b27860cf3f2be26394114067f559fa4403226fcf3129e",
+    "assets/themes/break-glass-chamber/prototypes/representative_composition.png": "0c990dac6603444b3002d7b737064927743bb318c6a1d3605a97746b0c666fbd"
+  },
+  "archived_reason": "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing repeated contact across the chamber",
+  "archived_at": "2026-12-23T16:51:19+00:00"
+}

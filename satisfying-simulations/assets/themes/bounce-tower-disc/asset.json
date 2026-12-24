@@ -1,0 +1,73 @@
+{
+  "asset_id": "bounce-tower-disc",
+  "name": "Bounce Tower Disc",
+  "version": "1.0.0",
+  "status": "archived",
+  "description": "Stacked coloured bounce discs tower over a floor hammer that strikes upward on every cycle.",
+  "path": "assets/themes/bounce-tower-disc",
+  "theme_module": "assets/themes/bounce-tower-disc/theme.py",
+  "design_sheet": "assets/themes/bounce-tower-disc/design_sheet.md",
+  "prototype_generator": "assets/themes/bounce-tower-disc/make_design_prototypes.py",
+  "prototypes": [
+    "assets/themes/bounce-tower-disc/prototypes/opening_scene.png",
+    "assets/themes/bounce-tower-disc/prototypes/asset_sheet.png",
+    "assets/themes/bounce-tower-disc/prototypes/representative_composition.png"
+  ],
+  "main_asset": "tower disc hammer",
+  "main_asset_image": "prototypes/hero_asset.png",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "bottom_hammer",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.mover",
+    "split_event": "mover_contact_begin",
+    "mover_defaults": {
+      "kind": "bottom_hammer",
+      "stroke_px": 160,
+      "frequency_hz": 0.7,
+      "base_frequency_hz": 0.7
+    }
+  },
+  "default_spec": null,
+  "source_run": null,
+  "palette": [
+    "#FFD640",
+    "#FF7AC2",
+    "#64E0FF",
+    "#92FFAA",
+    "#FF8A5C",
+    "#4A3E8C"
+  ],
+  "background": "#0B0A18",
+  "generation_colors": [
+    "#FFD640",
+    "#FF7AC2",
+    "#64E0FF",
+    "#92FFAA",
+    "#FF8A5C"
+  ],
+  "tags": [
+    "tower",
+    "discs",
+    "bounce",
+    "format-A",
+    "impact-splitter"
+  ],
+  "reference_url": "https://www.instagram.com/reel/Dgjs3AlCAbe/",
+  "deletable": true,
+  "created_by": "reference-assets",
+  "notes": "Similar-not-copy recreation of a missing Notion simulation reference; no text/watermark. reference_url unknown at creation (no per-reference URL on disk), left null rather than invented. Standalone parameterized PIL theme materialized per theme; decor non-colliding.",
+  "created_at": "2026-12-23T14:02:15.091550+00:00",
+  "updated_at": "2026-12-23T16:51:19+00:00",
+  "files": {
+    "assets/themes/bounce-tower-disc/prototypes/hero_asset.png": "a15a12e9176fd2f8f8068169113905a331d38ca3fc962098cc4d73c3b0d06e88",
+    "assets/themes/bounce-tower-disc/theme.py": "660e82a6c27bb109a5bdad699e3f943a352cf9d40eccc07ff3e69797107e71da",
+    "assets/themes/bounce-tower-disc/design_sheet.md": "23807b2ab6ce1d60ce2f063ef0f528f468a8b4bb80bd9daaa55a8b7119d7f049",
+    "assets/themes/bounce-tower-disc/make_design_prototypes.py": "48a482a1a541ea493d90d72c83bcdb9b5568da82ab9291b3fbc7b2bae8cbb2c3",
+    "assets/themes/bounce-tower-disc/prototypes/opening_scene.png": "56cfc7582d0c84dcf772e517a0c680f8e2e805cd6ad8a0e9c15cb362ab1bea3b",
+    "assets/themes/bounce-tower-disc/prototypes/asset_sheet.png": "2b74090bcfda9f1b1e211ceee27f4f99ea603876db9ebe64168d75ee92cde410",
+    "assets/themes/bounce-tower-disc/prototypes/representative_composition.png": "3024e6eca046da968fab280fd8ab64926ee3adae332b125fca642a10a8e1b3e2"
+  },
+  "archived_reason": "removed 2026-12-23: no rotating/orbiting sweeper guaranteeing repeated contact across the chamber",
+  "archived_at": "2026-12-23T16:51:19+00:00"
+}

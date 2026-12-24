@@ -5,3 +5,7 @@ pymunk==7.4.0
 pytest==9.2.0
 cffi==2.1.1
 pycparser==3.12
+# Music pool beat analysis (music_pool.py). Optional at runtime: if librosa
+# is not importable, analyse_beats falls back to ffmpeg + onset
+# autocorrelation. Range pin so a numpy bump does not break the whole venv.
+librosa>=0.10.2

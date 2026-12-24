@@ -41,6 +41,7 @@ def _round_frame(snapshot: dict[str, Any], frame_index: int, decimals: int, even
             "vx": _round(ent["vx"], decimals),
             "vy": _round(ent["vy"], decimals),
             "angle": _round(ent["angle"], decimals),
+            **({"color": ent["color"]} if ent.get("color") else {}),
         })
     return {
         "frame_index": int(frame_index),
@@ -49,8 +50,16 @@ def _round_frame(snapshot: dict[str, Any], frame_index: int, decimals: int, even
         "state": snapshot["state"],
         "entity_count": int(snapshot["entity_count"]),
         "fill_ratio": _round(snapshot["fill_ratio"], decimals),
+        "packed_percent": _round(snapshot.get("packed_percent", 0), decimals),
         "blade_angle": None if snapshot["blade_angle"] is None else _round(snapshot["blade_angle"], decimals),
+        "movers": [{"id": item["id"], "x": _round(item["x"], decimals),
+                    "y": _round(item["y"], decimals),
+                    "angle": _round(item["angle"], decimals)}
+                   for item in snapshot.get("movers", [])],
         "event_range": list(event_range),
+        "formation_phase": snapshot.get("formation_phase"),
+        "formation_mean_error_px": snapshot.get("formation_mean_error_px"),
+        "disc_bounce": snapshot.get("disc_bounce"),
         "entities": entities,
     }
 
@@ -64,13 +73,31 @@ def canonical_state_hash(frames: list[dict[str, Any]]) -> str:
 
 
 def _expected_counts_by_event(events: list[dict[str, Any]]) -> list[tuple[int, int]]:
-    """Return (step_index, expected_count) checkpoints after each accepted split."""
-    count = 1
-    checkpoints: list[tuple[int, int]] = [(0, 1)]
+    """Return (step_index, expected_count) checkpoints from count events.
+
+    Split videos spawn one ball, then each accepted split adds one.
+    Formation videos spawn the whole formation at once (e.g. 536 balls),
+    recorded as one accepted ``spawn`` event with ``entity_count_after``.
+    Trust that recorded count instead of assuming every video starts at 1.
+    """
+    count: int | None = None
+    checkpoints: list[tuple[int, int]] = []
     for event in events:
-        if event["type"] == "split" and event["accepted"] is True:
-            count += 1
+        if event.get("accepted") is not True:
+            continue
+        after = event.get("entity_count_after")
+        if event["type"] == "spawn":
+            count = int(after) if isinstance(after, int) else (count or 0) + 1
             checkpoints.append((int(event["step_index"]), count))
+        elif event["type"] == "split":
+            count = int(after) if isinstance(after, int) else (count or 1) + 1
+            checkpoints.append((int(event["step_index"]), count))
+    if not checkpoints:
+        return [(0, 1)]
+    if checkpoints[0][0] > 0:
+        # No spawn event recorded (legacy split log): one ball before
+        # the first split checkpoint.
+        checkpoints.insert(0, (0, max(1, checkpoints[0][1] - 1)))
     return checkpoints
 
 
@@ -101,14 +128,11 @@ def bake_simulation(
         engine.advance_to_time(target_time)
         frame_index += 1
         if frame_index > max_frames:
-            raise BakeError("bake exceeded configured duration before reaching payoff/hold")
+            raise BakeError("bake exceeded configured duration")
 
     if engine.state == "invalid":
         raise BakeError(f"simulation invalid during bake: {engine.invalid_reason}")
-    if not engine.payoff_reached or engine.burst_time is None:
-        raise BakeError("payoff was not reached naturally within duration_seconds")
-    if frame_index >= max_frames:
-        raise BakeError("bake never reached terminal hold")
+    # No burst within duration is a valid ending; bake what happened.
 
     events = engine.event_log.events
     if len(events) != event_cursor:
@@ -131,8 +155,6 @@ def bake_simulation(
             raise BakeError(f"frame {frame['frame_index']} entity list length mismatch")
     if frames[-1]["entity_count"] != engine.entity_count:
         raise BakeError("final baked count does not match final simulation count")
-    if engine.safety_violations:
-        raise BakeError(f"simulation hit safety limits: {engine.safety_violations[:3]}")
 
     state_hash = canonical_state_hash(frames)
     event_hash = engine.event_log.sha256()
@@ -151,22 +173,26 @@ def bake_simulation(
         "event_log_sha256": event_hash,
         "event_count": len(events),
         "first_split_time_s": engine.first_split_time,
+        "burst_time_s": engine.burst_time,
         "payoff_time_s": engine.burst_time,
         "post_burst_hold_seconds": engine.hold_seconds,
         "peak_entity_count": max(frame["entity_count"] for frame in frames),
+        "packed_capacity_count": engine.packed_capacity_count,
+        "burst_packed_percent": engine.burst_packed_percent,
+        "peak_packed_percent": max((f.get("packed_percent") or 0) for f in frames),
         "final_entity_count": frames[-1]["entity_count"],
         "safety_violations": engine.safety_violations,
         "bake_validation": {
             "entity_count_matches_events": True,
             "final_count_matches_simulation": True,
-            "no_safety_violations": True,
+            "terminal_state_recorded": True,
         },
         "loop_transition": {
             "type": "fade_to_frame0",
             "seconds": LOOP_TRANSITION_SECONDS,
             "frames": int(round(LOOP_TRANSITION_SECONDS * fps)),
             "presentation_only": True,
-            "after_physical_payoff_hold": True,
+            "after_burst_hold": engine.burst_time is not None,
         },
     }
     result = {

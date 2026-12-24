@@ -8,7 +8,7 @@ from typing import Any
 
 REQUIRED_EVENT_TYPES = {
     "spawn", "split", "collision", "elimination", "state_transition",
-    "payoff_trigger", "burst", "reset", "safety_limit", "rejected_event",
+    "burst_trigger", "payoff_trigger", "burst", "reset", "safety_limit", "rejected_event",
 }
 
 EVENT_FIELDS = (
@@ -56,6 +56,10 @@ class EventLog:
         fill_ratio_after: float | None = None,
         result_entity_ids: list[str] | None = None,
     ) -> dict[str, Any]:
+        # Canonical name is burst_trigger; payoff_trigger is the legacy
+        # name in existing run event logs and is normalized on write.
+        if event_type == "payoff_trigger":
+            event_type = "burst_trigger"
         if event_type not in REQUIRED_EVENT_TYPES:
             raise ValueError(f"unknown event type {event_type!r}")
         event = {

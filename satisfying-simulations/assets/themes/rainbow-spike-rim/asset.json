@@ -1,0 +1,77 @@
+{
+  "asset_id": "rainbow-spike-rim",
+  "name": "Rainbow Spike Rim",
+  "version": "1.0.0",
+  "status": "archived",
+  "archived_reason": "removed 2026-12-23: final four-asset cull; keep only Astrolabe Reliquary, Spiked Ball Arena, Sword Crowd Arena, Splitter Funnel Chamber in dashboard picker",
+  "archived_at": "2026-12-23T17:37:00+00:00",
+  "description": "Rainbow inward spike rim with a spiked gear ball rolling and meshing inside it.",
+  "path": "assets/themes/rainbow-spike-rim",
+  "theme_module": "assets/themes/rainbow-spike-rim/theme.py",
+  "design_sheet": "assets/themes/rainbow-spike-rim/design_sheet.md",
+  "prototype_generator": "assets/themes/rainbow-spike-rim/make_design_prototypes.py",
+  "prototypes": [
+    "assets/themes/rainbow-spike-rim/prototypes/opening_scene.png",
+    "assets/themes/rainbow-spike-rim/prototypes/asset_sheet.png",
+    "assets/themes/rainbow-spike-rim/prototypes/representative_composition.png"
+  ],
+  "main_asset": "rainbow spiked gear ball",
+  "main_asset_image": "prototypes/hero_asset.png",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "gear_ball_splitter",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.mover.gear",
+    "split_event": "blade_contact_begin",
+    "mover_defaults": {
+      "kind": "gear_ball",
+      "angular_speed_rad_per_s": 2.0,
+      "gear": {
+        "ring_teeth": 43,
+        "ball_teeth": 12,
+        "module_px": 20,
+        "backlash": 0.92
+      }
+    }
+  },
+  "default_spec": null,
+  "source_run": null,
+  "palette": [
+    "#FF5C5C",
+    "#FFD640",
+    "#92FFAA",
+    "#64E0FF",
+    "#FF5CC8",
+    "#5E4A8C"
+  ],
+  "background": "#0B0714",
+  "generation_colors": [
+    "#FF5C5C",
+    "#FFD640",
+    "#92FFAA",
+    "#64E0FF",
+    "#FF5CC8"
+  ],
+  "tags": [
+    "rainbow",
+    "spikes",
+    "gear",
+    "format-A",
+    "sensor-splitter"
+  ],
+  "reference_url": "https://www.instagram.com/reel/DZ-3ZCXIdue/",
+  "deletable": true,
+  "created_by": "reference-assets",
+  "notes": "Similar-not-copy recreation of a missing Notion simulation reference; no text/watermark. reference_url unknown at creation (no per-reference URL on disk), left null rather than invented. Standalone parameterized PIL theme materialized per theme; decor non-colliding.",
+  "created_at": "2026-12-23T14:02:15.091550+00:00",
+  "updated_at": "2026-12-23T14:02:15.091550+00:00",
+  "files": {
+    "assets/themes/rainbow-spike-rim/prototypes/hero_asset.png": "5ddbbba822910efa75ad45a7f3f0b2ba678fe518194f8aebf2ce710967b910c0",
+    "assets/themes/rainbow-spike-rim/theme.py": "124e098e61ec5ea85c46170b40dfda3f5d6b3c20f818a56b86f872a24de592e2",
+    "assets/themes/rainbow-spike-rim/design_sheet.md": "f2a753b9fa491bff49252e14c521beaaf1218c1414efcbb51c915b17cc1d18a0",
+    "assets/themes/rainbow-spike-rim/make_design_prototypes.py": "21b4c411f720861074fe4b115e7c9c25f00e093afa6741db2112a5151b9ba5a6",
+    "assets/themes/rainbow-spike-rim/prototypes/opening_scene.png": "51b19e1a3c33590a02b3913e45147a16c0c6dec091c08eed1a690d373263fca6",
+    "assets/themes/rainbow-spike-rim/prototypes/asset_sheet.png": "1b5feb98fe10dd8606f45cef8870119588a452a91375f4d4fc20b7263689a598",
+    "assets/themes/rainbow-spike-rim/prototypes/representative_composition.png": "122ef463bb81011e5bb10a0ec75e150847e65be8b05bcf2d1e163588b4efcdd6"
+  }
+}

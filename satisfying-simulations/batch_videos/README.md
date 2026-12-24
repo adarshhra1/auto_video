@@ -8,7 +8,7 @@ changes to it, each change = one new JSON = one video. The next batch
 seeds from the last variant made. **Agents do not check/watch the
 videos** — no visual QA, no contact sheets, no payoff judgement.
 Create JSON + assets, run the pipeline, technical success checks only.
-Adarsh checks payoff himself.
+Adarsh checks the result himself.
 
 **First-run gate: do not execute a batch until Adarsh explicitly says
 go.** Setup was completed 2026-12-23 without running it.
@@ -315,18 +315,20 @@ cleanup/delete (Adarsh only).
 ### Studio dashboard (2026-12-23)
 
 `review_server.py` (logic/endpoints) + `review_ui.py` (inline CSS/JS,
-system fonts, no external assets, 127.0.0.1 only). Restart after any
-edit: Ctrl+C in its terminal, then
-`cd satisfying-simulations && ../.venv/bin/python review_server.py`,
-open http://127.0.0.1:8766 (hard-refresh if stale).
+system fonts, no external assets, 127.0.0.1 only). Start with
+`../.venv/bin/python review_server.py --reload` (also enabled by
+`start-review.command`). Python edits reload automatically when jobs are idle;
+refresh http://127.0.0.1:8766 to see updates.
 
 Sidebar views: Pipeline (stat cards JSONs/Rendering/Awaiting review/
 Approved/Uploaded/Failed/Caption bank/Instagram, stage filter,
 search `/`, sort, grid/list `g`, bulk actions per stage), Jobs Queue
 (progress bars, logs, cancel queued, clear finished), Caption Bank
-(ready/used, add story), Create JSONs (count+date queues runner
-`plan` argv job; mutation multi-select creates next-variant JSONs
-from the chosen seed; JSONs only, never renders/uploads), Activity
+(ready/used, add story), Create JSONs (count is ALWAYS the total created; selected mutations
+are a pool cycled in order, none selected = full catalog pool;
+combine toggle applies all selected mutations to each JSON; live
+preview e.g. "Will create 8 JSONs: ... x2 cycles"; JSONs only,
+never renders/uploads), Activity
 (decisions/uploads/batches/jobs), Settings (default privacy/
 platform/layout/sort/made-for-kids/notify saved to
 `dashboard_settings.json`, Instagram OAuth status + seed changer),
@@ -358,3 +360,19 @@ seed search never rejects or scores payoff timing (legacy fields are
 ignored if present). Remaining scoring weights are renormalized to 1.0,
 min quality score stays 75. Duration/export range remains only as a
 video-length sanity bound.
+
+## Music in batches (2026-12-23)
+
+`plan` assigns one music-pool track per JSON by default (dashboard
+setting `music_enabled_default`; `--no-music` skips), auto-fetching
+first if the pool is short (cap 10 active; NCS signed-out allowance
+3/day makes partial fetches normal). Manifest variants carry
+`music_track_id`, `music{enabled,title,artist,source,bpm,
+credit_text,reason}` and `music_reason`; caption files carry the
+exact credit after story + hashtags. A variant with no track is
+planned `music.enabled=false` with the pending reason — fetch in
+the dashboard Music tab, then re-roll/toggle music on in its
+drawer. `run --execute` marks the track used only after a YouTube
+receipt (video_id/url) is recorded, and releases tracks of
+rejected variants. Used songs are deleted only by Adarsh's
+dashboard **Delete used songs** button, never by the runner.

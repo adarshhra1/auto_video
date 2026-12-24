@@ -1,0 +1,101 @@
+[
+  {
+    "id": "fca67427",
+    "action": "render",
+    "name": "batch-20261223-03-bounce-strong-3",
+    "category": "render",
+    "status": "done",
+    "log": "$ /Users/adarsh/Everything/auto_videos/.venv/bin/python batch_videos/runner.py run --execute --only batch-20261223-03-bounce-strong-3 --date 2026-12-23 --count 29 --render-only --force-render\nrendering batch-20261223-03-bounce-strong-3 (force=True) ...\n+ /Users/adarsh/Everything/auto_videos/.venv/bin/python build_video.py /Users/adarsh/Everything/auto_videos/satisfying-simulations/batch_videos/batches/2026-12-23/specs/batch-20261223-03-bounce-strong-3.json\nyoutube done 6/29; upload-gate skipped (not approved): []; instagram blocked/failed: ['batch-20261223-01-sword-slower', 'batch-20261223-01-sword-slower-sword-pulse', 'batch-20261223-01-sword-slower-gravity-heavy', 'batch-20261223-01-sword-slower-gravity-light', 'batch-20261223-01-sword-slower-gravity-light-sword-slower', 'batch-20261223-01-sword-slower-gravity-light-sword-multi-sine', 'batch-20261223-01-sword-slower-gravity-light-sword-pulse', 'batch-20261223-01-sword-slower-gravity-light-sword-gravity-mild', 'batch-20261223-01-sword-slower-gravity-light-sword-gravity-strong', 'batch-20261223-01-sword-slower-gravity-light-sword-slower-2', 'batch-20261223-01-sword-slower-gravity-light-sword-pulse-2', 'batch-20261223-01-sword-slower-gravity-light-sword-gravity-mild-2', 'batch-20261223-01-sword-slower-gravity-light-sword-gravity-strong-2', 'batch-20261223-01-sword-slower-gravity-light-ball-slippery', 'batch-20261223-01-sword-gravity-strong', 'batch-20261223-01-sword-ramp-up', 'batch-20261223-01-sword-slower-2', 'batch-20261223-02-sword-mid', 'batch-20261223-03-bounce-strong', 'batch-20261223-01-sword-slower-3', 'batch-20261223-02-sword-mid-2', 'batch-20261223-03-bounce-strong-2', 'batch-20261223-01-sword-slower-4', 'batch-20261223-01-sword-slower-5', 'batch-20261223-02-sword-mid-3', 'batch-20261223-03-bounce-strong-3']\n",
+    "created_at": 1798030742.748721,
+    "started_at": 1798030742.748886,
+    "finished_at": 1798030861.333121,
+    "options": {
+      "privacy": "public",
+      "made_for_kids": false,
+      "notify_subscribers": false
+    },
+    "depends_on": null,
+    "commands": [
+      [
+        "/Users/adarsh/Everything/auto_videos/.venv/bin/python",
+        "batch_videos/runner.py",
+        "run",
+        "--execute",
+        "--only",
+        "batch-20261223-03-bounce-strong-3",
+        "--date",
+        "2026-12-23",
+        "--count",
+        "29",
+        "--render-only",
+        "--force-render"
+      ]
+    ]
+  },
+  {
+    "id": "1e6b5fab",
+    "action": "render",
+    "name": "batch-20261223-02-sword-mid-3",
+    "category": "render",
+    "status": "done",
+    "log": "$ /Users/adarsh/Everything/auto_videos/.venv/bin/python batch_videos/runner.py run --execute --only batch-20261223-02-sword-mid-3 --date 2026-12-23 --count 29 --render-only --force-render\nrendering batch-20261223-02-sword-mid-3 (force=True) ...\n+ /Users/adarsh/Everything/auto_videos/.venv/bin/python build_video.py /Users/adarsh/Everything/auto_videos/satisfying-simulations/batch_videos/batches/2026-12-23/specs/batch-20261223-02-sword-mid-3.json\nyoutube done 6/29; upload-gate skipped (not approved): []; instagram blocked/failed: ['batch-20261223-01-sword-slower', 'batch-20261223-01-sword-slower-sword-pulse', 'batch-20261223-01-sword-slower-gravity-heavy', 'batch-20261223-01-sword-slower-gravity-light', 'batch-20261223-01-sword-slower-gravity-light-sword-slower', 'batch-20261223-01-sword-slower-gravity-light-sword-multi-sine', 'batch-20261223-01-sword-slower-gravity-light-sword-pulse', 'batch-20261223-01-sword-slower-gravity-light-sword-gravity-mild', 'batch-20261223-01-sword-slower-gravity-light-sword-gravity-strong', 'batch-20261223-01-sword-slower-gravity-light-sword-slower-2', 'batch-20261223-01-sword-slower-gravity-light-sword-pulse-2', 'batch-20261223-01-sword-slower-gravity-light-sword-gravity-mild-2', 'batch-20261223-01-sword-slower-gravity-light-sword-gravity-strong-2', 'batch-20261223-01-sword-slower-gravity-light-ball-slippery', 'batch-20261223-01-sword-gravity-strong', 'batch-20261223-01-sword-ramp-up', 'batch-20261223-01-sword-slower-2', 'batch-20261223-02-sword-mid', 'batch-20261223-03-bounce-strong', 'batch-20261223-01-sword-slower-3', 'batch-20261223-02-sword-mid-2', 'batch-20261223-03-bounce-strong-2', 'batch-20261223-01-sword-slower-4', 'batch-20261223-01-sword-slower-5', 'batch-20261223-02-sword-mid-3', 'batch-20261223-03-bounce-strong-3']\n",
+    "created_at": 1798030741.3748548,
+    "started_at": 1798030741.374951,
+    "finished_at": 1798030864.542507,
+    "options": {
+      "privacy": "public",
+      "made_for_kids": false,
+      "notify_subscribers": false
+    },
+    "depends_on": null,
+    "commands": [
+      [
+        "/Users/adarsh/Everything/auto_videos/.venv/bin/python",
+        "batch_videos/runner.py",
+        "run",
+        "--execute",
+        "--only",
+        "batch-20261223-02-sword-mid-3",
+        "--date",
+        "2026-12-23",
+        "--count",
+        "29",
+        "--render-only",
+        "--force-render"
+      ]
+    ]
+  },
+  {
+    "id": "01e2eae4",
+    "action": "render",
+    "name": "batch-20261223-01-sword-slower-5",
+    "category": "render",
+    "status": "done",
+    "log": "$ /Users/adarsh/Everything/auto_videos/.venv/bin/python batch_videos/runner.py run --execute --only batch-20261223-01-sword-slower-5 --date 2026-12-23 --count 29 --render-only --force-render\nrendering batch-20261223-01-sword-slower-5 (force=True) ...\n+ /Users/adarsh/Everything/auto_videos/.venv/bin/python build_video.py /Users/adarsh/Everything/auto_videos/satisfying-simulations/batch_videos/batches/2026-12-23/specs/batch-20261223-01-sword-slower-5.json\nyoutube done 6/29; upload-gate skipped (not approved): []; instagram blocked/failed: ['batch-20261223-01-sword-slower', 'batch-20261223-01-sword-slower-sword-pulse', 'batch-20261223-01-sword-slower-gravity-heavy', 'batch-20261223-01-sword-slower-gravity-light', 'batch-20261223-01-sword-slower-gravity-light-sword-slower', 'batch-20261223-01-sword-slower-gravity-light-sword-multi-sine', 'batch-20261223-01-sword-slower-gravity-light-sword-pulse', 'batch-20261223-01-sword-slower-gravity-light-sword-gravity-mild', 'batch-20261223-01-sword-slower-gravity-light-sword-gravity-strong', 'batch-20261223-01-sword-slower-gravity-light-sword-slower-2', 'batch-20261223-01-sword-slower-gravity-light-sword-pulse-2', 'batch-20261223-01-sword-slower-gravity-light-sword-gravity-mild-2', 'batch-20261223-01-sword-slower-gravity-light-sword-gravity-strong-2', 'batch-20261223-01-sword-slower-gravity-light-ball-slippery', 'batch-20261223-01-sword-gravity-strong', 'batch-20261223-01-sword-ramp-up', 'batch-20261223-01-sword-slower-2', 'batch-20261223-02-sword-mid', 'batch-20261223-03-bounce-strong', 'batch-20261223-01-sword-slower-3', 'batch-20261223-02-sword-mid-2', 'batch-20261223-03-bounce-strong-2', 'batch-20261223-01-sword-slower-4', 'batch-20261223-01-sword-slower-5', 'batch-20261223-02-sword-mid-3', 'batch-20261223-03-bounce-strong-3']\n",
+    "created_at": 1798030737.09696,
+    "started_at": 1798030737.0971289,
+    "finished_at": 1798030801.224083,
+    "options": {
+      "privacy": "public",
+      "made_for_kids": false,
+      "notify_subscribers": false
+    },
+    "depends_on": null,
+    "commands": [
+      [
+        "/Users/adarsh/Everything/auto_videos/.venv/bin/python",
+        "batch_videos/runner.py",
+        "run",
+        "--execute",
+        "--only",
+        "batch-20261223-01-sword-slower-5",
+        "--date",
+        "2026-12-23",
+        "--count",
+        "29",
+        "--render-only",
+        "--force-render"
+      ]
+    ]
+  }
+]

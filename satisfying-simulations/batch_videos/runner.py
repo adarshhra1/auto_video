@@ -48,6 +48,19 @@ Rejected/superseded variants are cleanup-eligible only when Adarsh
 himself triggers cleanup; awaiting and approved-pending-upload
 never are. Nothing is ever deleted automatically.
 
+Music (2026-12-23): plan assigns one pool track per JSON by default
+(dashboard setting music_enabled_default, --no-music to skip) and
+picks its calm->chaos segment (quiet first ~11-16 s, then the drop).
+Reuse is allowed: assignment/rendering never consumes a track, the
+pool stores up to 100 tracks, and usage counts only on an upload
+receipt. Auto-fetch runs only if the pool is empty (partial fetch is
+normal, NCS signed-out allowance 3/day). Videos that get no track
+are planned with spec.music.enabled=false and a music_reason in the
+manifest. Caption files carry the exact credit_text after story +
+hashtags. Execute increments upload_count only after an upload
+receipt (YouTube or Instagram, once per video); rejected variants
+release their pending assignment.
+
 Seed: batch_videos/last_seed.json if present, else specs/seed.json
 (copy of the astrolabe-wide-scatter-003-4x-v2 spec, kept when all
 pre-2026-12-23 artifacts were deleted at Adarsh's request that day).
@@ -56,6 +69,7 @@ After an execute run, last_seed.json rolls to the last variant's spec.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -74,6 +88,11 @@ sys.path.insert(0, str(ROOT))
 from batch_videos.variants import (  # noqa: E402
     HASHTAGS_INSTAGRAM, HASHTAGS_YOUTUBE, generate_variants,
 )
+import file_locking  # noqa: E402
+import music_integration as music_int  # noqa: E402
+
+# Injectable music fetcher for tests; None = real pool fetch.
+MUSIC_FETCHER = None
 
 INITIAL_SEED = ROOT / "specs/seed.json"
 PYTHON = REPO / ".venv/bin/python"
@@ -83,10 +102,39 @@ def _read_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def spec_sha256(spec_path) -> str | None:
+    """Canonical spec hash (same definition as variants/dashboard)."""
+    try:
+        spec = _read_json(Path(spec_path))
+    except (OSError, ValueError):
+        return None
+    return hashlib.sha256(
+        json.dumps(spec, sort_keys=True).encode()).hexdigest()
+
+
+def render_is_stale(entry: dict[str, Any]) -> bool:
+    """True when the spec changed after the recorded render.
+
+    rendered_spec_sha256 is written on every successful render; a
+    dashboard physics/raw-JSON edit updates spec_sha256, so a mismatch
+    means the MP4 on disk no longer matches the JSON. Explicit stale
+    status (set by the dashboard on edit, incl. legacy entries whose
+    rendered sha was never recorded) also counts.
+    """
+    render = entry.get("render") or {}
+    if render.get("status") == "stale" or render.get("stale"):
+        return True
+    rendered = render.get("rendered_spec_sha256") or entry.get(
+        "rendered_spec_sha256")
+    current = entry.get("spec_sha256") or spec_sha256(
+        entry.get("spec_path") or "")
+    return bool(rendered and current and rendered != current)
+
+
 def _write_json(path: Path, payload: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
-                    encoding="utf-8")
+    """Locked atomic JSON write (parallel renders share a manifest)."""
+    with file_locking.locked(path):
+        file_locking.atomic_write_json(path, payload)
 
 
 def resolve_seed(explicit: str | None) -> Path:
@@ -109,6 +157,12 @@ def ready_stories(bank: Path) -> list[str]:
 
 
 def mark_stories_used(bank: Path, used: list[str], date: str) -> None:
+    with file_locking.locked(bank):
+        _mark_stories_used_locked(bank, used, date)
+
+
+def _mark_stories_used_locked(bank: Path, used: list[str],
+                              date: str) -> None:
     lines = bank.read_text(encoding="utf-8").splitlines()
     out, in_ready = [], False
     for line in lines:
@@ -122,7 +176,8 @@ def mark_stories_used(bank: Path, used: list[str], date: str) -> None:
     text = "\n".join(out)
     marker = "## Used\n"
     additions = "".join(f"- {s} (batch_videos {date})\n" for s in used)
-    bank.write_text(text.replace(marker, marker + additions, 1), encoding="utf-8")
+    file_locking.atomic_write_text(
+        bank, text.replace(marker, marker + additions, 1))
 
 
 def validate(spec: dict[str, Any]) -> list[str]:
@@ -130,10 +185,14 @@ def validate(spec: dict[str, Any]) -> list[str]:
         from sse.validation.spec import validate_spec
     except ImportError:
         return ["validator unavailable (src/sse not importable)"]
+    # Stamp beat-drop pre/post speeds (2026-12-24) before check.
+    music_int.stamp_spec_beat_drop(spec)
     return validate_spec(spec)
 
 
-def plan(date: str, seed_path: Path, count: int) -> dict[str, Any]:
+def plan(date: str, seed_path: Path, count: int,
+         music_enabled: bool | None = None,
+         music_fetcher=None) -> dict[str, Any]:
     seed_spec = _read_json(seed_path)
     stories = ready_stories(BATCH / "caption_bank.md")
     if len(stories) < count:
@@ -144,15 +203,28 @@ def plan(date: str, seed_path: Path, count: int) -> dict[str, Any]:
             "Ready before planning.")
     variants = generate_variants(seed_spec, date, count=count)
     batch_dir = BATCH / "batches" / date
+    root = BATCH.parent
+    music_infos = music_int.assign_for_videos(
+        root, [v["video_id"] for v in variants],
+        fetcher=music_fetcher or MUSIC_FETCHER,
+        music_enabled=music_enabled,
+        durations={v["video_id"]: v["spec"].get("duration_seconds")
+                   for v in variants})
     entries = []
     for variant, story in zip(variants, stories):
+        music_info = music_infos[variant["video_id"]]
+        variant["spec"]["music"] = music_info["block"]
         errors = validate(variant["spec"])
         if errors:
+            for vid in music_infos:
+                music_int.release(root, vid)
             raise SystemExit(f"{variant['video_id']} invalid: {errors}")
         spec_path = batch_dir / "specs" / f"{variant['video_id']}.json"
         _write_json(spec_path, variant["spec"])
-        caption_yt = f"{story}\n\n{HASHTAGS_YOUTUBE}"
-        caption_ig = f"{story}\n\n{HASHTAGS_INSTAGRAM}"
+        caption_yt = music_int.caption_with_credit(
+            f"{story}\n\n{HASHTAGS_YOUTUBE}", music_info["block"])
+        caption_ig = music_int.caption_with_credit(
+            f"{story}\n\n{HASHTAGS_INSTAGRAM}", music_info["block"])
         (batch_dir / "captions").mkdir(parents=True, exist_ok=True)
         (batch_dir / "captions" / f"{variant['video_id']}.youtube.txt").write_text(
             caption_yt + "\n", encoding="utf-8")
@@ -165,7 +237,9 @@ def plan(date: str, seed_path: Path, count: int) -> dict[str, Any]:
             "change": variant["change"],
             "changed_parameters": variant["changed_parameters"],
             "spec_path": str(spec_path),
-            "spec_sha256": variant["spec_sha256"],
+            "spec_sha256": hashlib.sha256(json.dumps(
+                variant["spec"], sort_keys=True).encode()).hexdigest(),
+            **music_int.music_manifest_fields(music_info),
             "caption_story": story,
             "video_path": None,
             "render": {"status": "pending"},
@@ -212,9 +286,16 @@ def _failure_record(result: subprocess.CompletedProcess,
         # Ignore stale selected-seed.json from a previous attempt: on
         # 2026-12-23 a retry died before seed search and the runner
         # reported the old attempt's rejection reasons as if fresh.
-        fresh = (attempt_started_at is None
-                 or selected.stat().st_mtime >= attempt_started_at - 1)
-        if selected.is_file() and fresh:
+        # A build can fail before seed search creates this file. Check
+        # existence before stat so failure reporting never masks the
+        # original build error with FileNotFoundError.
+        try:
+            fresh = (selected.is_file() and (
+                attempt_started_at is None
+                or selected.stat().st_mtime >= attempt_started_at - 1))
+        except OSError:
+            fresh = False
+        if fresh:
             try:
                 payload = json.loads(selected.read_text())
                 if payload.get("selected_seed") is None:
@@ -226,10 +307,29 @@ def _failure_record(result: subprocess.CompletedProcess,
             except (ValueError, OSError):
                 pass
     if not error:
+        text = (result.stderr or "") + "\n" + (result.stdout or "")
+        # Pipeline prints JSON reports to stdout; the real failure is
+        # inside an "errors": [...] list, while the last line is just
+        # "}" (2026-12-23: dashboard showed render failed: }).
+        found: list[str] = []
+        for m in re.finditer(r'"errors"\s*:\s*\[', text):
+            try:
+                vals, _ = json.JSONDecoder().raw_decode(text[m.end()-1:])
+            except ValueError:
+                continue
+            if isinstance(vals, list):
+                found.extend(str(v) for v in vals if len(str(v)) >= 4)
+        if found:
+            error = "; ".join(dict.fromkeys(found))[:500]
+    if not error:
         lines = [ln.strip() for ln in
                  (result.stderr or result.stdout or "").splitlines()
-                 if ln.strip()]
-        error = lines[-1][:500] if lines else (
+                 if ln.strip() and ln.strip() not in ("{", "}", "[", "]", "},", "],")]
+        # Prefer traceback/exception lines over JSON fragments.
+        exc = [ln for ln in lines if re.search(
+            r'(Error|Exception|Traceback|failed|invalid)', ln, re.I)]
+        pick = exc[-1] if exc else (lines[-1] if lines else None)
+        error = pick[:500] if pick else (
             f"command exited {result.returncode} with no output")
     return {"status": "failed", "error": error,
             "returncode": result.returncode,
@@ -248,6 +348,52 @@ def _ffprobe_ok(video: Path) -> bool:
     return result.returncode == 0 and '"width": 1080' in result.stdout
 
 
+def _discover_render_output(video_id: str, expected: Path,
+                            stdout: str | None,
+                            attempt_started_at: float | None) -> Path:
+    """Actual final MP4 build_video wrote for this attempt.
+
+    build_video/pipeline name the run folder with the RENDER date
+    (runs/<today>_<video_id>), while the batch manifest date is the
+    day the JSON was created. Rendering a yesterday JSON today
+    therefore writes runs/<today>_<id>/exports/<id>.mp4, not the
+    batch-date path the runner used to assume (2026-12-24 zero-g
+    v2 failure: exported_verified MP4 existed, runner reported
+    "no valid MP4" at the 2026-12-23 path). Trust build_video's
+    printed "Final video:" line first, then the newest matching
+    run folder touched by this attempt; never accept a stale MP4
+    from an earlier attempt.
+    """
+    candidates: list[Path] = []
+    for line in (stdout or "").splitlines():
+        if line.startswith("Final video:"):
+            candidates.append(Path(line.split(":", 1)[1].strip()))
+    candidates.append(expected)
+    runs_dir = ROOT / "runs"
+    if runs_dir.is_dir():
+        candidates.extend(sorted(
+            runs_dir.glob(f"*_{video_id}/exports/{video_id}.mp4"),
+            key=lambda p: p.stat().st_mtime if p.is_file() else 0,
+            reverse=True))
+    seen: set[str] = set()
+    for candidate in candidates:
+        key = str(candidate)
+        if key in seen:
+            continue
+        seen.add(key)
+        try:
+            if not candidate.is_file() or candidate.stat().st_size == 0:
+                continue
+            if (attempt_started_at is not None
+                    and candidate.stat().st_mtime
+                    < attempt_started_at - 1):
+                continue
+        except OSError:
+            continue
+        if _ffprobe_ok(candidate):
+            return candidate
+    return expected
+
 
 # ---------------------------------------------------------------- review
 # Upload gate: only Adarsh-approved variants upload. Decision lives in
@@ -255,18 +401,79 @@ def _ffprobe_ok(video: Path) -> bool:
 # review.py; registry is consulted as fallback for older manifests.
 
 def _decision(entry: dict[str, Any]) -> str:
-    review = entry.get("review") or {}
-    if review.get("decision"):
-        return review["decision"]
+    # Registry decision wins over the manifest copy: a long render job
+    # holding an old manifest in memory can overwrite the manifest
+    # mirror of an approval (2026-12-23 upload-gate skip), but the
+    # registry approval must still upload.
     try:
         import registry as _reg
         entries = _reg.load_registry(ROOT / "registry.json")
         found = entries.get(entry.get("video_id"))
         if found:
-            return _reg.ensure_review(found)["decision"]
+            reg_review = _reg.ensure_review(found)
+            if reg_review.get("decided_at") or \
+                    reg_review["decision"] != "awaiting_review":
+                return reg_review["decision"]
     except Exception:
         pass
+    review = entry.get("review") or {}
+    if review.get("decision"):
+        return review["decision"]
     return "awaiting_review"
+
+
+def _merge_disk_state(manifest, manifest_path, only_ids=None) -> None:
+    """Do not clobber concurrent work on save (parallel renders).
+
+    Up to 5 runner processes render variants of the SAME manifest
+    at once, each holding the whole manifest in memory. On save:
+    variants this process is not working on (only_ids) are taken
+    wholesale from disk, so a sibling render's status/video_path
+    is never reverted; for own variants, merge newer review
+    decisions, music assignment and done upload receipts from
+    disk (dashboard approvals during a long render). Entries are
+    matched by index, not video_id (manifests may contain
+    duplicate video_ids). Caller holds the manifest file lock.
+    """
+    try:
+        disk = _read_json(manifest_path)
+    except Exception:
+        return
+    disk_variants = disk.get("variants", [])
+    own = set(only_ids) if only_ids else None
+    for index, entry in enumerate(manifest.get("variants", [])):
+        if index >= len(disk_variants):
+            continue
+        other = disk_variants[index]
+        if own is not None and entry.get("video_id") not in own:
+            manifest["variants"][index] = other
+            continue
+        disk_review = other.get("review") or {}
+        my_review = entry.get("review") or {}
+        if (disk_review.get("decided_at") or "") > \
+                (my_review.get("decided_at") or ""):
+            entry["review"] = dict(disk_review)
+        # Dashboard re-roll/toggle during a long render: keep the
+        # newer music assignment + spec sha (stale gate then blocks
+        # uploading the old render).
+        if other.get("music_track_id") != entry.get("music_track_id") or \
+                other.get("music") != entry.get("music"):
+            for key in ("music_track_id", "music", "music_reason",
+                        "spec_sha256"):
+                if key in other:
+                    entry[key] = other[key]
+        for platform in ("youtube", "instagram"):
+            disk_up = other.get(platform) or {}
+            my_up = entry.get(platform) or {}
+            if disk_up.get("status") == "done" and \
+                    my_up.get("status") != "done":
+                entry[platform] = dict(disk_up)
+    # Bulk creation appends variants while a runner holds an older,
+    # shorter manifest: never truncate the appended tail on save.
+    if len(disk_variants) > len(manifest.get("variants", [])):
+        manifest["variants"].extend(
+            disk_variants[len(manifest["variants"]):])
+        manifest["count"] = len(manifest["variants"])
 
 
 def _cleanup_eligible(entry: dict[str, Any]) -> tuple[bool, str]:
@@ -372,10 +579,11 @@ def cleanup_variant(entry: dict[str, Any], date: str, batch_dir: Path,
     approved-pending-upload variants are never cleaned.
 
     Safety: the only deletable paths are this variant's own run folder
-    (ROOT/runs/<date>_<video_id>, name-checked, resolved inside
-    ROOT/runs, not a symlink) and its two caption files inside the
-    batch folder. Spec JSON, manifest, caption bank and ledgers are
-    never touched. Idempotent: already-cleaned is ok.
+    (ROOT/runs/<render-date>_<video_id>, name-checked, resolved
+    inside ROOT/runs, not a symlink; render date may differ from
+    batch date) and its two caption files inside the batch folder.
+    Spec JSON, manifest, caption bank and ledgers are never touched.
+    Idempotent: already-cleaned is ok.
     """
     video_id = entry["video_id"]
     result: dict[str, Any] = {"video_id": video_id, "action": "skipped",
@@ -388,21 +596,20 @@ def cleanup_variant(entry: dict[str, Any], date: str, batch_dir: Path,
         result["reason"] = reason
 
     runs_root = (ROOT / "runs").resolve()
-    run_dir = ROOT / "runs" / f"{date}_{video_id}"
+    # Render-date folder may differ from batch date; the recorded
+    # run_dir from the successful render is authoritative.
     recorded = entry.get("render", {}).get("run_dir")
-    if recorded and Path(recorded).resolve() != run_dir.resolve():
-        result.update(action="refused",
-                      reason=f"recorded run_dir {recorded} is not this "
-                             f"variant's run folder {run_dir}")
-        return result
+    run_dir = (Path(recorded) if recorded
+               else ROOT / "runs" / f"{date}_{video_id}")
     if run_dir.is_symlink():
         result.update(action="refused",
                       reason=f"run folder {run_dir} is a symlink; refusing")
         return result
     if run_dir.resolve().parent != runs_root or \
-            run_dir.resolve().name != f"{date}_{video_id}":
+            not run_dir.resolve().name.endswith(f"_{video_id}"):
         result.update(action="refused",
-                      reason=f"run folder {run_dir} escapes {runs_root}")
+                      reason=f"run folder {run_dir} escapes {runs_root} "
+                             f"or is not this variant's folder")
         return result
     spec_path = Path(entry.get("spec_path") or "")
     if spec_path and run_dir.resolve() in spec_path.resolve().parents:
@@ -484,10 +691,17 @@ def execute(date: str, count: int | None = None,
             render_only: bool = False,
             platforms=("youtube", "instagram"),
             cleanup: bool = False, privacy: str = "public",
+            force_render: bool = False,
             made_for_kids: bool = False,
-            notify_subscribers: bool = False) -> dict[str, Any]:
+            notify_subscribers: bool = False,
+            approve_ids=None) -> dict[str, Any]:
     # cleanup: explicit opt-in only (Adarsh rule 2026-12-23: only he
     # deletes stuff). Default False = execute deletes nothing, ever.
+    # force_render: control-panel Render/Re-render click. EVERY such
+    # click reruns the full pipeline (seed search -> bake -> preview ->
+    # audio -> final) even when render status is already done; without
+    # it, execute is resumable and skips done renders (2026-12-23 bug:
+    # physics edit + Re-render instantly showed the old video).
     # only_ids/render_only/platforms: control-panel single-item actions.
     # render_only stops after render (review gate untouched); platforms
     # limits upload legs. Defaults = original full-batch behaviour.
@@ -506,17 +720,47 @@ def execute(date: str, count: int | None = None,
         if only_ids and entry["video_id"] not in only_ids:
             continue
         def save() -> None:
-            _write_json(manifest_path, manifest)
+            with file_locking.locked(manifest_path):
+                _merge_disk_state(manifest, manifest_path, only_ids)
+                file_locking.atomic_write_json(manifest_path, manifest)
 
-        if entry["render"]["status"] != "done":
+        if force_render or entry["render"]["status"] != "done" \
+                or render_is_stale(entry):
             import time as _time
             attempt_started_at = _time.time()
-            result = _run([str(PYTHON), "build_video.py", entry["spec_path"],
-                           "--asset", "astrolabe-reliquary"], cwd=ROOT)
             run_dir = ROOT / "runs" / f"{date}_{entry['video_id']}"
-            video = run_dir / "exports" / f"{entry['video_id']}.mp4"
+            # Reset BEFORE running: status running, no video_path until
+            # the new render completes, so nothing can mistake the old
+            # MP4 for the new render. build_video reuses the run folder
+            # and refreshes spec/theme copies, overwriting generated
+            # artifacts in place (nothing is deleted).
+            previous_rendered_sha = (
+                (entry.get("render") or {}).get("rendered_spec_sha256")
+                or entry.get("rendered_spec_sha256"))
+            entry["render"] = {
+                "status": "running", "error": None,
+                "run_dir": str(run_dir), "stale": False,
+                "rendered_spec_sha256": previous_rendered_sha,
+                "started_at": datetime.now(timezone.utc).isoformat(
+                    timespec="seconds")}
+            entry["video_path"] = None
+            save()
+            print(f"rendering {entry['video_id']} "
+                  f"(force={force_render}) ...", flush=True)
+            # build_video infers the registered asset from visual_design.asset_id
+            # in the spec, so batches can mix visual themes safely.
+            result = _run([str(PYTHON), "build_video.py", entry["spec_path"]],
+                          cwd=ROOT)
+            # Actual output may be under today's run folder, not the
+            # batch-date folder (see _discover_render_output).
+            video = _discover_render_output(
+                entry["video_id"],
+                run_dir / "exports" / f"{entry['video_id']}.mp4",
+                result.stdout, attempt_started_at)
+            actual_run_dir = video.parent.parent
             if result.returncode != 0 or not _ffprobe_ok(video):
-                entry["render"] = _failure_record(result, run_dir, attempt_started_at)
+                entry["render"] = _failure_record(
+                    result, actual_run_dir, attempt_started_at)
                 if result.returncode == 0:
                     entry["render"]["error"] = (
                         "render command succeeded but no valid MP4 at "
@@ -525,7 +769,15 @@ def execute(date: str, count: int | None = None,
                       f"{entry['render']['error']}", flush=True)
                 save()
                 continue
-            entry["render"] = {"status": "done", "run_dir": str(run_dir)}
+            current_sha = spec_sha256(entry["spec_path"])
+            entry["spec_sha256"] = current_sha or entry.get("spec_sha256")
+            entry["rendered_spec_sha256"] = current_sha
+            entry["render"] = {
+                "status": "done", "error": None, "stale": False,
+                "run_dir": str(actual_run_dir),
+                "rendered_spec_sha256": current_sha,
+                "rendered_at": datetime.now(timezone.utc).isoformat(
+                    timespec="seconds")}
             entry["video_path"] = str(video)
             entry.setdefault("review", {"decision": "awaiting_review"})
             save()
@@ -533,6 +785,27 @@ def execute(date: str, count: int | None = None,
         if render_only:
             save()
             continue
+        # Stale gate: never upload a video whose spec changed after
+        # rendering, even with --upload-all. Re-render first.
+        if render_is_stale(entry):
+            entry["upload_gate"] = {
+                "status": "skipped_stale_render",
+                "note": "parameters changed since render; "
+                        "re-render before uploading"}
+            print(f"upload gate {entry['video_id']}: skipped "
+                  f"(stale render)", flush=True)
+            save()
+            continue
+        # Dashboard Upload click = approval for exactly this variant
+        # (--approve-upload). Record it in the manifest itself so the
+        # gate can never skip a video Adarsh just clicked Upload on.
+        if approve_ids and entry["video_id"] in approve_ids and \
+                _decision(entry) != "rejected":
+            review = entry.setdefault("review", {})
+            review["decision"] = "approved"
+            review["decided_at"] = datetime.now(timezone.utc).isoformat(
+                timespec="seconds")
+            save()
         # Upload gate: only approved variants upload (unless Adarsh
         # explicitly said upload all -> --upload-all).
         decision = _decision(entry)
@@ -543,6 +816,8 @@ def execute(date: str, count: int | None = None,
                         "review.md. Approve then re-run execute."}
             print(f"upload gate {entry['video_id']}: skipped "
                   f"({decision})", flush=True)
+            if decision == "rejected":
+                music_int.release(BATCH.parent, entry["video_id"])
             cleaned = (cleanup_variant(entry, date, batch_dir)
                        if cleanup else {"action": "skipped_no_cleanup"})
             if cleaned["action"] in ("cleaned", "refused"):
@@ -608,6 +883,16 @@ def execute(date: str, count: int | None = None,
                   flush=True)
             save()
 
+        yt = entry.get("youtube") or {}
+        ig = entry.get("instagram") or {}
+        if (yt.get("status") == "done" and (yt.get("video_id")
+                                            or yt.get("url"))) or \
+                (ig.get("status") == "done" and (ig.get("media_id")
+                                                 or ig.get("url"))):
+            # Upload receipt recorded (either platform): usage
+            # counts once per video, idempotent in the ledger.
+            music_int.mark_used(BATCH.parent, entry["video_id"],
+                                track_id=entry.get("music_track_id"))
         if entry["youtube"]["status"] == "done":
             uploaded_stories.append(entry["caption_story"])
 
@@ -620,7 +905,9 @@ def execute(date: str, count: int | None = None,
             "video_id": last["video_id"],
             "date": date,
         })
-    _write_json(manifest_path, manifest)
+    with file_locking.locked(manifest_path):
+        _merge_disk_state(manifest, manifest_path, only_ids)
+        file_locking.atomic_write_json(manifest_path, manifest)
     return manifest
 
 
@@ -632,6 +919,9 @@ def main() -> int:
         p.add_argument("--date", default=_date.today().isoformat())
         p.add_argument("--seed-spec", default=None)
         if name in ("plan", "run"):
+            p.add_argument("--no-music", action="store_true",
+                           help="plan JSONs with music off (default: "
+                                "assign a pool track per JSON)")
             p.add_argument("--count", type=int, required=True,
                            help="number of videos in this batch, set by "
                                 "Adarsh per request (no default)")
@@ -642,6 +932,10 @@ def main() -> int:
                            help="comma-separated video_ids to act on")
             p.add_argument("--render-only", action="store_true",
                            help="render only, no upload (control panel)")
+            p.add_argument("--force-render", action="store_true",
+                           help="rerun the full render pipeline even "
+                                "if already rendered (control-panel "
+                                "Render/Re-render click)")
             p.add_argument("--platform", default="both",
                            choices=("youtube", "instagram", "both"))
             p.add_argument("--cleanup", action="store_true",
@@ -655,6 +949,10 @@ def main() -> int:
                                 "Adarsh rule: no private unless he asks)")
             p.add_argument("--made-for-kids", action="store_true")
             p.add_argument("--notify-subscribers", action="store_true")
+            p.add_argument("--approve-upload", default=None,
+                           help="comma-separated video_ids Adarsh just "
+                                "clicked Upload on in the dashboard; "
+                                "records approval for exactly those")
             p.add_argument("--upload-all", action="store_true",
                            help="override review gate; ONLY when Adarsh "
                                 "explicitly says upload all")
@@ -695,12 +993,17 @@ def main() -> int:
               f"variant(s)")
         return 0
     if args.command == "plan" or not args.execute:
-        manifest = plan(args.date, resolve_seed(args.seed_spec), args.count)
+        manifest = plan(args.date, resolve_seed(args.seed_spec), args.count,
+                        music_enabled=False if args.no_music else None)
         print(json.dumps({k: manifest[k] for k in
                           ("date", "seed_video_id", "count", "next_seed_video_id")},
                          indent=2))
         for e in manifest["variants"]:
-            print(e["index"], e["video_id"], "-", e["change"])
+            music = e.get("music") or {}
+            note = (f"music: {music.get('title')} "
+                    f"({music.get('track_id')})" if music.get("enabled")
+                    else f"music off: {music.get('reason')}")
+            print(e["index"], e["video_id"], "-", e["change"], "|", note)
         if args.command == "run":
             print("dry-run only; pass --execute to render + upload")
         return 0
@@ -711,15 +1014,50 @@ def main() -> int:
         platforms=("youtube", "instagram") if args.platform == "both"
         else (args.platform,), cleanup=args.cleanup,
         privacy=args.privacy, made_for_kids=args.made_for_kids,
-        notify_subscribers=args.notify_subscribers)
+        notify_subscribers=args.notify_subscribers,
+        force_render=args.force_render,
+        approve_ids=set(args.approve_upload.split(","))
+        if getattr(args, "approve_upload", None) else None)
     done = sum(1 for e in manifest["variants"] if e["youtube"]["status"] == "done")
-    skipped = [e["video_id"] for e in manifest["variants"]
+    skipped = list(dict.fromkeys(e["video_id"] for e in manifest["variants"]
                if str(e.get("upload_gate", {}).get("status", ""))
-               .startswith("skipped_")]
+               .startswith("skipped_")))
+    ig_pending = list(dict.fromkeys(e['video_id'] for e in manifest['variants'] if e['instagram']['status'] != 'done'))
     print(f"youtube done {done}/{manifest['count']}; "
           f"upload-gate skipped (not approved): {skipped}; "
           f"instagram blocked/failed: "
-          f"{[e['video_id'] for e in manifest['variants'] if e['instagram']['status'] != 'done']}")
+          f"{ig_pending}")
+    # A dashboard job must FAIL loudly, never report done, when the
+    # selected variant's render failed (2026-12-23: loudness QC failed
+    # sword-slower-5, manifest failed, but render-only run returned 0
+    # so Jobs said done while Home said Failed), or its upload was
+    # gate-skipped/failed.
+    if args.only:
+        selected = [e for e in manifest["variants"]
+                    if e["video_id"] in set(args.only.split(","))]
+        for e in selected:
+            render = e.get("render") or {}
+            if render.get("status") == "failed":
+                print(f"error: render failed for {e['video_id']}: "
+                      f"{render.get('error')}")
+                return 1
+    if args.only and not args.render_only:
+        selected = [e for e in manifest["variants"]
+                    if e["video_id"] in set(args.only.split(","))]
+        for e in selected:
+            gate = str(e.get("upload_gate", {}).get("status", ""))
+            if gate.startswith("skipped_"):
+                print(f"error: upload skipped for {e['video_id']}: {gate}")
+                return 1
+            if args.platform in ("youtube", "both") and \
+                    e["youtube"]["status"] == "failed":
+                print(f"error: youtube upload failed for {e['video_id']}")
+                return 1
+            if args.platform in ("instagram", "both") and \
+                    e["instagram"]["status"] in ("failed", "blocked_meta_oauth"):
+                print(f"error: instagram upload not done for "
+                      f"{e['video_id']}: {e['instagram']['status']}")
+                return 1
     return 0
 
 

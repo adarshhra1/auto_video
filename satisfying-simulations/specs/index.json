@@ -15,6 +15,5 @@
       "duration_seconds": 24,
       "output_name": "astrolabe-wide-scatter-003-4x-v2.mp4"
     }
-  ],
-  "note": "Pre-2026-12-23 approved specs trashed 2026-12-23 at Adarsh's request; recovery requested same day. astrolabe-wide-scatter-003-4x-v2 restored from specs/seed.json copy. Remaining 21 specs are in macOS Trash (~/.Trash/approved) which agents cannot access; Adarsh to Put Back via Finder, then registry.py sync. Current seed: specs/seed.json."
+  ]
 }

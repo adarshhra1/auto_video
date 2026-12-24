@@ -18,12 +18,15 @@ Commands:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import shutil
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+import file_locking
 
 ROOT = Path(__file__).resolve().parent
 REGISTRY_JSON = ROOT / "registry.json"
@@ -32,6 +35,16 @@ REVIEW_MD = ROOT / "review.md"
 REVIEW_HTML = ROOT / "review.html"
 
 DECISIONS = ("awaiting_review", "approved", "rejected", "revise_requested")
+
+
+def has_receipt(platform_entry) -> bool:
+    """True if a platform entry proves upload: done/uploaded or ID/URL."""
+    if not isinstance(platform_entry, dict):
+        return False
+    return (platform_entry.get("status") in ("uploaded", "done")
+            or bool(platform_entry.get("video_id")
+                    or platform_entry.get("media_id")
+                    or platform_entry.get("url")))
 
 # Receipts known from before this registry existed (2026-12-23). Seeded on
 # every sync so a rebuild from scratch never loses them.
@@ -77,6 +90,21 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def spec_sha256_of(spec) -> str:
+    return hashlib.sha256(
+        json.dumps(spec, sort_keys=True).encode()).hexdigest()
+
+
+def render_is_stale(entry) -> bool:
+    render = entry.get("render") or {}
+    if render.get("status") == "stale" or render.get("stale"):
+        return True
+    rendered = render.get("rendered_spec_sha256") or entry.get(
+        "rendered_spec_sha256")
+    current = entry.get("spec_sha256")
+    return bool(rendered and current and rendered != current)
+
+
 def _platform(status, id_key, pid=None, url=None):
     return {"status": status, id_key: pid, "url": url}
 
@@ -88,7 +116,10 @@ def blank_entry(name, spec_path):
         "parent_seed": None,
         "mutation": None,
         "rendered_mp4": None,
-        "render": {"status": "pending", "error": None},
+        "spec_sha256": None,
+        "rendered_spec_sha256": None,
+        "render": {"status": "pending", "error": None, "stale": False,
+                   "rendered_spec_sha256": None, "rendered_at": None},
         "youtube": _platform(DEFAULT_YOUTUBE, "video_id"),
         "instagram": _platform(DEFAULT_INSTAGRAM, "media_id"),
         "caption_story": None,
@@ -133,7 +164,24 @@ def ensure_review(entry):
     return review
 
 
+def is_temp_artifact(name) -> bool:
+    """Transient render temp files must never become dashboard cards.
+
+    During a render the exporter writes ``<name>.tmp.mp4`` beside the
+    final MP4; a registry sync mid-render used to inventory it as an
+    unknown ``<name>.tmp`` entry. Same for ``.render-tmp`` spec copies.
+    """
+    text = str(name or "")
+    stem = Path(text).stem if "." in Path(text).name else text
+    return (text.endswith(".tmp") or stem.endswith(".tmp")
+            or stem.endswith(".render-tmp")
+            or ".render-tmp" in text or text.endswith(".tmp.mp4")
+            or text.endswith(".tmp.json"))
+
+
 def _is_final_mp4(path: Path) -> bool:
+    if is_temp_artifact(path.name):
+        return False
     stem = path.stem
     return not (stem.endswith("-video-only") or stem.endswith("-preview")
                 or stem.endswith("-preview-video-only"))
@@ -155,6 +203,8 @@ def scan(root: Path) -> dict:
     specs_dir = root / "specs" / "approved"
     if specs_dir.is_dir():
         for spec in sorted(specs_dir.glob("*.json")):
+            if is_temp_artifact(spec.name):
+                continue
             name = spec.stem
             entry = blank_entry(name, f"specs/approved/{spec.name}")
             meta = index.get(name, {})
@@ -209,7 +259,7 @@ def scan(root: Path) -> dict:
                     continue
                 name = (variant.get("name") or variant.get("slug")
                         or variant.get("variant_id") or variant.get("video_id"))
-                if not name:
+                if not name or is_temp_artifact(name):
                     continue
                 entry = entries.setdefault(name, blank_entry(name, variant.get("spec_path")))
                 if variant.get("spec_path"):
@@ -218,9 +268,22 @@ def scan(root: Path) -> dict:
                     entry["parent_seed"] = variant.get("parent_seed") or variant.get("seed_spec")
                 if variant.get("mutation") or variant.get("change"):
                     entry["mutation"] = variant.get("mutation") or variant.get("change")
+                if variant.get("spec_sha256"):
+                    entry["spec_sha256"] = variant["spec_sha256"]
+                vrender = variant.get("render") or {}
+                rendered_sha = (vrender.get("rendered_spec_sha256")
+                                or variant.get("rendered_spec_sha256"))
+                if rendered_sha:
+                    entry["rendered_spec_sha256"] = rendered_sha
                 rendered = variant.get("rendered_mp4") or variant.get("output_mp4") or variant.get("video_path")
                 if rendered:
                     entry["rendered_mp4"] = rendered
+                elif vrender.get("status") in ("running", "pending",
+                                               "failed"):
+                    # Manifest is truth during/after a (re)render: no
+                    # video_path means the old MP4 in runs/ must not be
+                    # resurrected as if it were the new render.
+                    entry["rendered_mp4"] = None
                 if isinstance(variant.get("render"), dict):
                     # Carry render state (incl. failure reason) so the
                     # control panel can badge failed renders instead of
@@ -228,18 +291,28 @@ def scan(root: Path) -> dict:
                     entry["render"] = {
                         "status": variant["render"].get("status", "pending"),
                         "error": variant["render"].get("error"),
+                        "stale": bool(variant["render"].get("stale")),
+                        "rendered_spec_sha256": rendered_sha,
+                        "rendered_at": variant["render"].get("rendered_at"),
                     }
+                    if render_is_stale(entry) and \
+                            entry["render"]["status"] == "done":
+                        entry["render"]["status"] = "stale"
+                        entry["render"]["stale"] = True
                 if variant.get("title"):
                     entry["title"] = variant["title"]
                 if variant.get("caption_story") or variant.get("caption"):
                     entry["caption_story"] = variant.get("caption_story") or variant.get("caption")
+                for key in ("music_track_id", "music", "music_reason"):
+                    if variant.get(key) is not None:
+                        entry[key] = variant[key]
                 if variant.get("cleaned"):
                     entry["cleaned"] = True
                 if isinstance(variant.get("review"), dict):
                     entry["review"] = {**blank_review(), **variant["review"]}
                 for platform, id_key in (("youtube", "video_id"), ("instagram", "media_id")):
                     receipt = variant.get(platform)
-                    if isinstance(receipt, dict) and receipt.get("status") == "uploaded":
+                    if has_receipt(receipt):  # runner writes done + ID/URL
                         entry[platform] = _platform(
                             "uploaded", id_key,
                             receipt.get(id_key) or receipt.get("id"),
@@ -248,6 +321,39 @@ def scan(root: Path) -> dict:
                         entry[platform] = _platform(
                             "uploaded", id_key,
                             variant.get(f"{platform}_id"), variant.get(f"{platform}_url"))
+
+    # YouTube ledger receipts (match rendered file SHA-256): backfill
+    # uploads recorded only in the uploader ledger, never re-upload.
+    ledger = root.parent / "youtube-uploader" / "state" / "twoballloop.sqlite3"
+    if ledger.is_file():
+        try:
+            import hashlib as _hashlib
+            import sqlite3 as _sqlite3
+            con = _sqlite3.connect(f"file:{ledger}?mode=ro", uri=True)
+            try:
+                rows = con.execute(
+                    "SELECT sha256, video_id FROM uploads "
+                    "WHERE video_id IS NOT NULL").fetchall()
+            except Exception:
+                rows = []
+            con.close()
+            by_sha = {r[0]: r[1] for r in rows if r[0] and r[1]}
+            for entry in entries.values():
+                if has_receipt(entry.get("youtube")) or not entry.get("rendered_mp4"):
+                    continue
+                mp4 = Path(entry["rendered_mp4"])
+                if not mp4.is_absolute():
+                    mp4 = root / mp4
+                if not mp4.is_file():
+                    continue
+                digest = _hashlib.sha256(mp4.read_bytes()).hexdigest()
+                vid = by_sha.get(digest)
+                if vid:
+                    entry["youtube"] = _platform(
+                        "uploaded", "video_id", vid,
+                        f"https://www.youtube.com/watch?v={vid}")
+        except Exception:
+            pass
 
     for name, receipt in KNOWN_RECEIPTS.items():
         entry = entries.setdefault(name, blank_entry(name, receipt.get("spec_path")))
@@ -261,9 +367,14 @@ def scan(root: Path) -> dict:
 
     for entry in entries.values():
         entry.setdefault("render", {"status": "pending", "error": None})
+        entry.setdefault("spec_sha256", None)
+        entry.setdefault("rendered_spec_sha256",
+                         (entry.get("render") or {}).get(
+                             "rendered_spec_sha256"))
         if entry.get("rendered_mp4") and \
-                entry["render"].get("status") != "failed":
-            entry["render"] = {"status": "done", "error": None}
+                entry["render"].get("status") in ("pending", None):
+            entry["render"] = {**entry["render"],
+                               "status": "done", "error": None}
         ensure_review(entry)
     return entries
 
@@ -276,11 +387,13 @@ def merge(old: dict, scanned: dict) -> dict:
     """
     merged = {}
     for name, fresh in scanned.items():
+        if is_temp_artifact(name):
+            continue
         entry = dict(fresh)
         prev = old.get(name)
         if prev:
             for platform in ("youtube", "instagram"):
-                if prev.get(platform, {}).get("status") == "uploaded":
+                if has_receipt(prev.get(platform)) and not has_receipt(entry.get(platform)):
                     entry[platform] = prev[platform]
                 elif entry[platform]["status"] == "unknown" and \
                         prev.get(platform, {}).get("status") == "not_uploaded":
@@ -303,14 +416,28 @@ def merge(old: dict, scanned: dict) -> dict:
                     (prev["review"].get("decided_at") or
                      prev["review"]["decision"] != "awaiting_review"):
                 entry["review"] = {**blank_review(), **prev["review"]}
+            for key in ("spec_sha256", "rendered_spec_sha256"):
+                if prev.get(key) and not entry.get(key):
+                    entry[key] = prev[key]
+            if (prev.get("render") or {}).get("status") == "stale" \
+                    and (entry.get("render") or {}).get("status") == "done" \
+                    and (entry.get("render") or {}).get(
+                        "rendered_spec_sha256") == (prev.get("render")
+                        or {}).get("rendered_spec_sha256") \
+                    and render_is_stale({**entry,
+                                         "render": prev["render"]}):
+                entry["render"] = prev["render"]
             for key in ("caption_story", "notes", "parent_seed", "mutation",
-                        "title", "caption"):
+                        "title", "caption", "music_track_id", "music",
+                        "music_reason", "hashtags"):
                 if prev.get(key) and not entry.get(key):
                     entry[key] = prev[key]
         merged[name] = entry
     # Keep entries that vanished from disk (e.g. cleaned runs) if they carry
     # receipts; dropping them would lose upload history.
     for name, prev in old.items():
+        if is_temp_artifact(name):
+            continue
         if name not in merged and (
                 prev.get("youtube", {}).get("status") == "uploaded"
                 or prev.get("instagram", {}).get("status") == "uploaded"
@@ -427,10 +554,15 @@ def save_registry(entries: dict, root: Path = ROOT) -> None:
         ensure_review(entry)
     ordered = [entries[name] for name in sorted(entries)]
     payload = {"version": 1, "updated_at": _now(), "entries": ordered}
-    (root / "registry.json").write_text(json.dumps(payload, indent=2) + "\n")
-    (root / "registry.md").write_text(render_md(ordered))
-    (root / "review.md").write_text(render_review_md(ordered))
-    (root / "review.html").write_text(render_review_html(ordered))
+    # Locked + atomic: parallel job completions sync concurrently.
+    with file_locking.locked(root / "registry.json"):
+        file_locking.atomic_write_json(root / "registry.json", payload)
+        file_locking.atomic_write_text(root / "registry.md",
+                                       render_md(ordered))
+        file_locking.atomic_write_text(root / "review.md",
+                                       render_review_md(ordered))
+        file_locking.atomic_write_text(root / "review.html",
+                                       render_review_html(ordered))
 
 
 def render_md(ordered) -> str:
@@ -595,10 +727,13 @@ def counts(entries: dict) -> dict:
 
 
 def cmd_sync(root: Path = ROOT) -> dict:
-    old = load_registry(root / "registry.json")
-    merged = merge(old, scan(root))
-    save_registry(merged, root)
-    return counts(merged)
+    # Whole load-merge-save under the registry lock so parallel
+    # render completions cannot lose each other's receipts.
+    with file_locking.locked(root / "registry.json"):
+        old = load_registry(root / "registry.json")
+        merged = merge(old, scan(root))
+        save_registry(merged, root)
+        return counts(merged)
 
 
 def main(argv=None) -> int:

@@ -1,0 +1,67 @@
+{
+  "asset_id": "rotating-barrier-powers",
+  "name": "Rotating Barrier Powers",
+  "version": "1.0.0",
+  "status": "archived",
+  "archived_reason": "removed 2026-12-23: final four-asset cull; keep only Astrolabe Reliquary, Spiked Ball Arena, Sword Crowd Arena, Splitter Funnel Chamber in dashboard picker",
+  "archived_at": "2026-12-23T17:37:00+00:00",
+  "description": "Segmented rainbow barrier bar rotating inside a rim set with glowing power orbs.",
+  "path": "assets/themes/rotating-barrier-powers",
+  "theme_module": "assets/themes/rotating-barrier-powers/theme.py",
+  "design_sheet": "assets/themes/rotating-barrier-powers/design_sheet.md",
+  "prototype_generator": "assets/themes/rotating-barrier-powers/make_design_prototypes.py",
+  "prototypes": [
+    "assets/themes/rotating-barrier-powers/prototypes/opening_scene.png",
+    "assets/themes/rotating-barrier-powers/prototypes/asset_sheet.png",
+    "assets/themes/rotating-barrier-powers/prototypes/representative_composition.png"
+  ],
+  "main_asset": "rainbow barrier bar",
+  "main_asset_image": "prototypes/hero_asset.png",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "rotating_sensor_splitter",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.sensors.blade",
+    "split_event": "blade_contact_begin"
+  },
+  "default_spec": null,
+  "source_run": null,
+  "palette": [
+    "#FF5CC8",
+    "#FFD640",
+    "#64E0FF",
+    "#92FFAA",
+    "#B49CFF",
+    "#6B3E8C"
+  ],
+  "background": "#100818",
+  "generation_colors": [
+    "#FF5CC8",
+    "#FFD640",
+    "#64E0FF",
+    "#92FFAA",
+    "#B49CFF"
+  ],
+  "tags": [
+    "barrier",
+    "powers",
+    "rainbow",
+    "format-A",
+    "sensor-splitter"
+  ],
+  "reference_url": "https://www.instagram.com/reel/DcOobSqgdp8/",
+  "deletable": true,
+  "created_by": "reference-assets",
+  "notes": "Similar-not-copy recreation of a missing Notion simulation reference; no text/watermark. reference_url unknown at creation (no per-reference URL on disk), left null rather than invented. Standalone parameterized PIL theme materialized per theme; decor non-colliding.",
+  "created_at": "2026-12-23T14:02:15.091550+00:00",
+  "updated_at": "2026-12-23T14:02:15.091550+00:00",
+  "files": {
+    "assets/themes/rotating-barrier-powers/prototypes/hero_asset.png": "7e5b32fc3c118141746f822fdb68f645eec4c119303f5ffe5618a8eb061bd071",
+    "assets/themes/rotating-barrier-powers/theme.py": "f3b77cfcb211a5320b9b73f5274a7c775b593f75ce82bf99f08e505449fbd903",
+    "assets/themes/rotating-barrier-powers/design_sheet.md": "4be0c62f1d52bacdb6e58f6f7fe2b25e5dca443bdedc1b219e726fb7fddd2b3e",
+    "assets/themes/rotating-barrier-powers/make_design_prototypes.py": "8fdae7435716a28da8ae04a4d6d2f0e016e86e81a9ecf2017ee66989b7dcdbc2",
+    "assets/themes/rotating-barrier-powers/prototypes/opening_scene.png": "30d21089504671b635292a0e4b081151919fca3e68bd690fa15d9f044e544cb9",
+    "assets/themes/rotating-barrier-powers/prototypes/asset_sheet.png": "966dea201edaee292916e64534f07a73ee65107d5c23b4e3c342404dbe996df9",
+    "assets/themes/rotating-barrier-powers/prototypes/representative_composition.png": "036c0115033263fe7ab59396239d1a4c674365ea1ba0fdb417efcfa2c64fd642"
+  }
+}

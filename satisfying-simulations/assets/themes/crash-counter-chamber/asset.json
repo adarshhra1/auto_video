@@ -1,0 +1,67 @@
+{
+  "asset_id": "crash-counter-chamber",
+  "name": "Crash Counter Chamber",
+  "version": "1.0.0",
+  "status": "archived",
+  "archived_reason": "removed 2026-12-23: final four-asset cull; keep only Astrolabe Reliquary, Spiked Ball Arena, Sword Crowd Arena, Splitter Funnel Chamber in dashboard picker",
+  "archived_at": "2026-12-23T17:37:00+00:00",
+  "description": "Green-glowing crash chamber with a dense tick ring and a central splitter rod; no counter text.",
+  "path": "assets/themes/crash-counter-chamber",
+  "theme_module": "assets/themes/crash-counter-chamber/theme.py",
+  "design_sheet": "assets/themes/crash-counter-chamber/design_sheet.md",
+  "prototype_generator": "assets/themes/crash-counter-chamber/make_design_prototypes.py",
+  "prototypes": [
+    "assets/themes/crash-counter-chamber/prototypes/opening_scene.png",
+    "assets/themes/crash-counter-chamber/prototypes/asset_sheet.png",
+    "assets/themes/crash-counter-chamber/prototypes/representative_composition.png"
+  ],
+  "main_asset": "crash splitter rod",
+  "main_asset_image": "prototypes/hero_asset.png",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "rotating_sensor_splitter",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.sensors.blade",
+    "split_event": "blade_contact_begin"
+  },
+  "default_spec": null,
+  "source_run": null,
+  "palette": [
+    "#52FF7A",
+    "#C8FF52",
+    "#64FFD8",
+    "#FFD640",
+    "#E8FFE8",
+    "#2E7A44"
+  ],
+  "background": "#041008",
+  "generation_colors": [
+    "#52FF7A",
+    "#C8FF52",
+    "#64FFD8",
+    "#FFD640",
+    "#E8FFE8"
+  ],
+  "tags": [
+    "crash",
+    "green-glow",
+    "ticks",
+    "format-A",
+    "sensor-splitter"
+  ],
+  "reference_url": "https://www.instagram.com/reel/DJNVOVzoFOs/",
+  "deletable": true,
+  "created_by": "reference-assets",
+  "notes": "Similar-not-copy recreation of a missing Notion simulation reference; no text/watermark. reference_url unknown at creation (no per-reference URL on disk), left null rather than invented. Standalone parameterized PIL theme materialized per theme; decor non-colliding.",
+  "created_at": "2026-12-23T14:02:15.091550+00:00",
+  "updated_at": "2026-12-23T14:02:15.091550+00:00",
+  "files": {
+    "assets/themes/crash-counter-chamber/prototypes/hero_asset.png": "2ddd3f75d2ff30036b4349ae1d12fa096210bcd11a7d4509c6f1ea2cca93fa7f",
+    "assets/themes/crash-counter-chamber/theme.py": "9f709366853f864aea3fe2dca933dd295e1fc3e9ca4cf6394e1634a848753e79",
+    "assets/themes/crash-counter-chamber/design_sheet.md": "45cb8041086b8580b2c24bbd20ed4b4578bf9462fe82499308f235d5969064dc",
+    "assets/themes/crash-counter-chamber/make_design_prototypes.py": "4b89b1fb71f52ab7a42d8dbaac25fa4a08d129d4dd60a6deb0ff9190914cdc76",
+    "assets/themes/crash-counter-chamber/prototypes/opening_scene.png": "fffd3e2d7e1ab9da9121c60f325f4e34679228f1483c72ebdc17f54af47bd665",
+    "assets/themes/crash-counter-chamber/prototypes/asset_sheet.png": "38b72efaa1f70238b4b9bf35db5eee3447d94ade90e7fe556215e4fa3ea1c092",
+    "assets/themes/crash-counter-chamber/prototypes/representative_composition.png": "2ca8841e5bc15e9626ca3836a41c63abb36a9cdef0047f9d12449fa04031f393"
+  }
+}

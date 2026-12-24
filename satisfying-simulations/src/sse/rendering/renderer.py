@@ -28,6 +28,7 @@ from PIL import Image
 from sse.bake.baker import LOOP_TRANSITION_SECONDS, load_bake
 from sse.export.exporter import video_encode_args
 from sse.paths import ffmpeg_bin
+from sse.rendering.overlay import draw_overlay, overlay_value_sequence
 
 
 class RenderError(RuntimeError):
@@ -51,9 +52,12 @@ def load_theme(theme_path: Path, spec: dict[str, Any], meta: dict[str, Any], eve
     return module.Theme(spec, meta, events)
 
 
-def _render_image(theme: Any, frame: dict[str, Any], width: int, height: int) -> Image.Image:
+def _render_image(theme: Any, frame: dict[str, Any], width: int, height: int,
+                  spec: dict[str, Any] | None = None, count: int | None = None) -> Image.Image:
     image = Image.new("RGB", (width, height), (0, 0, 0))
     theme.draw_frame(image, frame)
+    if spec is not None and count is not None:
+        draw_overlay(image, spec, count)
     return image
 
 
@@ -100,8 +104,9 @@ def render_from_bake(
     last_image: Image.Image | None = None
     blank_frames = 0
     try:
+        counts = overlay_value_sequence(frames, spec)
         for index, frame in enumerate(frames):
-            image = _render_image(theme, frame, width, height)
+            image = _render_image(theme, frame, width, height, spec, counts[index])
             if index == 0:
                 first_image = image.copy()
             last_image = image
@@ -142,6 +147,11 @@ def render_from_bake(
         "fade_frame_count": fade_count,
         "duration_seconds": round(total_frames / float(meta["fps"]), 6),
         "blank_frames_detected": blank_frames,
+        "overlay_count_start": counts[0] if counts else None,
+        "overlay_count_peak": counts[-1] if counts else None,
+        "overlay_value_start": counts[0] if counts else None,
+        "overlay_value_end": counts[-1] if counts else None,
+        "overlay_value_mode": (spec.get("overlay") or {}).get("count_mode"),
         "theme_module": str(theme_path),
         "state_hash": meta["state_hash"],
         "event_log_sha256": meta["event_log_sha256"],

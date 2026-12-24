@@ -1,13 +1,18 @@
 """Bounded reproducible seed search (Phase 3).
 
 Every candidate uses the exact approved rules and differs only in seeded RNG.
-Candidates that miss the opening window, hit a safety limit or leak are
-rejected; valid candidates receive explicit weighted component scores and the
-best-scoring candidate is selected (never merely the first valid seed).
-Payoff has no fixed time (Adarsh, 2026-12-23): the burst happens whenever
-the fill-ratio threshold is reached, early or late, and is never rejected
-or scored on its timing. Legacy specs carrying payoff_seconds /
-payoff_timing_impact are accepted and those fields ignored.
+No payoff acceptance rules (Adarsh, 2026-12-23): burst timing, hitting a
+population/spawn/speed cap, and never bursting are all acceptable outcomes.
+Candidates are scored only to pick the best-looking seed; the only rejection
+is a genuinely invalid simulation state (e.g. non-finite coordinates or a
+chamber escape). Legacy payoff fields in specs are ignored.
+
+Exception: a spec carrying payoff_tuning metadata (auto mover-speed
+tuning, sse.simulation.payoff_tuning) was tuned at one seed for a
+burst window; seed selection then ranks candidates in tiers --
+burst in the target window first, then burst <= max_burst_seconds,
+then the rest -- with the usual score inside each tier. Still no
+rejection: if no seed bursts in window, the best other seed wins.
 """
 from __future__ import annotations
 
@@ -101,32 +106,15 @@ def evaluate_seed(spec: dict[str, Any], seed: int) -> dict[str, Any]:
     reasons: list[str] = []
 
     first_split = engine.first_split_time
-    payoff = engine.burst_time
+    burst_time = engine.burst_time
     peak = max([1] + [int(e.get("entity_count_after") or 0) for e in events if e["type"] in ("split", "spawn")])
     safety_events = [e for e in events if e["type"] == "safety_limit"]
-    pre_payoff_safety = [
-        e for e in safety_events if payoff is None or float(e["time_s"]) <= float(payoff)
-    ]
-
     if engine.state == "invalid":
-        reasons.append("pre_payoff_escape_or_invalid_state")
-    if not engine.payoff_reached or payoff is None:
-        reasons.append("payoff_not_reached_naturally")
-    if pre_payoff_safety:
-        reasons.append("safety_cap_hit_before_payoff")
-    if engine.safety_violations:
-        reasons.append("safety_limit_intervention")
+        reasons.append("invalid_state")
     first_window = thresholds.get("first_split_seconds", [1.5, 3.5])
-    if first_split is None or not (float(first_window[0]) <= float(first_split) <= float(first_window[1])):
-        reasons.append("first_split_outside_opening_window")
-    # No payoff-time window: payoff whenever fill threshold is reached.
-    if thresholds.get("zero_pre_payoff_escapes") and any(
-        e.get("rule_id") == "pre_payoff_escape" for e in safety_events
-    ):
-        reasons.append("pre_payoff_escape_or_invalid_state")
 
     # Component heuristics (0..1); explicit and versioned via spec weights.
-    active_span = max(1e-6, (float(payoff) if payoff is not None else engine.time_s) - (float(first_split) if first_split is not None else 0.0))
+    active_span = max(1e-6, (float(burst_time) if burst_time is not None else engine.time_s) - (float(first_split) if first_split is not None else 0.0))
     gaps = [b - a for a, b in zip(split_times, split_times[1:])]
     max_gap = max(gaps) if gaps else active_span
     dead_ratio = max_gap / active_span
@@ -146,9 +134,7 @@ def evaluate_seed(spec: dict[str, Any], seed: int) -> dict[str, Any]:
     for key in weights:
         components.setdefault(key, 0.0)
     total_score = 100.0 * sum(float(weights[k]) * float(components.get(k, 0.0)) for k in weights)
-    min_score = float(thresholds.get("min_quality_score", 85))
-    if total_score < min_score:
-        reasons.append("score_below_threshold")
+    # Score only ranks candidates; it never rejects one.
 
     unique_reasons = sorted(set(reasons))
     return {
@@ -159,20 +145,37 @@ def evaluate_seed(spec: dict[str, Any], seed: int) -> dict[str, Any]:
         "component_scores": {k: round(float(v), 4) for k, v in components.items()},
         "metrics": {
             "first_split_time_s": None if first_split is None else round(float(first_split), 4),
-            "payoff_time_s": None if payoff is None else round(float(payoff), 4),
+            "burst_time_s": None if burst_time is None else round(float(burst_time), 4),
+            "payoff_time_s": None if burst_time is None else round(float(burst_time), 4),
             "terminal_time_s": round(float(engine.time_s), 4),
             "peak_entity_count": int(peak),
             "accepted_splits": len(splits),
             "max_split_gap_s": round(float(max_gap), 4),
             "dead_section_ratio": round(float(dead_ratio), 4),
             "safety_event_count": len(safety_events),
-            "pre_payoff_safety_count": len(pre_payoff_safety),
-            "payoff_reached": bool(engine.payoff_reached),
+            "burst_reached": bool(engine.burst_reached),
+            "payoff_reached": bool(engine.burst_reached),
             "state": engine.state,
         },
         "event_log_sha256": engine.event_log.sha256(),
         "event_count": len(events),
     }
+
+
+def _payoff_tier(spec: dict[str, Any], result: dict[str, Any]) -> int:
+    """0 = burst in tuned window, 1 = burst <= max, 2 = other/no tuning."""
+    tuning = spec.get("payoff_tuning")
+    if not isinstance(tuning, dict) or tuning.get("enabled") is not True:
+        return 2
+    burst = result["metrics"].get("burst_time_s")
+    if burst is None:
+        return 2
+    window = tuning.get("target_window_seconds") or [32.0, 40.0]
+    if float(window[0]) <= float(burst) <= float(window[1]):
+        return 0
+    if float(burst) <= float(tuning.get("max_burst_seconds", 42.5)):
+        return 1
+    return 2
 
 
 def search_seeds(
@@ -189,24 +192,11 @@ def search_seeds(
         raise ValueError("seed_end must be >= seed_start")
     results = [evaluate_seed(spec, seed) for seed in range(start, end + 1)]
     valid = [r for r in results if r["valid"]]
-    valid.sort(key=lambda r: (-r["total_score"], r["seed"]))
+    # Payoff-tuned specs: burst-window tier first (see module docstring),
+    # score inside the tier. Untuned specs all share tier 2 = old order.
+    valid.sort(key=lambda r: (_payoff_tier(spec, r), -r["total_score"], r["seed"]))
     selected = valid[0] if valid else None
     fallback = False
-    if selected is None:
-        # Soft fallback: only a quality-score miss may fall back --
-        # never escapes, safety interventions, invalid state, or a
-        # payoff that was not reached. Payoff timing is never a reason
-        # (Adarsh, 2026-12-23: payoff whenever fill threshold reached).
-        soft = {"score_below_threshold"}
-        safe = [r for r in results
-                if set(r["rejection_reasons"]) <= soft
-                and r["metrics"]["payoff_reached"]
-                and r["metrics"]["state"] != "invalid"
-                and r["metrics"]["pre_payoff_safety_count"] == 0]
-        safe.sort(key=lambda r: (-r["total_score"], r["seed"]))
-        if safe:
-            selected = safe[0]
-            fallback = True
     summary: dict[str, Any] = {
         "seed_start": start,
         "seed_end": end,
@@ -232,23 +222,14 @@ def search_seeds(
             "total_score": None if selected is None else selected["total_score"],
             "fallback": fallback,
             "rationale": (
-                "no valid candidate passed all acceptance criteria"
+                "every candidate ended in an invalid simulation state"
                 if selected is None
                 else (
-                    f"fallback: no candidate passed all criteria; best "
-                    f"safe candidate seed {selected['seed']} "
-                    f"(score {selected['total_score']}, payoff "
-                    f"{selected['metrics']['payoff_time_s']}s) selected; "
-                    f"only soft misses "
-                    f"{selected['rejection_reasons']}; Adarsh reviews "
-                    f"payoff himself"
-                    if fallback else
                     f"highest weighted score ({selected['total_score']}) among "
-                    f"{len(valid)} valid candidates in seeds {start}-{end}; "
+                    f"{len(valid)} candidates in seeds {start}-{end}; "
                     f"first split {selected['metrics']['first_split_time_s']}s, "
-                    f"payoff {selected['metrics']['payoff_time_s']}s, "
-                    f"peak {selected['metrics']['peak_entity_count']}, "
-                    f"zero pre-payoff safety interventions"
+                    f"burst {selected['metrics']['burst_time_s']}s, "
+                    f"peak {selected['metrics']['peak_entity_count']}"
                 )
             ),
             "candidates_evaluated": len(results),

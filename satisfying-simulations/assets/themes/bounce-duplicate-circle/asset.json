@@ -1,0 +1,67 @@
+{
+  "asset_id": "bounce-duplicate-circle",
+  "name": "Bounce Duplicate Circle",
+  "version": "1.0.0",
+  "status": "archived",
+  "archived_reason": "removed 2026-12-23: final four-asset cull; keep only Astrolabe Reliquary, Spiked Ball Arena, Sword Crowd Arena, Splitter Funnel Chamber in dashboard picker",
+  "archived_at": "2026-12-23T17:37:00+00:00",
+  "description": "Minimal thin blue circle with a slim glowing duplicate rod sweeping the chamber.",
+  "path": "assets/themes/bounce-duplicate-circle",
+  "theme_module": "assets/themes/bounce-duplicate-circle/theme.py",
+  "design_sheet": "assets/themes/bounce-duplicate-circle/design_sheet.md",
+  "prototype_generator": "assets/themes/bounce-duplicate-circle/make_design_prototypes.py",
+  "prototypes": [
+    "assets/themes/bounce-duplicate-circle/prototypes/opening_scene.png",
+    "assets/themes/bounce-duplicate-circle/prototypes/asset_sheet.png",
+    "assets/themes/bounce-duplicate-circle/prototypes/representative_composition.png"
+  ],
+  "main_asset": "thin duplicate rod",
+  "main_asset_image": "prototypes/hero_asset.png",
+  "physics_binding": {
+    "format": "A",
+    "mechanic": "rotating_sensor_splitter",
+    "sensor_id": "blade",
+    "geometry_source": "simulation.sensors.blade",
+    "split_event": "blade_contact_begin"
+  },
+  "default_spec": null,
+  "source_run": null,
+  "palette": [
+    "#3FA9FF",
+    "#9BE8FF",
+    "#E8F6FF",
+    "#64FFD8",
+    "#7A9BFF",
+    "#1E5AA8"
+  ],
+  "background": "#030812",
+  "generation_colors": [
+    "#3FA9FF",
+    "#9BE8FF",
+    "#E8F6FF",
+    "#64FFD8",
+    "#7A9BFF"
+  ],
+  "tags": [
+    "minimal",
+    "thin-circle",
+    "blue",
+    "format-A",
+    "sensor-splitter"
+  ],
+  "reference_url": "https://www.instagram.com/reel/DXjHF09AFz-/",
+  "deletable": true,
+  "created_by": "reference-assets",
+  "notes": "Similar-not-copy recreation of a missing Notion simulation reference; no text/watermark. reference_url unknown at creation (no per-reference URL on disk), left null rather than invented. Standalone parameterized PIL theme materialized per theme; decor non-colliding.",
+  "created_at": "2026-12-23T14:02:15.091550+00:00",
+  "updated_at": "2026-12-23T14:02:15.091550+00:00",
+  "files": {
+    "assets/themes/bounce-duplicate-circle/prototypes/hero_asset.png": "6af5bc3429220a84f4a5b9c3a68eee79cb36ec12e7041c12251599cc9299815b",
+    "assets/themes/bounce-duplicate-circle/theme.py": "f84b402e5719d0c167cd9384fe8c8d7e09aae2a07d3af3688a52567d1d9fe61c",
+    "assets/themes/bounce-duplicate-circle/design_sheet.md": "ca56927420d8a45fa84e312d9131d6f98e2b2a8d494be38e8043487b1d29fbcf",
+    "assets/themes/bounce-duplicate-circle/make_design_prototypes.py": "6798094d9698aa7f2c77942158824e12eec6ca6eafb39eae3aa5e40008509da4",
+    "assets/themes/bounce-duplicate-circle/prototypes/opening_scene.png": "b5519a73ddb56867c1cb114e16d41b68f586e7de8331972edb01c3e01fdbef48",
+    "assets/themes/bounce-duplicate-circle/prototypes/asset_sheet.png": "d9fad1435b98d155edb0f13a9939c395a9eb0f4303ff4f90de042ecd536c79b1",
+    "assets/themes/bounce-duplicate-circle/prototypes/representative_composition.png": "a50c81b087e5dd7ec9a8d13c2db58708fe872fa0031aef4af135da0698f846b9"
+  }
+}

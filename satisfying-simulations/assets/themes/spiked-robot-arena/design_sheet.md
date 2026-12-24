@@ -1,0 +1,4 @@
+# Spiked Robot Arena
+Original gunmetal arena: 56 inward steel teeth with matching pymunk colliders, cyan-eyed robot hub, twin-rail rotating arm, 16-tooth spiked gear wheel on the radial sensor, glossy candy balls with trails, black-blue halo backdrop, steel shard burst. Reference used only for broad spiked ring + moving machine idea; robot, palette, arm and composition are original. No text.
+
+Polish (v1.1.0): faceted machined-steel teeth/collar with hex bolts and glowing markers, gradient floor with panel wedges, tick ring and inner rim shadow, nebula/star backdrop with orbit arcs, gradient robot panels with vents, screws, glass face streak, pulsing core with rotating tick ring, travelling energy conduit on the arm, supersampled glossy candy balls with glow and tapered trails, layered shard/spark burst. Geometry, robot identity and physics binding unchanged. asset_detail.level scales decorative density only.
